@@ -11,10 +11,20 @@ loadEnvConfig(process.cwd());
 
 import mongoose from 'mongoose';
 import { provisionOwner, OWNER_EMAIL, OWNER_NAME } from '../src/lib/owner.js';
+import { connectMongo, getUri, maskUri, describeMongoError } from '../src/lib/db.js';
 
-const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/interiosync';
-console.log(`Connecting to ${uri} …`);
-await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000, dbName: process.env.MONGODB_DB || 'interiosync' });
+const uri = getUri();
+if (!uri) {
+  console.error('MONGODB_URI is missing. Owner provisioning cancelled.');
+  process.exit(1);
+}
+console.log(`Connecting to ${maskUri(uri)} …`);
+try {
+  await connectMongo({ serverSelectionTimeoutMS: 5000 });
+} catch (err) {
+  console.error(`Owner provisioning cancelled — ${describeMongoError(err).code}`);
+  process.exit(1);
+}
 
 const result = await provisionOwner();
 if (result.created) {

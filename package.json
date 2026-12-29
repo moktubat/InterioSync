@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "seed": "node scripts/seed.js",
+    "diagnose": "node scripts/diagnose-db.js",
     "gen:images": "node scripts/generate-images.mjs",
     "owner": "node scripts/ensure-owner.js"
   },

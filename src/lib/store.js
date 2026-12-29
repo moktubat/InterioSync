@@ -1,25 +1,21 @@
 import mongoose from "mongoose";
 import { mongoModel } from "./models";
 import { buildSeed } from "../constants/seed-data";
+import { connectMongo } from "./db";
 
 // Data layer with two modes:
 //  - "mongo":  MongoDB is reachable (via MONGODB_URI) -> real persistence
-//  - "memory": no URI / unreachable -> in-memory dummy data so the app
-//              always runs out of the box ("demo mode")
+//  - "memory": ONLY as an explicit development convenience:
+//      * dev (NODE_ENV !== "production") with MONGODB_URI unset — demo mode
+//        so the app runs out of the box; or
+//      * dev with ALLOW_DEMO_MODE="true" — deliberate opt-in fallback.
+//  In production (npm run start / NODE_ENV=production) a MongoDB failure is
+//  ALWAYS thrown — the app never silently serves in-memory data instead of
+//  the real database (no silent data loss).
 
 let mode = null;
-let connectPromise = null;
 
 export async function connectDB() {
-  if (mongoose.connection.readyState === 1) {
-    mode = "mongo";
-    return mode;
-  }
-
-  if (connectPromise) {
-    return connectPromise;
-  }
-
   const uri = process.env.MONGODB_URI;
 
   if (!uri) {
@@ -31,39 +27,37 @@ export async function connectDB() {
     return mode;
   }
 
-  connectPromise = (async () => {
-    try {
-      await mongoose.connect(uri, {
-        serverSelectionTimeoutMS: 10000,
-        dbName: process.env.MONGODB_DB || "interiosync",
-      });
+  if (mode === "mongo" && mongoose.connection.readyState === 1) {
+    return mode;
+  }
 
-      await ensureIndexes();
-      mode = "mongo";
+  try {
+    await connectMongo(); // central util: timeouts, single connection, diagnostics
+    await ensureIndexes();
+    mode = "mongo";
+    return mode;
+  } catch (err) {
+    mode = null;
 
-      console.info("[InterioSync] Connected to MongoDB.");
-      return mode;
-    } catch (err) {
-      mode = null;
-
-      console.error("[InterioSync] MongoDB connection failed:", err.message);
-
-      if (process.env.NODE_ENV === "production") {
-        throw new Error("Database unavailable. Check MongoDB configuration.");
-      }
-
-      if (process.env.ALLOW_DEMO_MODE === "true") {
-        mode = "memory";
-        return mode;
-      }
-
-      throw err;
-    } finally {
-      connectPromise = null;
+    // Production: never fall back to in-memory demo data.
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        `Database unavailable — refusing to start on in-memory demo data. (${err.message})`,
+      );
     }
-  })();
 
-  return connectPromise;
+    // Dev: demo fallback only as an explicit opt-in.
+    if (process.env.ALLOW_DEMO_MODE === "true") {
+      console.warn(
+        "[InterioSync] ALLOW_DEMO_MODE=true → continuing with in-memory demo data. " +
+          "Changes are NOT persisted and are lost on restart.",
+      );
+      mode = "memory";
+      return mode;
+    }
+
+    throw err;
+  }
 }
 
 export function getMode() {

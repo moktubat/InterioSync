@@ -8,50 +8,39 @@
 //   cp .env.example .env   (set MONGODB_URI)
 //   npm run seed           idempotent insert of missing demo data
 //   npm run seed -- --fresh   full reseed (wipes existing records)
-import nextEnv from "@next/env";
-
-const { loadEnvConfig } = nextEnv;
-loadEnvConfig(process.cwd());
-
+//
+// Connection handling goes through the central utility (src/lib/db.js) so the
+// seed script and the Next.js app always behave identically, with TLS
+// certificate verification left enabled and clear error classification
+// (e.g. TLS alert 80 -> Atlas Network Access allowlist problem).
+import { loadEnv, getUri, maskUri, connectMongo, describeMongoError } from "../src/lib/db.js";
 import mongoose from "mongoose";
 import { buildSeed } from "../src/constants/seed-data.js";
 import { mongoModel } from "../src/lib/models.js";
 import { provisionOwner, OWNER_EMAIL } from "../src/lib/owner.js";
 
-const uri = process.env.MONGODB_URI;
+loadEnv();
+
+const uri = getUri();
 
 if (!uri) {
-  console.error("MONGODB_URI is missing. Migration cancelled.");
+  console.error("MONGODB_URI is missing. Seeding cancelled.");
+  console.error("Copy .env.example to .env and set MONGODB_URI (Atlas → Connect → Drivers).");
   process.exit(1);
 }
 
 const fresh = process.argv.includes("--fresh");
 
-console.log(`Connecting to ${uri} …`);
+console.log(`Connecting to ${maskUri(uri)} …`);
 try {
-  console.log("Connecting to MongoDB Atlas...");
-
-  await mongoose.connect(uri, {
-    dbName: process.env.MONGODB_DB || "interiosync",
-
-    // Connection settings
-    serverSelectionTimeoutMS: 20000,
-    connectTimeoutMS: 20000,
-    socketTimeoutMS: 45000,
-
-    // Node.js network configuration
-    autoSelectFamily: false,
-
-    // Keep TLS certificate verification enabled
-    tls: true,
-  });
-
-  console.log("MongoDB connected successfully!");
+  await connectMongo({ serverSelectionTimeoutMS: 20000, connectTimeoutMS: 20000 });
 } catch (err) {
-  console.error("Could not connect to MongoDB:");
-  console.error(err);
-  process.exit(1);
+  // Diagnosis was already printed by the central utility; exit non-zero.
+  const d = describeMongoError(err);
+  process.exit(d.code === "TLS_REJECTED" ? 80 : 1);
 }
+
+console.log("MongoDB connected successfully!");
 
 const seed = buildSeed();
 for (const [entity, docs] of Object.entries(seed)) {
