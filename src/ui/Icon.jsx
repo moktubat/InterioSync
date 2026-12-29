@@ -1,0 +1,163 @@
+/*
+ * All icons come from Hugeicons (https://hugeicons.com, free set, MIT licence).
+ * To add one: pick it on hugeicons.com, import it here and give it a name below.
+ * Which icon belongs to which role, stage or trade: see constants/icon-map.js.
+ */
+import { HugeiconsIcon } from '@hugeicons/react';
+import {
+  ArrowDown01Icon,
+  ArrowLeft02Icon,
+  ArrowRight01Icon,
+  ArrowRight02Icon,
+  Bathtub01Icon,
+  BrickWallIcon,
+  Building05Icon,
+  BulbIcon,
+  Calculator01Icon,
+  Calendar03Icon,
+  Cancel01Icon,
+  ChartUpIcon,
+  CheckmarkBadge01Icon,
+  ContactBookIcon,
+  ContractsIcon,
+  CrownIcon,
+  CurtainsIcon,
+  CustomerService01Icon,
+  DashboardSquare02Icon,
+  Delete02Icon,
+  DeliveryTruck01Icon,
+  DraftingCompassIcon,
+  File02Icon,
+  Flag02Icon,
+  FolderLibraryIcon,
+  FridgeIcon,
+  KitchenUtensilsIcon,
+  Hammer01Icon,
+  HardHatIcon,
+  HelpCircleIcon,
+  Home03Icon,
+  IdentityCardIcon,
+  Image02Icon,
+  InboxIcon,
+  Invoice01Icon,
+  Key01Icon,
+  LampCeilingIcon,
+  Layers01Icon,
+  Link01Icon,
+  LinkSquare02Icon,
+  Location01Icon,
+  Logout03Icon,
+  Megaphone01Icon,
+  Menu01Icon,
+  Coins01Icon,
+  Note03Icon,
+  OfficeIcon,
+  PackageIcon,
+  PaintBoardIcon,
+  PaintBrush02Icon,
+  PencilEdit02Icon,
+  PlayCircleIcon,
+  Plug01Icon,
+  PlusSignIcon,
+  RepairIcon,
+  Search01Icon,
+  Sofa01Icon,
+  SquareLock02Icon,
+  StarIcon,
+  Store01Icon,
+  TaskDone01Icon,
+  ThreeDViewIcon,
+  Tick02Icon,
+  UserAdd01Icon,
+  UserGroupIcon,
+  Wallet01Icon,
+} from '@hugeicons/core-free-icons';
+
+const ICONS = {
+  // Modules, roles and stages
+  'layout': DashboardSquare02Icon,
+  'projects': Building05Icon,
+  'proposal': ContractsIcon,
+  'design': DraftingCompassIcon,
+  'calculator': Calculator01Icon,
+  'truck': DeliveryTruck01Icon,
+  'hard-hat': HardHatIcon,
+  'key': Key01Icon,
+  'wrench': RepairIcon,
+  'wallet': Wallet01Icon,
+  'client': ContactBookIcon,
+  'store': Store01Icon,
+  'users': UserGroupIcon,
+  'folder': FolderLibraryIcon,
+  'crown': CrownIcon,
+  'clipboard-check': TaskDone01Icon,
+  'megaphone': Megaphone01Icon,
+  'palette': PaintBoardIcon,
+  'cube': ThreeDViewIcon,
+  'id-card': IdentityCardIcon,
+  'headset': CustomerService01Icon,
+  'user-plus': UserAdd01Icon,
+  'badge-check': CheckmarkBadge01Icon,
+  // Trades and materials
+  'brick': BrickWallIcon,
+  'plug': Plug01Icon,
+  'shower': Bathtub01Icon,
+  'hammer': Hammer01Icon,
+  'ceiling': LampCeilingIcon,
+  'armchair': Sofa01Icon,
+  'kitchen': KitchenUtensilsIcon,
+  'light': BulbIcon,
+  'paint': PaintBrush02Icon,
+  'decor': CurtainsIcon,
+  'fridge': FridgeIcon,
+  'floor': Layers01Icon,
+  'package': PackageIcon,
+  // Record types
+  'house': Home03Icon,
+  'office': OfficeIcon,
+  'advance': Coins01Icon,
+  'milestone': Flag02Icon,
+  'banknote': Invoice01Icon,
+  'file-text': File02Icon,
+  'link': Link01Icon,
+  'note': Note03Icon,
+  'image': Image02Icon,
+  'star': StarIcon,
+  // Interface
+  'search': Search01Icon,
+  'plus': PlusSignIcon,
+  'x': Cancel01Icon,
+  'chevron-down': ArrowDown01Icon,
+  'chevron-right': ArrowRight01Icon,
+  'arrow-left': ArrowLeft02Icon,
+  'arrow-right': ArrowRight02Icon,
+  'menu': Menu01Icon,
+  'log-out': Logout03Icon,
+  'pencil': PencilEdit02Icon,
+  'trash': Delete02Icon,
+  'check': Tick02Icon,
+  'inbox': InboxIcon,
+  'lock': SquareLock02Icon,
+  'external-link': LinkSquare02Icon,
+  'help': HelpCircleIcon,
+  'play': PlayCircleIcon,
+  'trending-up': ChartUpIcon,
+  'map-pin': Location01Icon,
+  'calendar': Calendar03Icon,
+};
+
+export default function Icon({ name, size = 18, className = '', strokeWidth = 1.5, ...rest }) {
+  const icon = ICONS[name];
+  if (!icon) return null;
+  return (
+    <HugeiconsIcon
+      icon={icon}
+      size={size}
+      strokeWidth={strokeWidth}
+      color="currentColor"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+      {...rest}
+    />
+  );
+}
