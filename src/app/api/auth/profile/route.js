@@ -5,6 +5,14 @@ import { profileSchema } from '@/lib/validation';
 import { sendAccountUpdatedEmail } from '@/lib/email';
 
 const SENSITIVE = ['password', 'passwordResetTokenHash', 'passwordResetExpires', 'refreshTokenHash', 'refreshTokenExpires'];
+function stripSensitive(doc) {
+  // toObject() first — a shallow spread of a mongoose document copies mongoose
+  // internals ($__, _doc) instead of the schema fields and leaks the
+  // credential hashes. Memory-mode users are already plain objects.
+  const plain = typeof doc.toObject === 'function' ? doc.toObject() : { ...doc };
+  SENSITIVE.forEach((k) => delete plain[k]);
+  return plain;
+}
 
 /*
  * Profile update for the signed-in user (display name, avatar). The role,
@@ -30,13 +38,12 @@ export async function PATCH(req) {
     if (parsed.data.avatar != null && parsed.data.avatar !== '') update.avatar = parsed.data.avatar;
 
     if (Object.keys(update).length === 0) {
-      const { password, passwordResetTokenHash, passwordResetExpires, refreshTokenHash, refreshTokenExpires, ...safe } = user;
-      return NextResponse.json({ user: safe, changed: false });
+      return NextResponse.json({ user: stripSensitive(user), changed: false });
     }
 
     await users.findByIdAndUpdate(user._id, update);
-    const updated = { ...user, ...update };
-    const { password, passwordResetTokenHash, passwordResetExpires, refreshTokenHash, refreshTokenExpires, ...safe } = updated;
+    const updated = { ...(typeof user.toObject === 'function' ? user.toObject() : user), ...update };
+    const safe = stripSensitive(updated);
 
     if (update.name) {
       await sendAccountUpdatedEmail(user.email, { name: update.name });

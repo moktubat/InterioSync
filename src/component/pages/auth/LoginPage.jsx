@@ -11,9 +11,11 @@ import { ROLE_ICONS } from '@/constants/icon-map';
 import Icon from '@/ui/Icon';
 
 /*
- * `demo` is passed from the server route entry: true only when the app runs
- * on the built-in in-memory dataset (no MongoDB configured). Demo credentials
- * and one-click role login are hidden in every other mode.
+ * `demo` is passed from the server route entry: true in EVERY mode (memory
+ * AND MongoDB) unless explicitly disabled with ALLOW_DEMO_LOGIN=false.
+ * Demo credentials and the one-click role login are therefore always
+ * offered to visitors — the API route only ever resolves demo logins to
+ * the dedicated demo accounts, never to real users.
  */
 export default function LoginPage({ demo = false }) {
   const router = useRouter();

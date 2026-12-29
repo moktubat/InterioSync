@@ -10,7 +10,10 @@ import { validateEntityInput } from '@/lib/validation';
 const SENSITIVE_USER_FIELDS = ['password', 'passwordResetTokenHash', 'passwordResetExpires', 'refreshTokenHash', 'refreshTokenExpires'];
 function sanitizeUser(doc) {
   if (!doc) return doc;
-  const safe = { ...doc };
+  // toObject() first — a shallow spread of a mongoose document copies mongoose
+  // internals ($__, _doc) instead of the schema fields and leaks the
+  // credential hashes. Memory-mode users are already plain objects.
+  const safe = typeof doc.toObject === 'function' ? doc.toObject() : { ...doc };
   SENSITIVE_USER_FIELDS.forEach((k) => delete safe[k]);
   return safe;
 }
@@ -57,15 +60,16 @@ export async function PATCH(req, { params }) {
   // is deleted after the database update succeeds.
   const staleAssets = [];
   if (old && cloudinaryConfigured()) {
-    for (const key of Object.keys(old)) {
-      if (!key.endsWith('PublicId') || !old[key]) continue;
+    const plainOld = typeof old.toObject === 'function' ? old.toObject() : old;
+    for (const key of Object.keys(plainOld)) {
+      if (!key.endsWith('PublicId') || !plainOld[key]) continue;
       const urlKey = key.slice(0, -'PublicId'.length);
       const newId = body[key];
       const newUrl = body[urlKey];
-      if (newId != null && String(newId) !== String(old[key])) {
-        staleAssets.push(String(old[key])); // replaced by a fresh upload
-      } else if ((newId == null || newId === '') && newUrl != null && String(newUrl) !== String(old[urlKey] ?? '')) {
-        staleAssets.push(String(old[key])); // swapped to a URL (e.g. placeholder) — release the old asset
+      if (newId != null && String(newId) !== String(plainOld[key])) {
+        staleAssets.push(String(plainOld[key])); // replaced by a fresh upload
+      } else if ((newId == null || newId === '') && newUrl != null && String(newUrl) !== String(plainOld[urlKey] ?? '')) {
+        staleAssets.push(String(plainOld[key])); // swapped to a URL (e.g. placeholder) — release the old asset
         body[key] = null;
       }
     }

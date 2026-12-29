@@ -49,9 +49,15 @@ const SENSITIVE_FIELDS = [
 ];
 
 function safeUser(user) {
-  const safe = { ...user };
-  SENSITIVE_FIELDS.forEach((k) => delete safe[k]);
-  return safe;
+  if (!user) return user;
+  // Mongoose documents must go through toObject() first — a shallow spread
+  // copies mongoose internals ($__, _doc) instead of the schema fields, which
+  // broke every consumer (role/permission checks, /api/auth/me) in mongo
+  // mode and leaked the credential hashes inside `_doc`. Memory-mode users
+  // are already plain objects.
+  const plain = typeof user.toObject === 'function' ? user.toObject() : { ...user };
+  SENSITIVE_FIELDS.forEach((k) => delete plain[k]);
+  return plain;
 }
 
 async function signAccessToken(user) {

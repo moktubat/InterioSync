@@ -26,6 +26,13 @@ export async function GET(req, { params }) {
   });
 
   let items = await col.find(filter);
+  // Mongoose documents → plain objects first: destructuring/spreading a
+  // document copies mongoose internals ($__, _doc) instead of the schema
+  // fields — which would leak the users' credential hashes below.
+  // Memory-mode items are already plain objects.
+  items = items.map((i) =>
+    i && typeof i.toObject === "function" ? i.toObject() : i,
+  );
   // Users are readable for avatar/role display, but never expose credentials.
   if (entity === "users") {
     items = items.map(
