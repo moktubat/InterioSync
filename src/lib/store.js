@@ -1,6 +1,6 @@
-import mongoose from 'mongoose';
-import { mongoModel } from './models';
-import { buildSeed } from '../constants/seed-data';
+import mongoose from "mongoose";
+import { mongoModel } from "./models";
+import { buildSeed } from "../constants/seed-data";
 
 // Data layer with two modes:
 //  - "mongo":  MongoDB is reachable (via MONGODB_URI) -> real persistence
@@ -11,39 +11,71 @@ let mode = null;
 let connectPromise = null;
 
 export async function connectDB() {
-  if (mode) return mode;
-  const uri = process.env.MONGODB_URI;
-  if (!uri) {
-    mode = 'memory';
+  if (mongoose.connection.readyState === 1) {
+    mode = "mongo";
     return mode;
   }
-  try {
-    if (!connectPromise) {
-      connectPromise = mongoose.connect(uri, {
-        serverSelectionTimeoutMS: 3000,
-        dbName: process.env.MONGODB_DB || 'interiosync',
-      });
-    }
-    await connectPromise;
-    await ensureIndexes();
-    mode = 'mongo';
-  } catch (err) {
-    console.warn('[InterioSync] MongoDB not reachable, running in demo mode (in-memory data):', err.message);
-    mode = 'memory';
+
+  if (connectPromise) {
+    return connectPromise;
   }
-  return mode;
+
+  const uri = process.env.MONGODB_URI;
+
+  if (!uri) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("MONGODB_URI is required in production.");
+    }
+
+    mode = "memory";
+    return mode;
+  }
+
+  connectPromise = (async () => {
+    try {
+      await mongoose.connect(uri, {
+        serverSelectionTimeoutMS: 10000,
+        dbName: process.env.MONGODB_DB || "interiosync",
+      });
+
+      await ensureIndexes();
+      mode = "mongo";
+
+      console.info("[InterioSync] Connected to MongoDB.");
+      return mode;
+    } catch (err) {
+      mode = null;
+
+      console.error("[InterioSync] MongoDB connection failed:", err.message);
+
+      if (process.env.NODE_ENV === "production") {
+        throw new Error("Database unavailable. Check MongoDB configuration.");
+      }
+
+      if (process.env.ALLOW_DEMO_MODE === "true") {
+        mode = "memory";
+        return mode;
+      }
+
+      throw err;
+    } finally {
+      connectPromise = null;
+    }
+  })();
+
+  return connectPromise;
 }
 
 export function getMode() {
-  return mode || 'memory';
+  return mode || "disconnected";
 }
 
 // Lookup indexes for auth flows (idempotent, best-effort — never blocks startup).
 async function ensureIndexes() {
   try {
-    await mongoose.connection.collection('users').createIndex({ email: 1 });
+    await mongoose.connection.collection("users").createIndex({ email: 1 });
   } catch (err) {
-    console.warn('[InterioSync] index creation skipped:', err.message);
+    console.warn("[InterioSync] index creation skipped:", err.message);
   }
 }
 
@@ -53,10 +85,14 @@ class MemoryCollection {
     this.seq = items.length + 1;
   }
   matches(item, filter = {}) {
-    return Object.entries(filter).every(([k, v]) => String(item[k]) === String(v));
+    return Object.entries(filter).every(
+      ([k, v]) => String(item[k]) === String(v),
+    );
   }
   async find(filter = {}) {
-    return this.items.filter((i) => this.matches(i, filter)).map((i) => ({ ...i }));
+    return this.items
+      .filter((i) => this.matches(i, filter))
+      .map((i) => ({ ...i }));
   }
   async findOne(filter = {}) {
     const found = this.items.find((i) => this.matches(i, filter));
@@ -66,7 +102,7 @@ class MemoryCollection {
     return this.findOne({ _id: id });
   }
   async create(data) {
-    const item = { ...data, _id: data._id || 'm' + this.seq++ };
+    const item = { ...data, _id: data._id || "m" + this.seq++ };
     this.items.push(item);
     return { ...item };
   }
@@ -99,6 +135,6 @@ async function memoryCollection(entity) {
 // findByIdAndUpdate/findByIdAndDelete, backed by MongoDB or memory.
 export async function getCollection(entity) {
   await connectDB();
-  if (getMode() === 'mongo') return mongoModel(entity);
+  if (getMode() === "mongo") return mongoModel(entity);
   return memoryCollection(entity);
 }

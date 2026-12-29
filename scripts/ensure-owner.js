@@ -4,6 +4,11 @@
 //  - if it exists, only aligns display name + role; never touches the password
 //
 // Usage: npm run owner
+import nextEnv from '@next/env';
+
+const { loadEnvConfig } = nextEnv;
+loadEnvConfig(process.cwd());
+
 import mongoose from 'mongoose';
 import { provisionOwner, OWNER_EMAIL, OWNER_NAME } from '../src/lib/owner.js';
 
