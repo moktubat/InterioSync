@@ -140,9 +140,22 @@ export default function AppShell({ user, mode, children }) {
     setNavOpen(false);
   }, [pathname]);
 
+  // Keep the shell identity in sync with the server session. After a
+  // logout → login as a different user, the client-side router cache may
+  // briefly re-serve the previous session's layout payload; when a fresh
+  // payload arrives (router.refresh below), update the shell immediately.
+  useEffect(() => {
+    if (user) setCurrentUser(user);
+  }, [user]);
+
   async function logout() {
     await fetch('/api/auth/logout', { method: 'POST' });
-    router.push('/login');
+    // replace() avoids a stale back-button entry, and refresh() refetches
+    // /login with empty cookies while wiping the client router cache —
+    // otherwise the cached /dashboard payload (with the old user) is
+    // re-served on the next login without a full browser reload.
+    router.replace('/login');
+    router.refresh();
   }
 
   return (
@@ -262,9 +275,9 @@ export default function AppShell({ user, mode, children }) {
             </div>
           </header>
 
-          {/* Page */}
+          {/* Page — full width on every screen size */}
           <main className="flex-1 overflow-y-auto">
-            <div className="p-4 md:p-6 max-w-[1200px] mx-auto">{children}</div>
+            <div className="p-4 md:p-6">{children}</div>
           </main>
         </div>
       </div>

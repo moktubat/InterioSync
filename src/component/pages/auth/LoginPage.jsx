@@ -21,7 +21,6 @@ export default function LoginPage({ demo = false }) {
   const router = useRouter();
   const [serverError, setServerError] = useState('');
   const [busyRole, setBusyRole] = useState('');
-  const [exploreOpen, setExploreOpen] = useState(false);
 
   const {
     register,
@@ -42,7 +41,12 @@ export default function LoginPage({ demo = false }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Login failed');
-      router.push('/dashboard');
+      // replace() drops the login page from history, and refresh() refetches
+      // /dashboard with the NEW session cookies while wiping the client
+      // router cache — otherwise the cached layout payload of the previous
+      // session is re-served and the shell keeps the old user's identity.
+      router.replace('/dashboard');
+      router.refresh();
     } catch (err) {
       setServerError(err.message);
     }
@@ -59,7 +63,9 @@ export default function LoginPage({ demo = false }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Login failed');
-      router.push('/dashboard');
+      // Same cache-invalidation as the password login above.
+      router.replace('/dashboard');
+      router.refresh();
     } catch (err) {
       setServerError(err.message);
       setBusyRole('');
@@ -190,48 +196,37 @@ export default function LoginPage({ demo = false }) {
             <>
               <div className="flex items-center gap-3 my-5">
                 <div className="h-px bg-line flex-1" />
-                <span className="text-xs text-muted font-medium whitespace-nowrap">or look around first</span>
+                <span className="text-xs text-muted font-medium whitespace-nowrap">or explore the live demo</span>
                 <div className="h-px bg-line flex-1" />
               </div>
 
-              <button
-                onClick={() => setExploreOpen((v) => !v)}
-                aria-expanded={exploreOpen}
-                className="btn btn-secondary w-full"
-              >
-                <Icon name="play" size={18} className="text-primary-700" />
-                Explore the live demo
-                <Icon name="chevron-down" size={16} className={`ml-1 text-muted transition-transform duration-150 ${exploreOpen ? 'rotate-180' : ''}`} />
-              </button>
-
-              {exploreOpen && (
-                <div className="card shadow-dropdown p-4 mt-3">
-                  <div className="text-xs font-semibold text-secondary mb-3">
-                    Pick any role — no password needed
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {ROLE_LIST.map((r) => (
-                      <button
-                        key={r.id}
-                        onClick={() => demoLogin(r.id)}
-                        disabled={isSubmitting || !!busyRole}
-                        className="flex items-center gap-2.5 rounded-md border border-line bg-surface px-3 py-2.5 text-left hover:border-primary-400 hover:bg-primary-100/60 transition-colors disabled:opacity-50"
-                      >
-                        <span className="w-9 h-9 rounded-md icon-tile flex items-center justify-center shrink-0">
-                          <Icon name={ROLE_ICONS[r.id]} size={20} />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-sm font-semibold text-ink leading-[18px]">{r.name}</span>
-                          <span className="block text-xs text-muted mt-0.5">{r.desc}</span>
-                        </span>
-                        {busyRole === r.id && (
-                          <span className="ml-auto text-xs font-semibold text-primary-800 shrink-0">…</span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
+              {/* All roles shown at once as a grid — no accordion toggle */}
+              <div className="card shadow-dropdown p-4">
+                <div className="text-xs font-semibold text-secondary mb-3">
+                  Pick any role — no password needed
                 </div>
-              )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {ROLE_LIST.map((r) => (
+                    <button
+                      key={r.id}
+                      onClick={() => demoLogin(r.id)}
+                      disabled={isSubmitting || !!busyRole}
+                      className="flex items-center gap-2.5 rounded-md border border-line bg-surface px-3 py-2.5 text-left hover:border-primary-400 hover:bg-primary-100/60 transition-colors disabled:opacity-50"
+                    >
+                      <span className="w-9 h-9 rounded-md icon-tile flex items-center justify-center shrink-0">
+                        <Icon name={ROLE_ICONS[r.id]} size={20} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-ink leading-[18px]">{r.name}</span>
+                        <span className="block text-xs text-muted mt-0.5">{r.desc}</span>
+                      </span>
+                      {busyRole === r.id && (
+                        <span className="ml-auto text-xs font-semibold text-primary-800 shrink-0">…</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </>
           )}
         </div>
