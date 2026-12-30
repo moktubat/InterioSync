@@ -94,7 +94,7 @@ export function passwordChangedEmail({ name }) {
   const body = `
     <p style="margin:0 0 16px;">Hi ${escapeHtml(name || "there")},</p>
     <p style="margin:0 0 12px;">Your InterioSync password was just changed successfully.</p>
-    <p style="margin:0;color:#B03434;">If you didn't make this change, please contact your studio owner immediately — your account may be at risk.</p>`;
+    <p style="margin:0;color:#C92C2E;">If you didn't make this change, please contact your studio owner immediately — your account may be at risk.</p>`;
   return layout("Your password was changed", body);
 }
 
