@@ -15,7 +15,7 @@ export const UserContext = createContext(null);
 const NAV_GROUPS = [
   {
     label: 'Overview',
-    keys: ['dashboard'],
+    keys: ['dashboard', 'messages'],
   },
   {
     label: 'Sales & Design',
@@ -33,7 +33,9 @@ const NAV_GROUPS = [
 
 function SidebarContent({ user, pathname, onNavigate }) {
   const roleInfo = ROLE_LIST.find((r) => r.id === user.role);
-  const nav = MODULES.filter((m) => m.key === 'dashboard' || canView(user.role, m.key));
+  // Messages is available to every signed-in role — who can message whom is
+  // enforced inside the messaging API by role, not by module permissions.
+  const nav = MODULES.filter((m) => m.key === 'dashboard' || m.key === 'messages' || canView(user.role, m.key));
 
   return (
     <div className="flex flex-col h-full w-full">

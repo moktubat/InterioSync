@@ -2,6 +2,7 @@
 
 export const MODULES = [
   { key: 'dashboard', label: 'Dashboard', path: '/dashboard', icon: 'layout' },
+  { key: 'messages', label: 'Messages', path: '/messages', icon: 'chat' },
   { key: 'projects', label: 'Projects', path: '/projects', icon: 'projects' },
   { key: 'proposals', label: 'Proposals', path: '/proposals', icon: 'proposal' },
   { key: 'designs', label: '2D / 3D Designs', path: '/designs', icon: 'design' },

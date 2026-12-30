@@ -83,6 +83,28 @@ const DEFS = {
     title: { type: String, required: true },
     type: String, url: String, project: String, sharedBy: String, tags: String, date: String,
   },
+  /*
+   * Studio messages (direct + team channels). Text and one image only.
+   *  from     — sender user id
+   *  kind/to  — 'dm' + peer user id, or 'room' + TEAM_ROOMS key
+   *  seenBy   — user ids who have read it (sender included)
+   *  edits    — full history of previous texts, newest last (audit trail)
+   *  at       — creation ISO time (kept explicit so memory and mongo modes match)
+   * Deleting a message removes the document entirely (delete for everyone).
+   * Access is NOT the generic entity API — dedicated routes enforce
+   * role-based rules from constants/messaging.js.
+   */
+  messages: {
+    from: { type: String, required: true },
+    kind: { type: String, required: true },
+    to: { type: String, required: true },
+    text: String,
+    image: String,
+    seenBy: { type: Array, default: [] },
+    edits: { type: Array, default: [] },
+    editedAt: String,
+    at: { type: String, required: true },
+  },
 };
 
 // Lookup indexes (created on model init; idempotent in MongoDB).
@@ -97,6 +119,7 @@ const INDEXES = {
   tickets: { project: 1 },
   invoices: { project: 1 },
   resources: { project: 1 },
+  messages: { kind: 1, to: 1, at: -1 },
 };
 
 function getModel(name) {
