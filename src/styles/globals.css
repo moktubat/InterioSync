@@ -480,64 +480,12 @@
     transform: translate(0, 0);
   }
 
-  /* Stat / KPI cards: hover (and keyboard focus) turns the card deep
-     forest #124734 with white text, app-wide via this shared class
-     (Round 6). Patterned hero cards keep their pattern and deepen. */
-  .stat-card {
-    transition:
-      background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
-      color 420ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow var(--transition-normal),
-      transform var(--transition-normal);
-  }
-  .stat-card:hover,
-  .stat-card:focus-visible,
-  .stat-card:focus-within,
-  button:focus-visible > .stat-card {
-    background-color: #124734;
-    border-color: #124734;
-    color: #fff;
-  }
-  .stat-card:hover .text-ink,
-  .stat-card:focus-within .text-ink,
-  button:focus-visible > .stat-card .text-ink { color: #fff; }
-  .stat-card:hover .text-secondary,
-  .stat-card:hover .text-muted,
-  .stat-card:focus-within .text-secondary,
-  .stat-card:focus-within .text-muted,
-  button:focus-visible > .stat-card .text-secondary,
-  button:focus-visible > .stat-card .text-muted { color: rgba(255, 255, 255, 0.72); }
-  .stat-card:hover .stat-icon,
-  .stat-card:focus-within .stat-icon,
-  button:focus-visible > .stat-card .stat-icon {
-    background-color: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.22);
-    color: var(--accent);
-  }
-  .stat-card:hover .stat-cue,
-  .stat-card:focus-within .stat-cue,
-  button:focus-visible > .stat-card .stat-cue {
-    background-color: rgba(255, 255, 255, 0.16);
-    color: #fff;
-  }
-  .stat-card:hover .mini-bar,
-  .stat-card:focus-within .mini-bar,
-  button:focus-visible > .stat-card .mini-bar { background-color: rgba(255, 255, 255, 0.3); }
-  .stat-card:hover .mini-bar-strong,
-  .stat-card:focus-within .mini-bar-strong,
-  button:focus-visible > .stat-card .mini-bar-strong { background-color: var(--accent); }
-  .stat-card:hover .progress-track,
-  .stat-card:focus-within .progress-track,
-  button:focus-visible > .stat-card .progress-track { background-color: rgba(255, 255, 255, 0.22); }
-  .stat-card:hover .progress-fill,
-  .stat-card:focus-within .progress-fill,
-  button:focus-visible > .stat-card .progress-fill { background-color: var(--accent); }
-  .stat-card-hero:hover,
-  .stat-card-hero:focus-within {
-    background-color: var(--primary-900);
-    border-color: var(--primary-900);
-  }
+  /* Stat / KPI card hover rules live in the unlayered block right
+     after this layer (Round 7). They must not sit in @layer
+     components: Tailwind puts utilities in a later layer, and layer
+     order beats specificity, so text-ink / text-secondary / bg-*
+     utilities on children would win over the hover colours and leave
+     dark text on the dark green hover background. */
 
   /* Gentle content swap for tabs/filters/pagination */
   .fade-swap { animation: fade-swap 440ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -545,6 +493,179 @@
     from { opacity: 0.35; transform: translateY(3px); }
     to { opacity: 1; transform: translateY(0); }
   }
+}
+
+/*
+ * Stat / KPI cards (Round 7 hover contrast fix).
+ * Hover (and keyboard focus) turns the card deep forest #124734 and
+ * every piece of text inside it light, app-wide via this shared class:
+ * dashboard KPIs, Finance summary cards and Tasks summary cards.
+ * Patterned hero cards (dashboard Active projects, Finance Collected)
+ * keep their pattern and deepen instead.
+ *
+ * These rules are deliberately UNLAYERED. In Round 6 they sat inside
+ * @layer components, which Tailwind orders before @layer utilities,
+ * so child utilities such as text-ink, text-secondary, text-muted,
+ * bg-bg-inner and bg-primary-800 overrode them no matter how specific
+ * the hover selector was: the background turned dark while the label,
+ * value and subtext stayed dark and unreadable. Unlayered styles beat
+ * layered styles, so the hover state now wins over those utilities.
+ * Contrast on #124734: white 10.6:1, white at 84% 8.0:1, white at
+ * 80% 7.4:1, lime accent 8.1:1.
+ */
+.stat-card {
+  transition:
+    background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow var(--transition-normal),
+    transform var(--transition-normal);
+}
+/* Text and surfaces inside the card fade with the background instead
+   of snapping. Bars, progress and the tooltip keep their own
+   transitions (height, width, opacity and transform). */
+.stat-card :where(div, span, p, a, li):not(.mini-bar, .progress-track, .progress-fill, .chart-tooltip, .badge) {
+  transition:
+    color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stat-card [aria-label="Distribution chart"] svg circle {
+  transition:
+    stroke 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-width 300ms ease,
+    opacity 300ms ease;
+}
+
+/* Card surface: hover, focus inside the card (mini chart points are
+   focusable), or a wrapping button/link (Tasks summary cards) that is
+   hovered or keyboard focused. */
+.stat-card:is(:hover, :focus-visible, :focus-within),
+:is(button, a):is(:hover, :focus-visible) > .stat-card {
+  background-color: #124734;
+  border-color: #124734;
+  color: #fff;
+}
+.stat-card-hero:is(:hover, :focus-visible, :focus-within),
+:is(button, a):is(:hover, :focus-visible) > .stat-card-hero {
+  background-color: var(--primary-900);
+  border-color: var(--primary-900);
+}
+
+/* Catch-all: any text inside the card goes light, whatever utility
+   coloured it (text-warning, text-success, text-primary-800 and so
+   on). Badges and buttons keep their own light surfaces with dark
+   text, form fields keep dark text on white, and the chart tooltip
+   keeps its own dark pill below. The tiered rules after this one
+   restore the label / value / subtext hierarchy. */
+.stat-card:is(:hover, :focus-within) :where(*:not(.chart-tooltip, .chart-tooltip *, .badge, .badge *, .btn, .btn *, svg, svg *, input, select, textarea, option)),
+:is(button, a):is(:hover, :focus-visible) > .stat-card :where(*:not(.chart-tooltip, .chart-tooltip *, .badge, .badge *, .btn, .btn *, svg, svg *, input, select, textarea, option)) {
+  color: rgba(255, 255, 255, 0.84);
+}
+/* Big value and other ink text: pure white. */
+.stat-card:is(:hover, :focus-within) :is(.text-ink, .text-3xl),
+:is(button, a):is(:hover, :focus-visible) > .stat-card :is(.text-ink, .text-3xl) {
+  color: #fff;
+}
+/* Label, subtext and other quiet text: muted light, still 7.4:1. */
+.stat-card:is(:hover, :focus-within) :is(.text-secondary, .text-muted, .text-disabled),
+:is(button, a):is(:hover, :focus-visible) > .stat-card :is(.text-secondary, .text-muted, .text-disabled) {
+  color: rgba(255, 255, 255, 0.8);
+}
+/* Links and plain buttons inside a card: white, pointer cursor is
+   already set in the base layer. */
+.stat-card:is(:hover, :focus-within) :where(a, button):not(.btn),
+:is(button, a):is(:hover, :focus-visible) > .stat-card :where(a, button):not(.btn) {
+  color: #fff;
+}
+/* Lime surfaces keep dark glyphs: the hero icon circle is lime with a
+   dark icon, and that pairing stays readable on the dark card. */
+.stat-card:is(:hover, :focus-within) .bg-accent,
+:is(button, a):is(:hover, :focus-visible) > .stat-card .bg-accent {
+  color: var(--primary-900);
+}
+/* Icon circle on light cards: translucent white with a lime icon. */
+.stat-card:is(:hover, :focus-within) .stat-icon,
+:is(button, a):is(:hover, :focus-visible) > .stat-card .stat-icon {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: var(--accent);
+}
+.stat-card:is(:hover, :focus-within) .icon-btn,
+:is(button, a):is(:hover, :focus-visible) > .stat-card .icon-btn {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+/* Attention / all-clear cue: translucent white pill, white text.
+   Other badges keep their cream surface and dark text. */
+.stat-card:is(:hover, :focus-within) .stat-cue,
+:is(button, a):is(:hover, :focus-visible) > .stat-card .stat-cue {
+  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+/* Mini bars: light bars stay visible and the strong bar turns lime,
+   so the darkest bar never blends into the background. */
+.stat-card:is(:hover, :focus-within) .mini-bar,
+:is(button, a):is(:hover, :focus-visible) > .stat-card .mini-bar {
+  background-color: rgba(255, 255, 255, 0.34);
+}
+.stat-card:is(:hover, :focus-within) .mini-bar-strong,
+:is(button, a):is(:hover, :focus-visible) > .stat-card .mini-bar-strong {
+  background-color: var(--accent);
+}
+/* Progress: visible track, lime fill. */
+.stat-card:is(:hover, :focus-within) .progress-track,
+:is(button, a):is(:hover, :focus-visible) > .stat-card .progress-track {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+.stat-card:is(:hover, :focus-within) .progress-fill,
+:is(button, a):is(:hover, :focus-visible) > .stat-card .progress-fill {
+  background-color: var(--accent);
+}
+/* Finance "By status" donut: remap segment colours to a light
+   palette on the dark card (the first segment is near-black green
+   and would disappear), with matching legend dots. Segment order in
+   the SVG is track first, then one circle per segment; legend dots
+   carry an inline background, hence !important there. */
+.stat-card:is(:hover, :focus-within) [aria-label="Distribution chart"] svg circle:first-child,
+:is(button, a):is(:hover, :focus-visible) > .stat-card [aria-label="Distribution chart"] svg circle:first-child {
+  stroke: rgba(255, 255, 255, 0.18);
+}
+.stat-card:is(:hover, :focus-within) [aria-label="Distribution chart"] svg circle:nth-child(2) { stroke: #fff; }
+.stat-card:is(:hover, :focus-within) [aria-label="Distribution chart"] svg circle:nth-child(3) { stroke: var(--accent); }
+.stat-card:is(:hover, :focus-within) [aria-label="Distribution chart"] svg circle:nth-child(4) { stroke: #accbb3; }
+.stat-card:is(:hover, :focus-within) [aria-label="Distribution chart"] svg circle:nth-child(5) { stroke: #f5c86b; }
+.stat-card:is(:hover, :focus-within) [aria-label="Distribution chart"] svg circle:nth-child(6) { stroke: #9ec9eb; }
+.stat-card:is(:hover, :focus-within) [aria-label="Distribution chart"] svg circle:nth-child(7) { stroke: #f2a9a9; }
+.stat-card:is(:hover, :focus-within) [aria-label="Distribution chart"] svg circle:nth-child(8) { stroke: #d3e5d7; }
+.stat-card:is(:hover, :focus-within) [aria-label="Distribution chart"] svg circle:nth-child(9) { stroke: #c9c9c9; }
+.stat-card:is(:hover, :focus-within) li:nth-child(1) > span:first-child { background-color: #fff !important; }
+.stat-card:is(:hover, :focus-within) li:nth-child(2) > span:first-child { background-color: var(--accent) !important; }
+.stat-card:is(:hover, :focus-within) li:nth-child(3) > span:first-child { background-color: #accbb3 !important; }
+.stat-card:is(:hover, :focus-within) li:nth-child(4) > span:first-child { background-color: #f5c86b !important; }
+.stat-card:is(:hover, :focus-within) li:nth-child(5) > span:first-child { background-color: #9ec9eb !important; }
+.stat-card:is(:hover, :focus-within) li:nth-child(6) > span:first-child { background-color: #f2a9a9 !important; }
+.stat-card:is(:hover, :focus-within) li:nth-child(7) > span:first-child { background-color: #d3e5d7 !important; }
+.stat-card:is(:hover, :focus-within) li:nth-child(8) > span:first-child { background-color: #c9c9c9 !important; }
+/* Icons inherit the circle colour (lime on translucent, dark on the
+   lime hero circle) instead of the catch-all text colour. */
+.stat-card:is(:hover, :focus-within) :is(.stat-icon, .bg-accent) svg,
+:is(button, a):is(:hover, :focus-visible) > .stat-card :is(.stat-icon, .bg-accent) svg {
+  color: inherit;
+}
+/* Dimmed zero rows in a legend stay readable on the dark card. */
+.stat-card:is(:hover, :focus-within) .opacity-55,
+:is(button, a):is(:hover, :focus-visible) > .stat-card .opacity-55 {
+  opacity: 0.78;
+}
+/* Chart tooltip pill: unchanged dark pill with white text, plus a
+   faint edge so it separates from the dark hover background. */
+.stat-card:is(:hover, :focus-within) .chart-tooltip,
+:is(button, a):is(:hover, :focus-visible) > .stat-card .chart-tooltip {
+  background: var(--primary-900);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
 }
 
 /* Compact tables on smaller laptops so Balance / Status / Due stay
