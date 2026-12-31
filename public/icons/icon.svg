@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#ffffff"/><g transform="translate(56 196) scale(0.84)"><path fill="#20372D" d="M142.679 0.5L142.679 142.287L0.5 142.287L0.5 71.8896L72.0977 71.8896L72.0977 0.5Z"/><path fill="#C3EB6A" d="M309.791 142.287L168.225 142.287L239.003 1.11426Z"/><path fill="#4E7D5E" d="M477.501 142.287L335.314 142.287V1.20508L406.403 72.0957L477.501 1.20508Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#124734"/><stop offset="100%" stop-color="#062a1f"/>
+    </linearGradient>
+    <pattern id="s" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+      <rect width="2" height="9" fill="rgba(255,255,255,0.07)"/>
+    </pattern>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#t)"/>
+  <rect width="64" height="64" rx="18" fill="url(#s)"/>
+  <rect x="15" y="17" width="7.5" height="30" rx="3.75" fill="#b9f26d"/>
+  <path d="M46.5 24.5c-1.6-4.2-6-6.5-10.4-5.6-4.9 1-7.4 5.4-5.2 9.2 1.9 3.3 6.4 3.9 10 4.8 3.9 1 6.4 2.6 6.1 6-.3 4.4-4.9 7-9.7 6.4-3.9-.5-7-2.7-8.2-6" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+  <circle cx="50" cy="14" r="3.5" fill="#b9f26d"/>
+</svg>

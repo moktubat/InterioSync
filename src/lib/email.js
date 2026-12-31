@@ -59,7 +59,7 @@ function layout(heading, bodyHtml) {
 <table role="presentation" width="100%" style="max-width:560px;background:#FFFFFF;border:1px solid #E8EAE8;border-radius:16px;overflow:hidden;">
 <tr><td style="background:#20372D;padding:20px 32px;">
   <span style="color:#FFFFFF;font-size:18px;font-weight:700;">InterioSync</span>
-  <span style="color:#C3EB6A;font-size:12px;font-weight:600;">&nbsp;&nbsp;·&nbsp;Interior Studio OS</span>
+  <span style="color:#C3EB6A;font-size:12px;font-weight:600;">&nbsp;&nbsp;·&nbsp;InterioSync</span>
 </td></tr>
 <tr><td style="padding:32px;">
   <h2 style="margin:0 0 12px;font-size:20px;line-height:28px;color:#1C211F;">${heading}</h2>

@@ -22,6 +22,12 @@ import { fmtDate, tidy } from '@/utils/format';
 
 const PRIORITY_WEIGHT = { high: 3, medium: 2, low: 1 };
 
+const KANBAN_COLUMNS = [
+  { key: 'pending', label: 'Pending', dot: 'bg-warning', head: 'bg-warning-soft text-warning' },
+  { key: 'in_progress', label: 'In progress', dot: 'bg-info', head: 'bg-info-soft text-info' },
+  { key: 'done', label: 'Done', dot: 'bg-success', head: 'bg-success-soft text-success' },
+];
+
 const STATUS_FILTERS = [
   { key: 'open', label: 'Open' },
   { key: 'pending', label: 'Pending' },
@@ -55,6 +61,22 @@ export default function TasksPage() {
   const [dueFilter, setDueFilter] = useState(null); // null | 'overdue' | 'today'
   const [search, setSearch] = useState('');
   const [taskForm, setTaskForm] = useState(null); // 'new' | task object
+  const [view, setView] = useState('list'); // 'list' | 'kanban'
+  const [dragId, setDragId] = useState(null);
+  const [dropCol, setDropCol] = useState(null);
+  const [statusError, setStatusError] = useState('');
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('interiosync:tasks-view');
+      if (saved === 'kanban' || saved === 'list') setView(saved);
+    } catch { /* private mode — list default */ }
+  }, []);
+
+  function switchView(next) {
+    setView(next);
+    try { window.localStorage.setItem('interiosync:tasks-view', next); } catch { /* ignore */ }
+  }
   const lastLoadRef = useRef(0);
 
   const canE = user && canEdit(user.role, 'projects');
@@ -152,6 +174,30 @@ export default function TasksPage() {
       });
   }, [scoped, statusFilter, dueFilter, search, projectById, userById, today]);
 
+  // Kanban columns ARE the status filter, so the board applies scope,
+  // search and due-date filters but not the list's status pills.
+  const boardVisible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return scoped
+      .filter((t) => {
+        if (dueFilter === 'overdue' && !(t.status !== 'done' && t.dueDate && t.dueDate < today)) return false;
+        if (dueFilter === 'today' && !(t.status !== 'done' && t.dueDate === today)) return false;
+        if (!q) return true;
+        const haystack = [
+          t.title,
+          projectById.get(String(t.projectId))?.name,
+          userById.get(String(t.assignee))?.name,
+          t.notes,
+        ].filter(Boolean).join(' ').toLowerCase();
+        return haystack.includes(q);
+      })
+      .sort((a, b) => {
+        const dueDiff = String(a.dueDate || '9999-12-31').localeCompare(String(b.dueDate || '9999-12-31'));
+        if (dueDiff) return dueDiff;
+        return (PRIORITY_WEIGHT[b.priority] || 0) - (PRIORITY_WEIGHT[a.priority] || 0);
+      });
+  }, [scoped, dueFilter, search, projectById, userById, today]);
+
   async function changeStatus(task, status) {
     // Optimistic update; the dedicated route lets the assignee change
     // their own task status even without project-edit rights.
@@ -167,8 +213,19 @@ export default function TasksPage() {
       if (!res.ok) throw new Error('status update failed');
       notifyTasksChanged();
     } catch {
+      setStatusError('Could not update that task status — it has been put back. Please try again.');
       load();
     }
+  }
+
+  function onDropColumn(status) {
+    const task = tasks.find((t) => String(t._id) === String(dragId));
+    setDragId(null);
+    setDropCol(null);
+    if (!task || task.status === status) return;
+    if (!(canE || isMine(task))) return;
+    setStatusError('');
+    changeStatus(task, status);
   }
 
   async function deleteTask(task) {
@@ -233,8 +290,10 @@ export default function TasksPage() {
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
         {summaryCards.map((c) => (
-          <button key={c.label} type="button" onClick={c.onClick} className="text-left">
+          <button key={c.label} type="button" onClick={c.onClick} className="text-left cursor-pointer">
             <StatCard
+              variant={c.label === 'Overdue' && c.value > 0 ? 'attention' : c.label === 'Completed' ? 'calm' : 'default'}
+              attentionLabel="Needs attention"
               label={c.label}
               value={data ? c.value : '—'}
               sub={c.sub}
@@ -247,7 +306,7 @@ export default function TasksPage() {
 
       <div className="card">
         <div className="flex flex-wrap items-center gap-2 px-5 pt-4 pb-3 border-b border-line-soft">
-          <div className="flex rounded-md border border-line overflow-hidden" role="tablist" aria-label="Task scope">
+          <div className="seg" role="tablist" aria-label="Task scope">
             {[
               { key: 'mine', label: 'My tasks' },
               { key: 'all', label: 'All tasks' },
@@ -257,26 +316,23 @@ export default function TasksPage() {
                 role="tab"
                 aria-selected={scope === tab.key}
                 onClick={() => setScope(tab.key)}
-                className={`px-3.5 h-9 text-sm font-semibold transition-colors ${
-                  scope === tab.key
-                    ? 'bg-primary-100 text-primary-800'
-                    : 'bg-surface text-secondary hover:bg-bg-hover'
-                }`}
+                className={`seg-btn ${scope === tab.key ? 'seg-btn-active' : ''}`}
               >
                 {tab.label}
               </button>
             ))}
           </div>
 
+          {view === 'list' && (
           <div className="flex flex-wrap gap-1.5" aria-label="Status filter">
             {STATUS_FILTERS.map((f) => (
               <button
                 key={f.key}
                 onClick={() => { setStatusFilter(f.key); setDueFilter(null); }}
                 aria-pressed={statusFilter === f.key && !dueFilter}
-                className={`badge h-7 px-2.5 text-xs font-semibold transition-colors ${
+                className={`badge h-8 px-3 text-xs font-semibold transition-all cursor-pointer hover:-translate-y-px active:scale-95 ${
                   statusFilter === f.key && !dueFilter
-                    ? 'bg-primary-100 text-primary-800'
+                    ? 'bg-primary-800 text-white shadow-dropdown'
                     : 'bg-neutral-soft text-neutral-strong hover:bg-bg-hover'
                 }`}
               >
@@ -294,8 +350,30 @@ export default function TasksPage() {
               </button>
             )}
           </div>
+          )}
+          {view === 'kanban' && (
+            <span className="text-xs text-muted hidden md:inline">Drag a card to another column to change its status.</span>
+          )}
 
-          <div className="relative ml-auto w-full sm:w-64">
+          <div className="seg ml-auto" role="tablist" aria-label="Task view">
+            {[
+              { key: 'list', label: 'List', icon: 'tasks' },
+              { key: 'kanban', label: 'Kanban', icon: 'projects' },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                role="tab"
+                aria-selected={view === tab.key}
+                onClick={() => switchView(tab.key)}
+                className={`seg-btn ${view === tab.key ? 'seg-btn-active' : ''}`}
+              >
+                <Icon name={tab.icon} size={15} />
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full sm:w-64">
             <Icon
               name="search"
               size={16}
@@ -312,7 +390,139 @@ export default function TasksPage() {
           </div>
         </div>
 
-        <div className="px-5 py-2">
+        {statusError && (
+          <div role="alert" className="mx-5 mt-3 flex items-center gap-2 rounded-2xl bg-danger-soft text-danger px-3.5 py-2.5 text-sm font-medium">
+            <Icon name="x" size={16} className="shrink-0" />
+            {statusError}
+            <button className="ml-auto font-semibold underline underline-offset-2 cursor-pointer" onClick={() => setStatusError('')}>
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {view === 'kanban' && data && (
+          <div className="px-5 py-4">
+            {boardVisible.length === 0 ? (
+              <Empty
+                icon="tasks"
+                title={search || dueFilter ? 'No tasks match' : 'No tasks on the board'}
+                message={search ? 'Try a different search, or clear the filters.' : 'Tasks will appear here in Pending, In progress and Done columns.'}
+                action={canE && !search ? (
+                  <button onClick={() => setTaskForm('new')} className="btn btn-primary btn-sm">
+                    <Icon name="plus" size={14} /> Add task
+                  </button>
+                ) : null}
+              />
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                {KANBAN_COLUMNS.map((col) => {
+                  const colTasks = boardVisible.filter((t) => (t.status || 'pending') === col.key);
+                  return (
+                    <section
+                      key={col.key}
+                      aria-label={`${col.label} column, ${colTasks.length} tasks`}
+                      onDragOver={(e) => { e.preventDefault(); setDropCol(col.key); }}
+                      onDragLeave={() => setDropCol((c) => (c === col.key ? null : c))}
+                      onDrop={(e) => { e.preventDefault(); onDropColumn(col.key); }}
+                      className={`kanban-col rounded-[20px] border border-line bg-bg-inner/70 p-3 min-h-40 ${dropCol === col.key ? 'kanban-col-drop' : ''}`}
+                    >
+                      <header className="flex items-center gap-2 px-1.5 pb-3">
+                        <span className={`h-2.5 w-2.5 rounded-full ${col.dot}`} aria-hidden="true" />
+                        <h3 className="text-sm font-bold text-ink">{col.label}</h3>
+                        <span className={`badge ml-auto ${col.head}`}>{colTasks.length}</span>
+                      </header>
+                      <div className="space-y-2.5">
+                        {colTasks.map((t) => {
+                          const assignee = userById.get(String(t.assignee));
+                          const project = projectById.get(String(t.projectId));
+                          const overdue = t.dueDate && t.status !== 'done' && t.dueDate < today;
+                          const dueToday = t.dueDate && t.status !== 'done' && t.dueDate === today;
+                          const canDrag = canE || isMine(t);
+                          return (
+                            <article
+                              key={t._id}
+                              draggable={canDrag}
+                              onDragStart={(e) => {
+                                setDragId(t._id);
+                                e.dataTransfer.effectAllowed = 'move';
+                                try { e.dataTransfer.setData('text/plain', String(t._id)); } catch { /* Safari */ }
+                              }}
+                              onDragEnd={() => { setDragId(null); setDropCol(null); }}
+                              className={`kanban-card card p-3.5 ${canDrag ? 'cursor-grab active:cursor-grabbing' : ''} ${dragId === t._id ? 'kanban-card-dragging' : ''} ${overdue ? 'border-danger/40' : ''}`}
+                            >
+                              <div className={`text-sm font-semibold leading-snug ${t.status === 'done' ? 'text-muted line-through' : 'text-ink'}`}>
+                                {tidy(t.title)}
+                              </div>
+                              {t.notes && <p className="text-xs text-secondary mt-1 line-clamp-2">{tidy(t.notes)}</p>}
+                              <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
+                                <Badge value={t.priority} />
+                                {t.dueDate && (
+                                  <span className={`badge ${overdue ? 'bg-danger-soft text-danger' : dueToday ? 'bg-warning-soft text-warning' : 'bg-neutral-soft text-neutral-strong'}`}>
+                                    <Icon name="calendar" size={12} />
+                                    {fmtDate(t.dueDate)}{overdue ? ' · overdue' : dueToday ? ' · today' : ''}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2 mt-3 pt-3 border-t border-line-soft">
+                                {assignee ? (
+                                  <>
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img src={assignee.avatar || '/images/av-1.png'} alt="" className="w-7 h-7 rounded-full shrink-0" />
+                                    <span className="text-xs font-medium text-secondary truncate">{assignee.name}</span>
+                                  </>
+                                ) : (
+                                  <span className="text-xs text-muted">Unassigned</span>
+                                )}
+                                {project && (
+                                  <Link href={`/projects/${project._id}`} className="ml-auto text-xs font-semibold text-primary-800 hover:text-primary-700 truncate max-w-[45%]">
+                                    {tidy(project.name)}
+                                  </Link>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1.5 mt-2.5">
+                                {canDrag ? (
+                                  <select
+                                    className="input h-8 text-xs flex-1"
+                                    value={t.status || 'pending'}
+                                    aria-label={`Status of ${t.title}`}
+                                    onChange={(e) => changeStatus(t, e.target.value)}
+                                  >
+                                    <option value="pending">Pending</option>
+                                    <option value="in_progress">In progress</option>
+                                    <option value="done">Done</option>
+                                  </select>
+                                ) : (
+                                  <Badge value={t.status} />
+                                )}
+                                {canE && (
+                                  <>
+                                    <button className="icon-btn shrink-0" title="Edit task" aria-label="Edit task" onClick={() => setTaskForm(t)}>
+                                      <Icon name="pencil" size={15} />
+                                    </button>
+                                    <button className="icon-btn shrink-0 hover:text-danger" title="Delete task" aria-label="Delete task" onClick={() => deleteTask(t)}>
+                                      <Icon name="trash" size={15} />
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </article>
+                          );
+                        })}
+                        {colTasks.length === 0 && (
+                          <p className="text-xs text-muted text-center py-6 px-2">
+                            Drop tasks here to mark them {col.label.toLowerCase()}.
+                          </p>
+                        )}
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className={`px-5 py-2 ${view === 'kanban' && data ? 'hidden' : ''}`}>
           {!data ? (
             <div className="py-2 space-y-3" aria-label="Loading tasks">
               {[0, 1, 2, 3].map((i) => (
@@ -353,7 +563,7 @@ export default function TasksPage() {
               return (
                 <div
                   key={t._id}
-                  className="flex flex-wrap items-center gap-3 py-3 border-b border-line-soft last:border-0"
+                  className="flex flex-wrap items-center gap-3 py-3 px-2 -mx-2 rounded-2xl border-b border-line-soft last:border-0 hover:bg-primary-100/40 transition-colors"
                 >
                   {assignee ? (
                     // eslint-disable-next-line @next/next/no-img-element

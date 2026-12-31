@@ -264,7 +264,7 @@ export default function MessagesPage() {
       <button
         onClick={() => openThread(t)}
         aria-current={isActive ? 'true' : undefined}
-        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-md text-left transition-colors ${isActive ? 'bg-primary-100' : 'hover:bg-bg-hover'
+        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-left cursor-pointer transition-all hover:-translate-y-px ${isActive ? 'pattern-dark text-white shadow-dropdown' : 'hover:bg-bg-hover'
           }`}
       >
         {t.kind === 'room' ? (
@@ -276,15 +276,15 @@ export default function MessagesPage() {
           <img src={t.avatar || '/images/av-1.png'} alt="" className="w-9 h-9 rounded-full shrink-0" />
         )}
         <span className="min-w-0 flex-1">
-          <span className={`block text-sm truncate leading-5 ${isActive ? 'font-semibold text-primary-800' : 'font-medium text-ink'}`}>
+          <span className={`block text-sm truncate leading-5 ${isActive ? 'font-semibold text-white' : 'font-medium text-ink'}`}>
             {t.name}
           </span>
-          <span className={`block text-xs truncate leading-4 ${t.unread ? 'text-secondary font-medium' : 'text-muted'}`}>
+          <span className={`block text-xs truncate leading-4 ${isActive ? 'text-white/70' : t.unread ? 'text-secondary font-medium' : 'text-muted'}`}>
             {previewOf(t.last, meId)}
           </span>
         </span>
         <span className="shrink-0 flex flex-col items-end gap-1">
-          {t.last && <span className="text-[11px] text-muted leading-none">{fmtTime(t.last.at)}</span>}
+          {t.last && <span className={`text-[11px] leading-none ${isActive ? 'text-white/60' : 'text-muted'}`}>{fmtTime(t.last.at)}</span>}
           {t.unread > 0 && (
             <span className="min-w-5 h-5 px-1.5 rounded-full bg-accent text-on-accent text-xs font-semibold inline-flex items-center justify-center">
               {t.unread}
@@ -306,8 +306,8 @@ export default function MessagesPage() {
     const seen = !m.pending && seenByOthers.length > 0;
 
     const bubbleBase = own
-      ? 'bg-primary text-on-primary rounded-lg'
-      : 'bg-surface border border-line rounded-lg';
+      ? 'pattern-dark text-on-primary rounded-[20px] rounded-br-md shadow-dropdown'
+      : 'bg-surface border border-line rounded-[20px] rounded-bl-md shadow-card';
     const bubble = `${bubbleBase} px-3 py-2 max-w-full sm:max-w-[78%]`;
 
     return (

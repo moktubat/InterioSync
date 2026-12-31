@@ -1,29 +1,92 @@
 'use client';
 
-import Icon from './Icon';
-
-export function StatCard({ label, value, sub, accent = 'forest', icon }) {
+/*
+ * KPI stat card (Round 4): taller, differentiated cards so importance
+ * reads at a glance.
+ *  - variant="hero"      dark patterned forest card (most important)
+ *  - variant="attention" amber/red cue + "Needs attention" pill
+ *  - variant="calm"      soft green "All clear" cue
+ *  - default             white card
+ * `viz` renders a mini chart (MiniBars / Sparkline / progress) built by
+ * the caller from real data. Legacy `accent` names keep working.
+ */
+export function StatCard({
+  label,
+  value,
+  sub,
+  accent = 'forest',
+  icon,
+  variant = 'default',
+  viz,
+  footer,
+  attentionLabel,
+}) {
   const accents = {
-    forest: 'text-primary-800!',
-    green: 'text-success!',
-    amber: 'text-warning!',
-    rose: 'text-danger!',
-    sky: 'text-primary-700!',
-    // Legacy tone names kept so existing callers keep working
-    purple: 'text-primary-800!',
+    forest: 'text-primary-800',
+    green: 'text-success',
+    amber: 'text-warning',
+    rose: 'text-danger',
+    sky: 'text-primary-700',
+    purple: 'text-primary-800',
   };
-  return (
-    <div className="card p-4 sm:p-5 flex flex-col sm:flex-row items-start gap-3 sm:gap-4 transition-colors hover:border-line-strong">
-      {icon && (
-        <div className={`w-11 h-11 rounded-lg icon-tile flex items-center justify-center shrink-0 ${accents[accent] || accents.forest}`}>
-          {icon}
+
+  if (variant === 'hero') {
+    return (
+      <div className="card pattern-dark hover-lift p-5 min-h-[172px] flex flex-col text-white border-primary-900 overflow-hidden relative">
+        <div className="flex items-start justify-between gap-3">
+          <div className="text-sm font-medium text-white/75">{label}</div>
+          {icon && (
+            <span className="w-10 h-10 rounded-full bg-accent text-primary-900 flex items-center justify-center shrink-0">
+              {icon}
+            </span>
+          )}
         </div>
-      )}
-      <div className="min-w-0">
-        <div className="text-sm font-medium text-secondary">{label}</div>
-        <div className="text-xl font-bold text-ink tabular-nums leading-8 whitespace-nowrap">{value}</div>
-        {sub && <div className="text-xs text-muted mt-0.5">{sub}</div>}
+        <div className="text-3xl font-bold tabular-nums leading-10 mt-1">{value}</div>
+        {sub && <div className="text-xs text-white/65">{sub}</div>}
+        <div className="mt-auto pt-3">{viz || footer}</div>
       </div>
+    );
+  }
+
+  const attention = variant === 'attention';
+  const calm = variant === 'calm';
+  const cue = attention
+    ? 'bg-warning-soft text-warning'
+    : calm
+      ? 'bg-success-soft text-success'
+      : null;
+
+  return (
+    <div
+      className={`card hover-lift p-5 min-h-[172px] flex flex-col relative overflow-hidden ${
+        attention ? 'border-warning/50' : ''
+      }`}
+    >
+      {attention && (
+        <span className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-warning via-accent to-warning" aria-hidden="true" />
+      )}
+      <div className="flex items-start justify-between gap-3">
+        <div className="text-sm font-medium text-secondary">{label}</div>
+        {icon && (
+          <span
+            className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border ${
+              attention
+                ? 'bg-warning-soft text-warning border-warning/30'
+                : `bg-bg-inner border-line ${accents[accent] || accents.forest}`
+            }`}
+          >
+            {icon}
+          </span>
+        )}
+      </div>
+      <div className="flex items-baseline gap-2 flex-wrap mt-1">
+        <span className="text-3xl font-bold text-ink tabular-nums leading-10">{value}</span>
+        {cue && (
+          <span className={`badge ${cue}`}>{attentionLabel || (attention ? 'Needs attention' : 'All clear')}</span>
+        )}
+      </div>
+      {sub && <div className="text-xs text-muted">{sub}</div>}
+      <div className="mt-auto pt-3">{viz || footer}</div>
     </div>
   );
 }

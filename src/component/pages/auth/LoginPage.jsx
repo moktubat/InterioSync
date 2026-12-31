@@ -9,6 +9,7 @@ import { loginSchema } from '@/lib/validation';
 import { ROLE_LIST, DEMO_PASSWORD } from '@/constants/roles';
 import { ROLE_ICONS } from '@/constants/icon-map';
 import Icon from '@/ui/Icon';
+import Logo from '@/ui/Logo';
 
 /*
  * `demo` is passed from the server route entry: true in EVERY mode (memory
@@ -82,19 +83,14 @@ export default function LoginPage({ demo = false }) {
   return (
     <div className="min-h-dvh flex bg-bg-main">
       {/* Brand panel */}
-      <div className="hidden lg:flex flex-col justify-between w-[44%] bg-primary-900 relative overflow-hidden p-10">
+      <div className="hidden lg:flex flex-col justify-between w-[44%] pattern-dark relative overflow-hidden p-10">
         {/* Ambient glows */}
         <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-primary-600/40 blur-3xl" aria-hidden="true" />
         <div className="absolute bottom-24 -right-32 w-[28rem] h-[28rem] rounded-full bg-accent/15 blur-3xl" aria-hidden="true" />
         <div className="absolute top-1/3 left-1/4 w-64 h-64 rounded-full bg-primary-500/20 blur-2xl" aria-hidden="true" />
 
         <div className="relative flex items-center gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/logo.svg" alt="" className="w-11 h-11 rounded-xl bg-white/10 p-1" />
-          <div>
-            <div className="text-lg font-bold text-white">InterioSync</div>
-            <div className="text-sm text-white/60">Interior Studio Operations</div>
-          </div>
+          <Logo size={44} tone="light" sub="Studio workspace" />
         </div>
 
         <div className="relative">
@@ -116,19 +112,14 @@ export default function LoginPage({ demo = false }) {
           </ul>
         </div>
 
-        <div className="relative text-white/70 text-xs">InterioSync interior studio · operating software</div>
+        <div className="relative text-white/70 text-xs">InterioSync · one workspace for your whole studio</div>
       </div>
 
       {/* Login panel */}
       <div className="flex-1 flex items-center justify-center p-6 overflow-y-auto">
         <div className="w-full max-w-[480px] py-8">
           <div className="flex items-center gap-3 mb-6 lg:hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/logo.svg" alt="" className="w-10 h-10 rounded-xl bg-primary-100 p-1" />
-            <div>
-              <div className="text-lg font-bold text-ink">InterioSync</div>
-              <div className="text-xs text-muted">Interior Studio Operations</div>
-            </div>
+            <Logo size={42} sub="Studio workspace" />
           </div>
 
           <h2 className="text-2xl font-bold text-ink">Sign in</h2>
@@ -211,7 +202,7 @@ export default function LoginPage({ demo = false }) {
                       key={r.id}
                       onClick={() => demoLogin(r.id)}
                       disabled={isSubmitting || !!busyRole}
-                      className="flex items-center gap-2.5 rounded-md border border-line bg-surface px-3 py-2.5 text-left hover:border-primary-400 hover:bg-primary-100/60 transition-colors disabled:opacity-50"
+                      className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 py-2.5 text-left hover:border-primary-400 hover:bg-primary-100/60 hover:-translate-y-0.5 hover:shadow-dropdown active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
                     >
                       <span className="w-9 h-9 rounded-md icon-tile flex items-center justify-center shrink-0">
                         <Icon name={ROLE_ICONS[r.id]} size={20} />

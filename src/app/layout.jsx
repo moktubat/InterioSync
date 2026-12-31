@@ -5,11 +5,11 @@ const inter = Inter({ variable: '--font-inter', subsets: ['latin'], display: 'sw
 const bengali = Noto_Sans_Bengali({ variable: '--font-bengali', subsets: ['bengali'], display: 'swap' });
 
 export const metadata = {
-  title: 'InterioSync — Interior Studio Operations',
+  title: 'InterioSync',
   description: 'One shared record per project — from proposal to after-sales.',
 };
 
-export const viewport = { themeColor: '#20372D' };
+export const viewport = { themeColor: '#0A3D2C' };
 
 export default function RootLayout({ children }) {
   return (

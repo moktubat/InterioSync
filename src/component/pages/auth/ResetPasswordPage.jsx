@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { resetPasswordFormSchema } from '@/lib/validation';
 import Icon from '@/ui/Icon';
+import Logo from '@/ui/Logo';
 
 export default function ResetPasswordPage() {
   const token = useSearchParams().get('token') || '';
@@ -44,12 +45,7 @@ export default function ResetPasswordPage() {
     <div className="min-h-dvh flex items-center justify-center bg-bg-main p-6">
       <div className="w-full max-w-[440px] py-8">
         <div className="flex items-center gap-3 mb-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/logo.svg" alt="" className="w-10 h-10 rounded-xl bg-primary-100 p-1" />
-          <div>
-            <div className="text-lg font-bold text-ink">InterioSync</div>
-            <div className="text-xs text-muted">Interior Studio Operations</div>
-          </div>
+          <Logo size={42} sub="Studio workspace" />
         </div>
 
         <div className="card shadow-dropdown p-5 sm:p-6">

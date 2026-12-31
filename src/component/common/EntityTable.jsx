@@ -32,6 +32,7 @@ export default function EntityTable({
   linkTo, // (item) => href — makes card/first column a link
   emptyAction,
   rowActions, // (item) => extra icon actions (print, create login, …)
+  summary, // (items) => optional chart/summary block above the list
 }) {
   const user = useContext(UserContext);
   const [items, setItems] = useState(null);
@@ -126,6 +127,11 @@ export default function EntityTable({
         <div className="min-w-0">
           {title && <h2 className="text-2xl font-bold text-ink tracking-tight">{title}</h2>}
           {subtitle && <p className="text-sm text-secondary mt-1">{subtitle}</p>}
+          {items && (
+            <span className="badge bg-primary-100 text-primary-800 mt-2.5">
+              {items.length} {items.length === 1 ? 'record' : 'records'}
+            </span>
+          )}
         </div>
         <div className="ml-auto flex items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:flex-none">
@@ -135,7 +141,7 @@ export default function EntityTable({
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search…"
               aria-label={`Search ${title || 'records'}`}
-              className="input sm:w-60 pl-9"
+              className="input sm:w-64 pl-9 rounded-full bg-surface shadow-card"
             />
           </div>
           {canE && (
@@ -146,6 +152,8 @@ export default function EntityTable({
           )}
         </div>
       </div>
+
+      {summary && items && items.length > 0 && summary(items)}
 
       {/* Body */}
       {!items ? (
@@ -211,7 +219,7 @@ export default function EntityTable({
                       onClick={() => openEdit(item)}
                       aria-label="Edit"
                       title="Edit"
-                      className="h-10 w-10 md:h-8 md:w-8 inline-flex items-center justify-center rounded-md bg-surface/95 backdrop-blur border border-line text-secondary hover:text-primary-800 hover:border-primary-400 transition-colors shadow-dropdown"
+                      className="h-10 w-10 md:h-9 md:w-9 inline-flex items-center justify-center rounded-full bg-surface/95 cursor-pointer backdrop-blur border border-line text-secondary hover:text-primary-800 hover:border-primary-400 transition-colors shadow-dropdown"
                     >
                       <Icon name="pencil" size={16} />
                     </button>
@@ -219,7 +227,7 @@ export default function EntityTable({
                       onClick={() => remove(item)}
                       aria-label="Delete"
                       title="Delete"
-                      className="h-10 w-10 md:h-8 md:w-8 inline-flex items-center justify-center rounded-md bg-surface/95 backdrop-blur border border-line text-secondary hover:text-danger hover:border-danger/40 transition-colors shadow-dropdown"
+                      className="h-10 w-10 md:h-9 md:w-9 inline-flex items-center justify-center rounded-full bg-surface/95 cursor-pointer backdrop-blur border border-line text-secondary hover:text-danger hover:border-danger/40 transition-colors shadow-dropdown"
                     >
                       <Icon name="trash" size={16} />
                     </button>
@@ -234,7 +242,7 @@ export default function EntityTable({
         <div className="card overflow-hidden">
           <div className="overflow-x-auto">
             <table className={`w-full table-pin ${canE || rowActions ? 'table-actions' : ''}`} style={{ minWidth: Math.max(680, (columns.length + 1) * 100) }}>
-              <thead className="bg-bg-inner border-b border-line">
+              <thead className="bg-bg-inner/95 backdrop-blur border-b border-line sticky top-0 z-10">
                 <tr>
                   {columns.map((c) => <th key={c.key} scope="col" className={`th ${isRight(c) ? 'text-right' : ''}`}>{c.label}</th>)}
                   {(canE || rowActions) && <th scope="col" className="th text-right">Actions</th>}
@@ -247,7 +255,7 @@ export default function EntityTable({
                     ? <Link href={linkTo(item)} className="font-semibold text-primary-800 hover:text-primary-700 hover:underline underline-offset-2">{nameCell}</Link>
                     : <span className="font-semibold text-ink">{nameCell}</span>;
                   return (
-                    <tr key={item._id} className="hover:bg-bg-hover transition-colors">
+                    <tr key={item._id} className="hover:bg-primary-100/50 transition-colors">
                       <td className="td">
                         {rowIcon || rowImage ? (
                           <div className="flex items-center gap-3">
@@ -295,7 +303,7 @@ export default function EntityTable({
               </tbody>
             </table>
           </div>
-          <div className="px-4 py-3 border-t border-line-soft bg-bg-inner rounded-b-lg text-xs text-muted flex items-center justify-between">
+          <div className="px-4 py-3 border-t border-line-soft bg-bg-inner rounded-b-[20px] text-xs text-muted flex items-center justify-between">
             <span>Showing {shown.length} of {items.length} records</span>
             {q && shown.length !== items.length && (
               <span className="text-secondary">filtered by “{q}”</span>

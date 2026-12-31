@@ -14,6 +14,8 @@ import { ROLE_LIST, STAGES, STAGE_LABELS } from '@/constants/roles';
 import { ROLE_ICONS, STAGE_ICONS, TRADE_ICONS } from '@/constants/icon-map';
 import { fmtShort, fmtMoney, fmtDate, tidy } from '@/utils/format';
 import Badge from '@/ui/Badge';
+import { MiniBars, Sparkline, Donut, Legend } from '@/ui/Charts';
+import MiniCalendar from '@/ui/MiniCalendar';
 
 async function safeFetch(url) {
   try {
@@ -72,6 +74,25 @@ export default function DashboardPage() {
     .filter((i) => i.status !== 'paid')
     .reduce((s, i) => s + ((Number(i.amount) || 0) - (Number(i.paid) || 0)), 0);
   const openTickets = tickets.filter((t) => t.status !== 'resolved');
+  const highTickets = openTickets.filter((t) => t.priority === 'high').length;
+  const invoiceTotal = invoices.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+  const paidTotal = invoices.reduce((s, i) => s + (Number(i.paid) || 0), 0);
+  const collectionPct = invoiceTotal > 0 ? Math.round((paidTotal / invoiceTotal) * 100) : 100;
+  const overdueInvoices = invoices.filter(
+    (i) => i.status !== 'paid' && i.dueDate && i.dueDate < new Date().toISOString().slice(0, 10),
+  ).length;
+  const overdueTasks = tasks.filter(
+    (t) => t.status !== 'done' && t.dueDate && t.dueDate < new Date().toISOString().slice(0, 10),
+  ).length;
+  const attentionCount = overdueInvoices + highTickets + overdueTasks;
+  const budgetByProject = [...active]
+    .sort((a, b) => (Number(b.budget) || 0) - (Number(a.budget) || 0))
+    .slice(0, 7)
+    .map((p) => Number(p.budget) || 0)
+    .reverse();
+  const avgProgress = active.length
+    ? Math.round(active.reduce((s, p) => s + (Number(p.progress) || 0), 0) / active.length)
+    : 0;
   const stageCounts = STAGES.map((s) => ({ s, n: (projects || []).filter((p) => p.stage === s).length }));
   const maxStage = Math.max(1, ...stageCounts.map((x) => x.n));
   const recent = [...logs]
@@ -88,8 +109,8 @@ export default function DashboardPage() {
     const reviewDesigns = designs.filter((d) => d.status === 'review');
     return (
       <div className="space-y-5">
-        <div className="card p-5 sm:p-6 flex flex-wrap items-center gap-4 bg-gradient-to-r from-primary-100/80 via-surface to-surface">
-          <div className="w-12 h-12 rounded-lg icon-tile flex items-center justify-center shrink-0">
+        <div className="card pattern-soft p-5 sm:p-6 flex flex-wrap items-center gap-4 overflow-hidden">
+          <div className="w-12 h-12 rounded-full pattern-dark text-accent flex items-center justify-center shrink-0">
             <Icon name={ROLE_ICONS[user.role]} size={26} />
           </div>
           <div className="min-w-[200px] flex-1">
@@ -114,10 +135,10 @@ export default function DashboardPage() {
           ) : (
             <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {projects.map((p) => (
-                <Link key={p._id} href={`/projects/${p._id}`} className="card h-full flex flex-col overflow-hidden group hover:border-line-strong hover:shadow-dropdown transition-all">
+                <Link key={p._id} href={`/projects/${p._id}`} className="card hover-lift h-full flex flex-col overflow-hidden group">
                   <div className="h-36 w-full overflow-hidden bg-bg-inner">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.coverImage || '/images/cover-living.webp'} alt="" className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-200" />
+                    <img src={p.coverImage || '/images/cover-living.webp'} alt="" className="h-full w-full object-cover group-hover:scale-[1.04] transition-transform duration-500" />
                   </div>
                   <div className="p-4 flex-1 flex flex-col">
                     <div className="text-base font-semibold text-ink leading-snug">{tidy(p.name)}</div>
@@ -189,8 +210,8 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       {/* Welcome strip */}
-      <div className="card p-5 sm:p-6 flex flex-wrap items-center gap-4 bg-gradient-to-r from-primary-100/80 via-surface to-surface">
-        <div className="w-12 h-12 rounded-lg icon-tile flex items-center justify-center shrink-0">
+      <div className="card pattern-soft p-5 sm:p-6 flex flex-wrap items-center gap-4 overflow-hidden">
+        <div className="w-12 h-12 rounded-full pattern-dark text-accent flex items-center justify-center shrink-0">
           <Icon name={ROLE_ICONS[user.role]} size={26} />
         </div>
         <div className="min-w-[200px] flex-1">
@@ -210,10 +231,10 @@ export default function DashboardPage() {
       </div>
 
       {/* KPI cards */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {projects === null ? (
           [0, 1, 2, 3].map((i) => (
-            <div key={i} className="card p-4 flex items-start gap-3">
+            <div key={i} className="card p-5 min-h-[172px] flex items-start gap-3">
               <Skeleton className="w-10 h-10 rounded-lg" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-3 w-20" />
@@ -223,28 +244,132 @@ export default function DashboardPage() {
           ))
         ) : (
           <>
-            <StatCard label="Active projects" value={active.length} sub={`of ${projects.length} total`} icon={<Icon name="projects" size={20} />} accent="forest" />
-            <StatCard label="Pipeline value" value={fmtShort(pipeline)} sub="active project budgets" icon={<Icon name="trending-up" size={20} />} accent="sky" />
-            <StatCard label="Outstanding" value={fmtShort(outstanding)} sub="unpaid invoices" icon={<Icon name="wallet" size={20} />} accent="amber" />
-            <StatCard label="Open tickets" value={openTickets.length} sub="after-sales service" icon={<Icon name="wrench" size={20} />} accent="rose" />
+            <StatCard
+              variant="hero"
+              label="Active projects"
+              value={active.length}
+              sub={`of ${projects.length} total · avg ${avgProgress}% complete`}
+              icon={<Icon name="projects" size={20} />}
+              viz={<Sparkline values={stageCounts.map((x) => x.n)} />}
+            />
+            <StatCard
+              label="Pipeline value"
+              value={fmtShort(pipeline)}
+              sub="Active project budgets, largest projects"
+              icon={<Icon name="trending-up" size={20} />}
+              viz={<MiniBars values={budgetByProject.length ? budgetByProject : [0]} tone="forest" />}
+            />
+            <StatCard
+              variant={outstanding > 0 ? 'attention' : 'calm'}
+              attentionLabel={overdueInvoices > 0 ? `${overdueInvoices} overdue` : 'Needs attention'}
+              label="Outstanding"
+              value={fmtShort(outstanding)}
+              sub={outstanding > 0 ? 'Unpaid invoice balance — follow up' : 'Every invoice is settled'}
+              icon={<Icon name="wallet" size={20} />}
+              viz={
+                <div>
+                  <div className="flex justify-between text-xs text-muted mb-1.5">
+                    <span>Collected</span>
+                    <span className="font-bold text-ink tabular-nums">{collectionPct}%</span>
+                  </div>
+                  <Progress value={collectionPct} />
+                </div>
+              }
+            />
+            <StatCard
+              variant={openTickets.length > 0 ? 'attention' : 'calm'}
+              attentionLabel={highTickets > 0 ? `${highTickets} high priority` : 'Needs attention'}
+              label="Open tickets"
+              value={openTickets.length}
+              sub={openTickets.length > 0 ? 'After-sales service waiting' : 'No service issues open'}
+              icon={<Icon name="wrench" size={20} />}
+              viz={
+                <MiniBars
+                  values={[
+                    tickets.filter((t) => t.priority === 'low' && t.status !== 'resolved').length,
+                    tickets.filter((t) => t.priority === 'medium' && t.status !== 'resolved').length,
+                    highTickets,
+                    tickets.filter((t) => t.status === 'resolved').length,
+                  ]}
+                  tone="rose"
+                  highlightLast={false}
+                />
+              }
+            />
           </>
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Pipeline */}
-        <div className="card p-5">
+      {/* Attention strip — what needs focus today, at a glance */}
+      {projects !== null && (
+        <div className={`card p-4 sm:px-5 flex flex-wrap items-center gap-3 ${attentionCount > 0 ? 'border-warning/50 bg-warning-soft/40' : 'pattern-soft'}`}>
+          <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${attentionCount > 0 ? 'bg-warning-soft text-warning' : 'bg-accent text-primary-900'}`}>
+            <Icon name={attentionCount > 0 ? 'bell' : 'check'} size={20} />
+          </span>
+          <p className="text-sm text-secondary flex-1 min-w-[220px]">
+            {attentionCount > 0 ? (
+              <>
+                <span className="font-bold text-ink">{attentionCount} item{attentionCount > 1 ? 's need' : ' needs'} attention</span>
+                {' — '}
+                {[overdueInvoices && `${overdueInvoices} overdue invoice${overdueInvoices > 1 ? 's' : ''}`,
+                  highTickets && `${highTickets} high-priority ticket${highTickets > 1 ? 's' : ''}`,
+                  overdueTasks && `${overdueTasks} overdue task${overdueTasks > 1 ? 's' : ''}`]
+                  .filter(Boolean).join(' · ')}
+              </>
+            ) : (
+              <><span className="font-bold text-ink">All clear.</span> No overdue invoices, high-priority tickets or overdue tasks right now.</>
+            )}
+          </p>
+          {attentionCount > 0 && canView(user.role, 'tasks') && (
+            <Link href="/tasks" className="btn btn-primary btn-sm shrink-0">
+              Review tasks <Icon name="chevron-right" size={14} />
+            </Link>
+          )}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
+        {/* Analytic view */}
+        <div className="card p-5 xl:col-span-2">
           <div className="flex items-baseline justify-between mb-4">
-            <h3 className="text-md font-bold text-ink">Project pipeline</h3>
-            <span className="text-xs text-muted">{(projects || []).length} projects</span>
+            <h3 className="text-md font-bold text-ink flex items-center gap-2">
+              <span className="w-8 h-8 rounded-full bg-primary-100 text-primary-800 inline-flex items-center justify-center">
+                <Icon name="trending-up" size={16} />
+              </span>
+              Analytic view — project pipeline
+            </h3>
+            <span className="badge bg-neutral-soft text-neutral-strong">{(projects || []).length} projects</span>
           </div>
-          <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-6">
+            <Donut
+              segments={stageCounts.filter((x) => x.n > 0).map(({ s, n }) => ({ label: STAGE_LABELS[s], value: n }))}
+              centerValue={active.length}
+              centerLabel="active"
+            />
+            <div className="flex-1 min-w-[220px]">
+              <Legend segments={stageCounts.filter((x) => x.n > 0).map(({ s, n }) => ({ label: STAGE_LABELS[s], value: n }))} />
+              {(projects || []).length === 0 && (
+                <p className="text-sm text-muted">Projects will chart here by stage once created.</p>
+              )}
+            </div>
+            <div className="hidden md:grid grid-cols-2 gap-3 w-44 shrink-0" aria-hidden="true">
+              <div className="pattern-lime rounded-[20px] h-24 p-3 flex flex-col justify-end">
+                <span className="text-lg font-bold text-primary-900 tabular-nums leading-5">{avgProgress}%</span>
+                <span className="text-[11px] font-semibold text-primary-900/70">avg progress</span>
+              </div>
+              <div className="pattern-dark rounded-[20px] h-24 p-3 flex flex-col justify-end text-white">
+                <span className="text-lg font-bold tabular-nums leading-5">{fmtShort(pipeline)}</span>
+                <span className="text-[11px] font-semibold text-white/65">pipeline</span>
+              </div>
+            </div>
+          </div>
+          <div className="space-y-2.5 mt-5 border-t border-line-soft pt-4">
             {stageCounts.map(({ s, n }) => (
               <div key={s} className="flex items-center gap-3">
                 <span className="text-sm font-medium text-secondary w-32 shrink-0 flex items-center gap-2"><Icon name={STAGE_ICONS[s]} size={18} className="text-primary-700" />{STAGE_LABELS[s]}</span>
                 <div className="flex-1 h-2.5 rounded-full bg-neutral-soft overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-primary-600 transition-[width] duration-200"
+                    className="h-full rounded-full bg-gradient-to-r from-primary-700 to-accent transition-[width] duration-500"
                     style={{ width: n === 0 ? 0 : Math.max(4, (n / maxStage) * 100) + '%' }}
                   />
                 </div>
@@ -254,6 +379,13 @@ export default function DashboardPage() {
           </div>
         </div>
 
+        {/* Calendar + agenda */}
+        <div className="card p-5">
+          <MiniCalendar />
+        </div>
+      </div>
+
+      <div className={`grid grid-cols-1 gap-4 items-start ${canView(user.role, 'projects') ? 'lg:grid-cols-2' : ''}`}>
         {/* Activity */}
         <div className="card p-5">
           <div className="flex items-baseline justify-between mb-4">
@@ -294,7 +426,6 @@ export default function DashboardPage() {
             </div>
           )}
         </div>
-      </div>
 
       {/* My tasks (Feature B) */}
       {canView(user.role, 'projects') && (
@@ -339,6 +470,7 @@ export default function DashboardPage() {
           )}
         </div>
       )}
+      </div>
 
       {/* Projects in progress */}
       {canView(user.role, 'projects') && (
@@ -367,14 +499,14 @@ export default function DashboardPage() {
                 <Link
                   key={p._id}
                   href={`/projects/${p._id}`}
-                  className="card h-full flex flex-col overflow-hidden group hover:border-line-strong hover:shadow-dropdown transition-all"
+                  className="card hover-lift h-full flex flex-col overflow-hidden group"
                 >
                   <div className="h-36 w-full overflow-hidden bg-bg-inner">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={p.coverImage || '/images/cover-living.webp'}
                       alt=""
-                      className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
+                      className="h-full w-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
                     />
                   </div>
                   <div className="p-4 flex-1 flex flex-col">
