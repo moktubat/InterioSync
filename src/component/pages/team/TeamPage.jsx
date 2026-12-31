@@ -19,7 +19,7 @@ const fields = [
   { key: 'email', label: 'Email' },
   { key: 'phone', label: 'Phone' },
   { key: 'joinedDate', label: 'Joined on', type: 'date' },
-  { key: 'avatar', label: 'Avatar', type: 'image', imageOptions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((n) => `/images/av-${n}.svg`) },
+  { key: 'avatar', label: 'Avatar', type: 'image', imageOptions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((n) => `/images/av-${n}.png`) },
   { key: 'status', label: 'Status', type: 'select', options: ['active', 'on_leave'] },
 ];
 

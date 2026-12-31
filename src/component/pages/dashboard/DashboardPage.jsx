@@ -197,7 +197,7 @@ export default function DashboardPage() {
                   <div className="h-36 w-full overflow-hidden bg-bg-inner">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={p.coverImage || '/images/cover-living.svg'}
+                      src={p.coverImage || '/images/cover-living.webp'}
                       alt=""
                       className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
                     />

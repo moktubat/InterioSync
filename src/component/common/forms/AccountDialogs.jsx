@@ -59,7 +59,7 @@ export function ProfileDialog({ user, onClose, onSaved }) {
             id="profile-avatar"
             className="input"
             type="text"
-            placeholder="/images/av-1.svg"
+            placeholder="/images/av-1.png"
             aria-invalid={!!errors.avatar}
             {...register('avatar')}
           />

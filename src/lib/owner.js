@@ -39,7 +39,7 @@ export async function provisionOwner() {
     email: OWNER_EMAIL,
     role: 'owner',
     password: passwordHash,
-    avatar: '/images/av-1.svg',
+    avatar: '/images/av-1.png',
   });
   return { created: true, updated: false, email: OWNER_EMAIL };
 }

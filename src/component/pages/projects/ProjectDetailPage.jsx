@@ -146,7 +146,7 @@ export default function ProjectDetailPage() {
       <div className="card overflow-hidden">
         <div className="relative h-48 lg:h-64">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.coverImage || '/images/cover-living.svg'} alt="" className="h-full w-full object-cover" />
+          <img src={p.coverImage || '/images/cover-living.webp'} alt="" className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/15 via-transparent to-transparent" aria-hidden="true" />
         </div>
         <div className="p-5 sm:p-6">
@@ -226,7 +226,7 @@ export default function ProjectDetailPage() {
                 {data.designs.map((d) => (
                   <div key={d._id} className="rounded-md border border-line overflow-hidden hover:border-line-strong transition-colors">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={d.image || '/images/design-moodboard.svg'} alt="" className="h-28 w-full object-cover" />
+                    <img src={d.image || '/images/design-moodboard.webp'} alt="" className="h-28 w-full object-cover" />
                     <div className="p-3">
                       <div className="text-sm font-semibold text-ink line-clamp-2">{tidy(d.title)}</div>
                       <div className="flex flex-wrap items-center justify-between gap-1 mt-2">

@@ -86,7 +86,7 @@ function SidebarContent({ user, pathname, onNavigate }) {
       <div className="p-3 border-t border-line shrink-0">
         <div className="flex items-center gap-2.5 rounded-md p-1.5 hover:bg-bg-hover transition-colors">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={user.avatar || '/images/av-1.svg'} alt="" className="w-8 h-8 rounded-full" />
+          <img src={user.avatar || '/images/av-1.png'} alt="" className="w-8 h-8 rounded-full" />
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold text-ink truncate leading-5">{user.name}</div>
             <div className="text-xs text-muted truncate">{roleInfo?.name}</div>
@@ -221,7 +221,7 @@ export default function AppShell({ user, mode, children }) {
                   className="flex items-center gap-2 rounded-md p-1 pr-2 hover:bg-bg-hover transition-colors"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={currentUser.avatar || '/images/av-1.svg'} alt="" className="w-8 h-8 rounded-full" />
+                  <img src={currentUser.avatar || '/images/av-1.png'} alt="" className="w-8 h-8 rounded-full" />
                   <span className="hidden lg:block text-sm font-semibold text-ink max-w-[120px] truncate">
                     {currentUser.name.split(' ')[0]}
                   </span>

@@ -7,7 +7,7 @@ const fields = [
   { key: 'title', label: 'Title', required: true },
   { key: 'project', label: 'Project', type: 'select', optionEntity: 'projects' },
   { key: 'type', label: 'Type', type: 'select', options: ['2D', '3D'] },
-  { key: 'image', label: 'Image', type: 'image', imageOptions: ['design-2d-plan.svg', 'design-2d-elevation.svg', 'design-3d-living.svg', 'design-3d-kitchen.svg', 'design-3d-bedroom.svg', 'design-3d-office.svg', 'design-3d-cafe.svg', 'design-moodboard.svg'].map((f) => '/images/' + f) },
+  { key: 'image', label: 'Image', type: 'image', imageOptions: ['design-2d-plan.webp', 'design-2d-elevation.webp', 'design-3d-living.webp', 'design-3d-kitchen.webp', 'design-3d-bedroom.webp', 'design-3d-office.webp', 'design-3d-cafe.webp', 'design-moodboard.webp'].map((f) => '/images/' + f) },
   { key: 'status', label: 'Status', type: 'select', options: ['draft', 'review', 'approved'] },
   { key: 'designer', label: 'Designer' },
   { key: 'date', label: 'Date', type: 'date' },
@@ -27,7 +27,7 @@ export default function DesignsPage() {
       cardRender={(d, { Badge }) => (
         <div className="card h-full overflow-hidden group-hover/card:border-line-strong group-hover/card:shadow-dropdown transition-all">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={d.image || '/images/design-moodboard.svg'} alt="" className="h-40 w-full object-cover" />
+          <img src={d.image || '/images/design-moodboard.webp'} alt="" className="h-40 w-full object-cover" />
           <div className="p-4 sm:p-5">
             <div className="text-base font-semibold text-ink leading-snug">{tidy(d.title)}</div>
             <div className="text-xs text-muted mt-1">{d.designer} · {fmtDate(d.date)}</div>

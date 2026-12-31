@@ -533,7 +533,7 @@ const moodboard = () =>
   );
 
 const images = {
-  "cover-living.svg": living({
+  "cover-living.webp": living({
     wall: "#efe4d6",
     floor: "#c79a6b",
     a: "#d9a24c",
@@ -542,7 +542,7 @@ const images = {
     sofa: "#4f7f78",
     sofaD: "#3f6a64",
   }),
-  "cover-kitchen.svg": kitchen({
+  "cover-kitchen.webp": kitchen({
     wall: "#e9efe6",
     floor: "#cdb79a",
     up: "#ffffff",
@@ -550,7 +550,7 @@ const images = {
     tile: "#cfdccb",
     accent: "#d9a24c",
   }),
-  "cover-bedroom.svg": bedroom({
+  "cover-bedroom.webp": bedroom({
     wall: "#eadfdb",
     floor: "#c49a78",
     panel: "#dcc7bf",
@@ -558,25 +558,25 @@ const images = {
     cover: "#c98578",
     throw: "#8d5349",
   }),
-  "cover-villa.svg": villa(),
-  "cover-office.svg": office({
+  "cover-villa.webp": villa(),
+  "cover-office.webp": office({
     wall: "#e8ecef",
     floor: "#aeb8bf",
     a: "#3f7fa6",
     b: "#e08a4a",
   }),
-  "cover-cafe.svg": cafe({
+  "cover-cafe.webp": cafe({
     wall: "#f0d9b8",
     floor: "#b98a63",
     a: "#b5523b",
     b: "#e0a93f",
   }),
-  "cover-penthouse.svg": penthouse(),
-  "cover-bathroom.svg": bathroom(),
-  "cover-clinic.svg": clinic(),
-  "design-2d-plan.svg": plan(),
-  "design-2d-elevation.svg": electrical(),
-  "design-3d-living.svg": living({
+  "cover-penthouse.webp": penthouse(),
+  "cover-bathroom.webp": bathroom(),
+  "cover-clinic.webp": clinic(),
+  "design-2d-plan.webp": plan(),
+  "design-2d-elevation.webp": electrical(),
+  "design-3d-living.webp": living({
     wall: "#dfe6ea",
     floor: "#b99a7c",
     a: "#c9784f",
@@ -585,7 +585,7 @@ const images = {
     sofa: "#e3d9cb",
     sofaD: "#c9bba6",
   }),
-  "design-3d-kitchen.svg": kitchen({
+  "design-3d-kitchen.webp": kitchen({
     wall: "#f1e8da",
     floor: "#d9ccb8",
     up: "#fbf7ef",
@@ -593,7 +593,7 @@ const images = {
     tile: "#e6d8c3",
     accent: "#3a3d42",
   }),
-  "design-3d-bedroom.svg": bedroom({
+  "design-3d-bedroom.webp": bedroom({
     wall: "#d9dce6",
     floor: "#a99686",
     panel: "#c3c7d8",
@@ -601,19 +601,19 @@ const images = {
     cover: "#6b749c",
     throw: "#c79f55",
   }),
-  "design-3d-office.svg": office({
+  "design-3d-office.webp": office({
     wall: "#f0ece4",
     floor: "#c2b7a6",
     a: "#5d8069",
     b: "#5d8069",
   }),
-  "design-3d-cafe.svg": cafe({
+  "design-3d-cafe.webp": cafe({
     wall: "#dfe5da",
     floor: "#a98b6d",
     a: "#4f7358",
     b: "#c9784f",
   }),
-  "design-moodboard.svg": moodboard(),
+  "design-moodboard.webp": moodboard(),
 };
 for (const [name, content] of Object.entries(images))
   writeFileSync(join(outDir, name), content);

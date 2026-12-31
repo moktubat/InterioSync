@@ -18,7 +18,7 @@ const fields = [
   { key: 'stage', label: 'Stage', type: 'select', options: STAGES.map((s) => ({ value: s, label: STAGE_LABELS[s] })) },
   { key: 'progress', label: 'Progress %', type: 'number' },
   { key: 'manager', label: 'Project manager' },
-  { key: 'coverImage', label: 'Cover image', type: 'image', imageOptions: ['cover-living.svg', 'cover-kitchen.svg', 'cover-bedroom.svg', 'cover-villa.svg', 'cover-office.svg', 'cover-cafe.svg', 'cover-penthouse.svg', 'cover-bathroom.svg', 'cover-clinic.svg'].map((f) => '/images/' + f) },
+  { key: 'coverImage', label: 'Cover image', type: 'image', imageOptions: ['cover-living.webp', 'cover-kitchen.webp', 'cover-bedroom.webp', 'cover-villa.webp', 'cover-office.webp', 'cover-cafe.webp', 'cover-penthouse.webp', 'cover-bathroom.webp', 'cover-clinic.webp'].map((f) => '/images/' + f) },
   { key: 'description', label: 'Description', type: 'textarea' },
 ];
 
@@ -36,7 +36,7 @@ export default function ProjectsPage() {
       cardRender={(p, { StageBadge, Progress }) => (
         <div className="card h-full flex flex-col overflow-hidden group-hover/card:border-line-strong group-hover/card:shadow-dropdown transition-all">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.coverImage || '/images/cover-living.svg'} alt="" className="h-44 sm:h-40 w-full object-cover" />
+          <img src={p.coverImage || '/images/cover-living.webp'} alt="" className="h-44 sm:h-40 w-full object-cover" />
           <div className="p-4 sm:p-5 flex-1 flex flex-col">
             <div className="flex items-start justify-between gap-2">
               <div className="text-base font-semibold text-ink leading-snug">{tidy(p.name)}</div>

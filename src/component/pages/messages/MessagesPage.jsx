@@ -287,9 +287,8 @@ export default function MessagesPage() {
       <button
         onClick={() => openThread(t)}
         aria-current={isActive ? 'true' : undefined}
-        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-md text-left transition-colors ${
-          isActive ? 'bg-primary-100' : 'hover:bg-bg-hover'
-        }`}
+        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-md text-left transition-colors ${isActive ? 'bg-primary-100' : 'hover:bg-bg-hover'
+          }`}
       >
         {t.kind === 'room' ? (
           <span className="w-9 h-9 rounded-lg icon-tile flex items-center justify-center shrink-0">
@@ -297,7 +296,7 @@ export default function MessagesPage() {
           </span>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={t.avatar || '/images/av-1.svg'} alt="" className="w-9 h-9 rounded-full shrink-0" />
+          <img src={t.avatar || '/images/av-1.png'} alt="" className="w-9 h-9 rounded-full shrink-0" />
         )}
         <span className="min-w-0 flex-1">
           <span className={`block text-sm truncate leading-5 ${isActive ? 'font-semibold text-primary-800' : 'font-medium text-ink'}`}>
@@ -339,7 +338,7 @@ export default function MessagesPage() {
         {!own && (
           sameBurst
             ? <span className="w-6 shrink-0" aria-hidden="true" />
-            : <img src={peerAvatar || '/images/av-1.svg'} alt="" className="w-6 h-6 rounded-full shrink-0" />
+            : <img src={peerAvatar || '/images/av-1.png'} alt="" className="w-6 h-6 rounded-full shrink-0" />
         )}
 
         <div className={`min-w-0 flex flex-col ${own ? 'items-end' : 'items-start'}`}>
@@ -472,7 +471,7 @@ export default function MessagesPage() {
                   </span>
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={active.avatar || '/images/av-1.svg'} alt="" className="w-8 h-8 rounded-full shrink-0" />
+                  <img src={active.avatar || '/images/av-1.png'} alt="" className="w-8 h-8 rounded-full shrink-0" />
                 )}
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-ink truncate leading-5">{active.name}</div>

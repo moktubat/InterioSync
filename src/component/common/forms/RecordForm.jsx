@@ -64,7 +64,7 @@ function ImageField({ id, url, publicId, imageOptions, onChange }) {
       {uploadError && (
         <div role="alert" className="rounded-md bg-danger-soft text-danger px-3 py-2 text-xs">{uploadError}</div>
       )}
-      <input id={id} className="input" placeholder="/images/cover-living.svg" value={url} onChange={(e) => onChange(e.target.value, null)} />
+      <input id={id} className="input" placeholder="/images/cover-living.webp" value={url} onChange={(e) => onChange(e.target.value, null)} />
       <select className="input" value="" onChange={(e) => e.target.value && onChange(e.target.value, null)} aria-label="Pick a placeholder image">
         <option value="">Or pick a placeholder image…</option>
         {imageOptions.map((src) => <option key={src} value={src}>{src}</option>)}
