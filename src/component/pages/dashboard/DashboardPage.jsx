@@ -301,7 +301,12 @@ export default function DashboardPage() {
         <div className="card p-5">
           <div className="flex items-baseline justify-between mb-4">
             <h3 className="text-md font-bold text-ink">My tasks</h3>
-            <span className="badge bg-neutral-soft text-neutral-strong">{myTasks.length} open</span>
+            <span className="flex items-center gap-2">
+              <span className="badge bg-neutral-soft text-neutral-strong">{myTasks.length} open</span>
+              <Link href="/tasks?assignee=me" className="text-sm font-semibold text-primary-800 hover:text-primary-700 inline-flex items-center gap-0.5">
+                View all <Icon name="chevron-right" size={14} />
+              </Link>
+            </span>
           </div>
           {myTasks.length === 0 ? (
             <Empty icon="clipboard-check" title="No open tasks" message="Tasks assigned to you will appear here, sorted by due date." />

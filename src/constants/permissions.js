@@ -4,6 +4,7 @@ export const MODULES = [
   { key: 'dashboard', label: 'Dashboard', path: '/dashboard', icon: 'layout' },
   { key: 'messages', label: 'Messages', path: '/messages', icon: 'chat' },
   { key: 'calendar', label: 'Calendar', path: '/calendar', icon: 'calendar' },
+  { key: 'tasks', label: 'Tasks', path: '/tasks', icon: 'tasks' },
   { key: 'projects', label: 'Projects', path: '/projects', icon: 'projects' },
   { key: 'proposals', label: 'Proposals', path: '/proposals', icon: 'proposal' },
   { key: 'designs', label: '2D / 3D Designs', path: '/designs', icon: 'design' },
@@ -46,6 +47,13 @@ export const ROLE_ACCESS = {
 };
 
 export function accessOf(role, moduleKey) {
+  // Tasks is a view over project work, not a separate permission domain:
+  // its access mirrors Projects for staff, so the sidebar/page can never
+  // widen what a role may see (hr_admin has no projects access, hence no
+  // Tasks; the tasks API entity likewise belongs to 'projects'). The
+  // client role is the one exception: it may view its own projects, but
+  // internal tasks are staff-only, so it never gets Tasks.
+  if (moduleKey === 'tasks') return role === 'client' ? 'none' : accessOf(role, 'projects');
   const r = ROLE_ACCESS[role];
   if (!r) return 'none';
   if (r.all) return r.all;

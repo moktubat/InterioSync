@@ -17,7 +17,7 @@ export const UserContext = createContext(null);
 const NAV_GROUPS = [
   {
     label: 'Overview',
-    keys: ['dashboard', 'messages', 'calendar'],
+    keys: ['dashboard', 'tasks', 'messages', 'calendar'],
   },
   {
     label: 'Sales & Design',
@@ -33,7 +33,7 @@ const NAV_GROUPS = [
   },
 ];
 
-function SidebarContent({ user, pathname, onNavigate }) {
+function SidebarContent({ user, pathname, onNavigate, openTaskCount = 0 }) {
   const roleInfo = ROLE_LIST.find((r) => r.id === user.role);
   // Messages + Calendar are available to every STAFF role — who can
   // message whom is enforced inside the messaging API by role, not by
@@ -80,6 +80,14 @@ function SidebarContent({ user, pathname, onNavigate }) {
                     {active && <span className="absolute left-1 top-1/2 -translate-y-1/2 h-4 w-1 rounded-full bg-accent" aria-hidden="true" />}
                     <Icon name={m.icon} size={20} className={active ? 'text-primary-800' : 'text-muted'} />
                     <span className="truncate">{m.label}</span>
+                    {m.key === 'tasks' && openTaskCount > 0 && (
+                      <span
+                        className="ml-auto min-w-5 h-5 px-1 rounded-full bg-accent text-on-accent text-xs font-semibold inline-flex items-center justify-center shrink-0"
+                        aria-label={`${openTaskCount} open tasks assigned to you`}
+                      >
+                        {openTaskCount > 99 ? '99+' : openTaskCount}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
@@ -238,6 +246,7 @@ export default function AppShell({ user, mode, children }) {
   const pathname = usePathname();
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState(user);
+  const [openTaskCount, setOpenTaskCount] = useState(0);
   const [navOpen, setNavOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -287,6 +296,38 @@ export default function AppShell({ user, mode, children }) {
     if (user) setCurrentUser(user);
   }, [user]);
 
+  // Open-task badge on the Tasks nav item. No extra polling: refresh on
+  // mount, route change, tab refocus, and when a page reports a task
+  // change via the 'interiosync:tasks-changed' window event.
+  useEffect(() => {
+    if (!currentUser || currentUser.role === 'client' || !canView(currentUser.role, 'tasks')) {
+      setOpenTaskCount(0);
+      return undefined;
+    }
+    let cancelled = false;
+    async function loadCount() {
+      try {
+        const res = await fetch(`/api/tasks?assignee=${currentUser._id}`);
+        if (!res.ok) return;
+        const items = await res.json();
+        if (!cancelled && Array.isArray(items)) {
+          setOpenTaskCount(items.filter((t) => t.status !== 'done').length);
+        }
+      } catch { /* badge refreshes on next trigger */ }
+    }
+    loadCount();
+    const onVisible = () => { if (!document.hidden) loadCount(); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', loadCount);
+    window.addEventListener('interiosync:tasks-changed', loadCount);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', loadCount);
+      window.removeEventListener('interiosync:tasks-changed', loadCount);
+    };
+  }, [currentUser, pathname]);
+
   async function logout() {
     await fetch('/api/auth/logout', { method: 'POST' });
     // replace() avoids a stale back-button entry, and refresh() refetches
@@ -302,7 +343,7 @@ export default function AppShell({ user, mode, children }) {
       <div className="flex h-dvh overflow-hidden bg-bg-main">
         {/* Desktop sidebar */}
         <aside className="hidden md:flex w-sidebar shrink-0 bg-surface border-r border-line">
-          <SidebarContent user={currentUser} pathname={pathname} />
+          <SidebarContent user={currentUser} pathname={pathname} openTaskCount={openTaskCount} />
         </aside>
 
         {/* Mobile drawer */}
@@ -310,7 +351,7 @@ export default function AppShell({ user, mode, children }) {
           <div className="fixed inset-0 z-40 md:hidden">
             <div className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]" onClick={() => setNavOpen(false)} />
             <aside className="absolute left-0 top-0 h-full w-72 max-w-[85vw] bg-surface shadow-overlay">
-              <SidebarContent user={currentUser} pathname={pathname} onNavigate={() => setNavOpen(false)} />
+              <SidebarContent user={currentUser} pathname={pathname} onNavigate={() => setNavOpen(false)} openTaskCount={openTaskCount} />
             </aside>
           </div>
         )}

@@ -125,12 +125,14 @@ export default function ProjectDetailPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status }),
     });
+    window.dispatchEvent(new Event('interiosync:tasks-changed'));
     load();
   }
 
   async function deleteTask(task) {
     if (!confirm('Delete this task? This cannot be undone.')) return;
     await fetch(`/api/tasks/${task._id}`, { method: 'DELETE' });
+    window.dispatchEvent(new Event('interiosync:tasks-changed'));
     load();
   }
 
@@ -602,7 +604,7 @@ export default function ProjectDetailPage() {
           record={taskForm === 'new' ? null : taskForm}
           title={taskForm === 'new' ? 'New task' : 'Edit task'}
           onClose={() => setTaskForm(null)}
-          onSaved={() => { setTaskForm(null); load(); }}
+          onSaved={() => { setTaskForm(null); window.dispatchEvent(new Event('interiosync:tasks-changed')); load(); }}
         />
       )}
     </div>

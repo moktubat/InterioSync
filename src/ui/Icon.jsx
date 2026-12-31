@@ -19,6 +19,7 @@ import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
 import Comment01Icon from '@hugeicons/core-free-icons/Comment01Icon';
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
 import ChartUpIcon from '@hugeicons/core-free-icons/ChartUpIcon';
+import CheckListIcon from '@hugeicons/core-free-icons/CheckListIcon';
 import CheckmarkBadge01Icon from '@hugeicons/core-free-icons/CheckmarkBadge01Icon';
 import ContactBookIcon from '@hugeicons/core-free-icons/ContactBookIcon';
 import ContractsIcon from '@hugeicons/core-free-icons/ContractsIcon';
@@ -151,6 +152,7 @@ const ICONS = {
   'trending-up': ChartUpIcon,
   'map-pin': Location01Icon,
   'calendar': Calendar03Icon,
+  'tasks': CheckListIcon,
   'bell': Notification03Icon,
   'printer': PrinterIcon,
   'comment': Comment01Icon,
