@@ -235,8 +235,30 @@ export function buildSeed() {
     { _id: 'tk7', title: 'Verify marble sample batch against approved shade', projectId: 'p5', assignee: 'u6', dueDate: '2027-01-08', status: 'pending', priority: 'low', createdBy: 'u2', createdAt: '2026-12-24T09:00:00.000Z', notes: '' },
     { _id: 'tk8', title: 'Book plumber visit for café washroom tap', projectId: 'p6', assignee: 'u10', dueDate: '2026-12-30', status: 'done', priority: 'high', createdBy: 'u2', createdAt: '2026-12-27T09:00:00.000Z', notes: 'Visit completed before opening.' },
     { _id: 'tk9', title: 'Update BOQ supervision line after vendor quotes', projectId: 'p5', assignee: 'u8', dueDate: '2027-01-12', status: 'pending', priority: 'low', createdBy: 'u2', createdAt: '2026-12-20T09:00:00.000Z', notes: '' },
+    { _id: 'tk11', title: 'Approve revised pantry drawing before client sign-off', projectId: 'p3', assignee: 'u1', dueDate: '2027-01-03', status: 'pending', priority: 'high', createdBy: 'u2', createdAt: '2026-12-28T11:00:00.000Z', notes: 'Nexus partition framing is waiting on this.' },
+    { _id: 'tk12', title: 'Review overdue final invoice and confirm follow-up call', projectId: 'p4', assignee: 'u1', dueDate: '2027-01-02', status: 'in_progress', priority: 'medium', createdBy: 'u8', createdAt: '2026-12-27T11:00:00.000Z', notes: 'Walkthrough is on 2 January.' },
     { _id: 'tk10', title: 'Measure kitchen shutter hinges for replacement set', projectId: 'p4', assignee: 'u7', dueDate: '2027-01-04', status: 'pending', priority: 'medium', createdBy: 'u2', createdAt: '2026-12-23T09:00:00.000Z', notes: '' },
   ];
 
-  return { users, clients, projects, proposals, designs, boqitems, purchaseorders, vendors, sitelogs, handovers, tickets, invoices, employees, resources, tasks };
+  // Demo messages so Messages is not empty on first sign-in. Staff only
+  // (client role never participates). seenBy includes the sender and, for
+  // settled threads, the other participants; a couple are left unseen by
+  // the owner so unread badges show in the demo.
+  const messages = [
+    { _id: 'msg_seed_01', from: 'u2', kind: 'dm', to: 'u1', text: 'Ahmed Residence wardrobes are aligned and kitchen handles are fitted. Site photos are in today\'s log.', seenBy: ['u2', 'u1'], edits: [], at: '2026-12-28T10:15:00.000Z' },
+    { _id: 'msg_seed_02', from: 'u1', kind: 'dm', to: 'u2', text: 'Great. Please keep the cove profile delivery on track — ceiling closing is on the critical path.', seenBy: ['u1', 'u2'], edits: [], at: '2026-12-28T10:22:00.000Z' },
+    { _id: 'msg_seed_03', from: 'u2', kind: 'dm', to: 'u1', text: 'Nexus asked to shift the pantry. I have shared the revised drawing and need your approval before client sign-off.', seenBy: ['u2'], edits: [], at: '2026-12-28T11:05:00.000Z' },
+    { _id: 'msg_seed_04', from: 'u7', kind: 'dm', to: 'u2', text: 'Partition framing at Nexus is 60% done. East side should finish tomorrow if the drawing is approved.', seenBy: ['u7', 'u2'], edits: [], at: '2026-12-27T16:40:00.000Z' },
+    { _id: 'msg_seed_05', from: 'u2', kind: 'dm', to: 'u7', text: 'Thanks. Please photograph the wardrobe alignment at Ahmed Residence for the client update.', seenBy: ['u2', 'u7'], edits: [], at: '2026-12-28T09:05:00.000Z' },
+    { _id: 'msg_seed_06', from: 'u4', kind: 'dm', to: 'u2', text: 'Chowdhury Villa living-room render is ready for review. Ceiling feedback is the only open point.', seenBy: ['u4', 'u2'], edits: [], at: '2026-12-22T12:30:00.000Z' },
+    { _id: 'msg_seed_07', from: 'u8', kind: 'dm', to: 'u1', text: 'The Nusrat Apartment final invoice is overdue. I suggest a follow-up call before the 2 January walkthrough.', seenBy: ['u8'], edits: [], at: '2026-12-27T11:10:00.000Z' },
+    { _id: 'msg_seed_08', from: 'u2', kind: 'room', to: 'studio', text: 'Morning everyone — site logs and photos from Ahmed Residence and Nexus are updated. Please check your tasks for this week.', seenBy: ['u2', 'u1', 'u4', 'u7'], edits: [], at: '2026-12-29T03:00:00.000Z' },
+    { _id: 'msg_seed_09', from: 'u7', kind: 'room', to: 'delivery', text: 'Cove profile was 12 ft short at Ahmed Residence. Replacement is due on the 30th; ceiling work continues in the bedrooms meanwhile.', seenBy: ['u7', 'u2', 'u6'], edits: [], at: '2026-12-26T15:20:00.000Z' },
+    { _id: 'msg_seed_10', from: 'u6', kind: 'room', to: 'delivery', text: 'Acoustic panels for Nexus are on PO-2026-031, expected 5 January. Colour confirmation is pending with their admin.', seenBy: ['u6', 'u2'], edits: [], at: '2026-12-28T08:45:00.000Z' },
+    { _id: 'msg_seed_11', from: 'u5', kind: 'room', to: 'design-sales', text: 'Kabir Penthouse master-bedroom render is in review. Brass trim detail is on the headboard wall.', seenBy: ['u5', 'u4', 'u2'], edits: [], at: '2026-12-20T13:15:00.000Z' },
+    { _id: 'msg_seed_12', from: 'u8', kind: 'room', to: 'finance', text: 'Milestone invoice for Nexus is part-paid. Balance is due 4 January; Ahmed Residence milestone follows on the 15th.', seenBy: ['u8', 'u2', 'u1'], edits: [], at: '2026-12-28T07:30:00.000Z' },
+  ];
+
+
+  return { users, clients, projects, proposals, designs, boqitems, purchaseorders, vendors, sitelogs, handovers, tickets, invoices, employees, resources, tasks, messages };
 }

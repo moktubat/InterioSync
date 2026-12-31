@@ -92,7 +92,7 @@ export async function cleanupImages(publicIds = []) {
     })
   ).then((results) => {
     results.forEach((r, i) => {
-      if (r.status === 'rejected') console.error(`[cloudinary] cleanup failed for ${publicIds[i]}:`, r.reason?.message);
+      if (r.status === 'rejected') console.error("[cloudinary] cleanup failed:", r.reason?.message);
     });
   });
   return { deleted };

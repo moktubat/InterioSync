@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Modal from '@/ui/Modal';
 import Icon from '@/ui/Icon';
+import ImageField from './ImageField';
 import { changePasswordFormSchema, profileSchema } from '@/lib/validation';
 
 /*
@@ -17,6 +18,8 @@ export function ProfileDialog({ user, onClose, onSaved }) {
   const {
     register,
     handleSubmit,
+    setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(profileSchema),
@@ -54,14 +57,12 @@ export function ProfileDialog({ user, onClose, onSaved }) {
           {errors.name && <p role="alert" className="text-xs text-danger mt-1.5">{errors.name.message}</p>}
         </div>
         <div>
-          <label className="label" htmlFor="profile-avatar">Avatar path (optional)</label>
-          <input
+          <label className="label" htmlFor="profile-avatar">Profile photo</label>
+          <ImageField
             id="profile-avatar"
-            className="input"
-            type="text"
-            placeholder="/images/av-1.png"
-            aria-invalid={!!errors.avatar}
-            {...register('avatar')}
+            compact
+            url={watch('avatar')}
+            onChange={(url) => setValue('avatar', url, { shouldValidate: true })}
           />
           {errors.avatar && <p role="alert" className="text-xs text-danger mt-1.5">{errors.avatar.message}</p>}
         </div>

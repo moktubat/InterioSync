@@ -336,16 +336,12 @@ export default function AppShell({ user, mode, children }) {
             <h1 className="text-md font-semibold text-ink truncate">{title}</h1>
 
             <div className="ml-auto flex items-center gap-2">
-              {/* Backend mode indicator */}
-              {mode === 'memory' ? (
+              {/* Only warn when data is NOT being saved. A healthy backend
+                  needs no badge — infrastructure status is not product UI. */}
+              {mode === 'memory' && (
                 <span className="badge bg-warning-soft text-warning hidden sm:inline-flex">
                   <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
                   Demo mode
-                </span>
-              ) : (
-                <span className="badge bg-success-soft text-success hidden sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-                  MongoDB connected
                 </span>
               )}
 

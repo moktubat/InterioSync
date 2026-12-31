@@ -19,48 +19,56 @@ import { isClient, clientProjectIds } from '@/lib/client-scope';
 const today = () => new Date().toISOString().slice(0, 10);
 
 async function computedReminders(user) {
-  const items = [];
   const now = today();
+  const wantInvoices = canView(user.role, 'finance');
+  const wantPos = !isClient(user) && canView(user.role, 'procurement');
 
-  if (canView(user.role, 'finance')) {
-    const invoices = plain(await (await getCollection('invoices')).find({}));
+  // Independent lookups run in parallel, and the database does the
+  // overdue filtering (status + dueDate indexes) instead of shipping
+  // every invoice/PO to the server on each 30 s poll.
+  const [invoices, own, pos] = await Promise.all([
+    wantInvoices
+      ? getCollection('invoices').then((col) =>
+          col.find({ status: { $ne: 'paid' }, dueDate: { $lt: now } }))
+      : [],
+    wantInvoices && isClient(user) ? clientProjectIds(user) : null,
+    wantPos
+      ? getCollection('purchaseorders').then((col) =>
+          col.find({ status: { $ne: 'delivered' }, expectedDelivery: { $lt: now } }))
+      : [],
+  ]);
+
+  const items = [];
+  for (const inv of plain(invoices)) {
+    if (!inv.dueDate) continue;
     // Clients only ever see reminders for their own projects.
-    const own = isClient(user) ? await clientProjectIds(user) : null;
-    for (const inv of invoices) {
-      if (inv.status === 'paid' || !inv.dueDate || inv.dueDate >= now) continue;
-      if (own && !own.includes(String(inv.project))) continue;
-      items.push({
-        _id: `computed:invoice:${inv._id}`,
-        userId: String(user._id),
-        type: 'invoice',
-        title: `Invoice ${inv.number || ''} is overdue`.trim(),
-        body: `Due ${inv.dueDate} — still unpaid.`,
-        link: '/finance',
-        readAt: null,
-        at: `${inv.dueDate}T00:00:00.000Z`,
-        computed: true,
-      });
-    }
+    if (own && !own.includes(String(inv.project))) continue;
+    items.push({
+      _id: `computed:invoice:${inv._id}`,
+      userId: String(user._id),
+      type: 'invoice',
+      title: `Invoice ${inv.number || ''} is overdue`.trim(),
+      body: `Due ${inv.dueDate} — still unpaid.`,
+      link: '/finance',
+      readAt: null,
+      at: `${inv.dueDate}T00:00:00.000Z`,
+      computed: true,
+    });
   }
-
-  if (!isClient(user) && canView(user.role, 'procurement')) {
-    const pos = plain(await (await getCollection('purchaseorders')).find({}));
-    for (const po of pos) {
-      if (po.status === 'delivered' || !po.expectedDelivery || po.expectedDelivery >= now) continue;
-      items.push({
-        _id: `computed:po:${po._id}`,
-        userId: String(user._id),
-        type: 'po',
-        title: `Purchase order ${po.number || ''} is late`.trim(),
-        body: `Expected ${po.expectedDelivery} — not delivered yet.`,
-        link: '/procurement',
-        readAt: null,
-        at: `${po.expectedDelivery}T00:00:00.000Z`,
-        computed: true,
-      });
-    }
+  for (const po of plain(pos)) {
+    if (!po.expectedDelivery) continue;
+    items.push({
+      _id: `computed:po:${po._id}`,
+      userId: String(user._id),
+      type: 'po',
+      title: `Purchase order ${po.number || ''} is late`.trim(),
+      body: `Expected ${po.expectedDelivery} — not delivered yet.`,
+      link: '/procurement',
+      readAt: null,
+      at: `${po.expectedDelivery}T00:00:00.000Z`,
+      computed: true,
+    });
   }
-
   return items;
 }
 
@@ -68,9 +76,12 @@ export async function GET() {
   const user = await getSession();
   if (!user) return NextResponse.json({ error: 'Not signed in' }, { status: 401 });
 
-  const col = await getCollection('notifications');
-  const stored = plain(await col.find({ userId: String(user._id) }));
-  const computed = await computedReminders(user);
+  const [stored, computed] = await Promise.all([
+    getCollection('notifications')
+      .then((col) => col.find({ userId: String(user._id) }))
+      .then(plain),
+    computedReminders(user),
+  ]);
   const items = [...stored, ...computed]
     .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))
     .slice(0, 50);
@@ -90,12 +101,9 @@ export async function POST(req) {
     : (Array.isArray(body.ids) ? body.ids.map(String) : []);
   const allowed = new Set(mine.map((n) => String(n._id)));
   const now = new Date().toISOString();
-  let updated = 0;
-  for (const id of ids) {
-    if (!allowed.has(String(id))) continue; // never touch another user's
-    await col.findByIdAndUpdate(id, { readAt: now });
-    updated += 1;
-  }
+  const targets = ids.filter((id) => allowed.has(String(id)));
+  await Promise.all(targets.map((id) => col.findByIdAndUpdate(id, { readAt: now })));
+  const updated = targets.length;
   return NextResponse.json({ ok: true, updated });
 }
 

@@ -33,7 +33,7 @@ export async function connectDB() {
 
   try {
     await connectMongo(); // central util: timeouts, single connection, diagnostics
-    await ensureIndexes();
+    ensureIndexes(); // background, once per process — never blocks a request
     mode = "mongo";
     return mode;
   } catch (err) {
@@ -64,13 +64,23 @@ export function getMode() {
   return mode || "disconnected";
 }
 
-// Lookup indexes for auth flows (idempotent, best-effort — never blocks startup).
-async function ensureIndexes() {
-  try {
-    await mongoose.connection.collection("users").createIndex({ email: 1 });
-  } catch (err) {
-    console.warn("[InterioSync] index creation skipped:", err.message);
+// Lookup indexes (idempotent, best-effort — never blocks startup). Runs
+// once per process: Next may load this module once per route bundle, and
+// re-issuing createIndex on every bundle's first request added seconds to
+// first hits in dev. The promise lives on globalThis so bundles share it.
+const INDEXED_ENTITIES = [
+  "users", "messages", "notifications", "tasks",
+  "invoices", "purchaseorders", "projects",
+];
+function ensureIndexes() {
+  if (!globalThis.__interiosyncIndexes) {
+    globalThis.__interiosyncIndexes = Promise.all(
+      INDEXED_ENTITIES.map((entity) =>
+        mongoModel(entity).createIndexes().catch(() => {}),
+      ),
+    ).catch(() => {});
   }
+  return globalThis.__interiosyncIndexes;
 }
 
 class MemoryCollection {
@@ -79,9 +89,26 @@ class MemoryCollection {
     this.seq = items.length + 1;
   }
   matches(item, filter = {}) {
-    return Object.entries(filter).every(
-      ([k, v]) => String(item[k]) === String(v),
-    );
+    // Equality plus the small operator set the API routes use
+    // ($ne / $lt / $lte / $gt / $gte / $in), mirroring MongoDB semantics
+    // so the same filtered query works in both modes.
+    return Object.entries(filter).every(([k, v]) => {
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        return Object.entries(v).every(([op, operand]) => {
+          const value = item[k];
+          switch (op) {
+            case "$ne": return String(value) !== String(operand);
+            case "$lt": return value != null && String(value) < String(operand);
+            case "$lte": return value != null && String(value) <= String(operand);
+            case "$gt": return value != null && String(value) > String(operand);
+            case "$gte": return value != null && String(value) >= String(operand);
+            case "$in": return (operand || []).map(String).includes(String(value));
+            default: return false;
+          }
+        });
+      }
+      return String(item[k]) === String(v);
+    });
   }
   async find(filter = {}) {
     return this.items

@@ -13,7 +13,7 @@
 // seed script and the Next.js app always behave identically, with TLS
 // certificate verification left enabled and clear error classification
 // (e.g. TLS alert 80 -> Atlas Network Access allowlist problem).
-import { loadEnv, getUri, maskUri, connectMongo, describeMongoError } from "../src/lib/db.js";
+import { loadEnv, getUri, connectMongo, describeMongoError } from "../src/lib/db.js";
 import mongoose from "mongoose";
 import { buildSeed } from "../src/constants/seed-data.js";
 import { mongoModel } from "../src/lib/models.js";
@@ -31,7 +31,6 @@ if (!uri) {
 
 const fresh = process.argv.includes("--fresh");
 
-console.log(`Connecting to ${maskUri(uri)} …`);
 try {
   await connectMongo({ serverSelectionTimeoutMS: 20000, connectTimeoutMS: 20000 });
 } catch (err) {
@@ -40,26 +39,45 @@ try {
   process.exit(d.code === "TLS_REJECTED" ? 80 : 1);
 }
 
-console.log("MongoDB connected successfully!");
+console.log("Seeding demo data (idempotent — existing records are kept)…");
 
 const seed = buildSeed();
 for (const [entity, docs] of Object.entries(seed)) {
   const Model = mongoModel(entity);
   if (fresh) await Model.deleteMany({});
-  let inserted = 0;
-  let kept = 0;
-  for (const doc of docs) {
-    const res = await Model.updateOne(
-      { _id: doc._id },
-      { $setOnInsert: doc },
-      { upsert: true },
-    );
-    if (res.upsertedCount || res.upsertedId) inserted += 1;
-    else kept += 1;
-  }
+  // One bulk round-trip per collection (was one sequential updateOne per
+  // document). $setOnInsert only: existing records are never overwritten.
+  const res = await Model.bulkWrite(
+    docs.map((doc) => ({
+      updateOne: {
+        filter: { _id: doc._id },
+        update: { $setOnInsert: doc },
+        upsert: true,
+      },
+    })),
+    { ordered: false },
+  );
+  const inserted = res.upsertedCount || 0;
+  const kept = docs.length - inserted;
   console.log(
     `  ✓ ${entity}: ${inserted} inserted${kept ? `, ${kept} existing kept` : ""}${fresh ? " (fresh reseed)" : ""}`,
   );
+}
+
+// Safe backfill: demo site logs seeded before photos existed get their
+// image filled in ONLY where the field is still empty. A photo the user
+// uploaded themselves is never touched, and nothing else is modified.
+if (!fresh) {
+  const SiteLog = mongoModel("sitelogs");
+  let filled = 0;
+  for (const log of seed.sitelogs.filter((l) => l.image)) {
+    const res = await SiteLog.updateOne(
+      { _id: log._id, $or: [{ image: { $exists: false } }, { image: "" }, { image: null }] },
+      { $set: { image: log.image } },
+    );
+    filled += res.modifiedCount || 0;
+  }
+  if (filled) console.log(`  ✓ sitelogs: ${filled} demo photo(s) backfilled`);
 }
 
 const owner = await provisionOwner();

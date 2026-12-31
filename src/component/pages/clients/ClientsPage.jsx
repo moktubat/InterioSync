@@ -24,6 +24,7 @@ const fields = [
   { key: 'email', label: 'Email' },
   { key: 'location', label: 'Location' },
   { key: 'status', label: 'Status', type: 'select', options: ['lead', 'active', 'closed'] },
+  { key: 'image', label: 'Client photo / logo', type: 'image', imageOptions: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `/images/av-c${n}.png`) },
   { key: 'notes', label: 'Notes', type: 'textarea' },
 ];
 

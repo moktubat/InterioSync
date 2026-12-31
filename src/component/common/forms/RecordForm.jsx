@@ -4,74 +4,10 @@ import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Modal from '@/ui/Modal';
+import ImageField from './ImageField';
 import Icon from '@/ui/Icon';
 import { buildRecordSchema } from '@/lib/validation';
 import { titleCase } from '@/utils/format';
-
-/*
- * Image field: upload to Cloudinary (via /api/uploads), paste a URL, or pick
- * a placeholder. The Cloudinary public id is kept alongside the URL so the
- * API can delete/replace the stored asset safely.
- */
-function ImageField({ id, url, publicId, imageOptions, onChange }) {
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState('');
-
-  async function upload(file) {
-    if (!file) return;
-    setUploading(true);
-    setUploadError('');
-    try {
-      const body = new FormData();
-      body.append('file', file);
-      const res = await fetch('/api/uploads', { method: 'POST', body });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Image upload failed');
-      onChange(data.url, data.publicId);
-    } catch (err) {
-      setUploadError(err.message);
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  return (
-    <div className="space-y-2">
-      {url && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={url}
-          alt=""
-          className="h-28 w-full object-cover rounded-md border border-line bg-bg-inner"
-          onError={(e) => { e.target.style.display = 'none'; }}
-        />
-      )}
-      <div className="flex flex-wrap items-center gap-2">
-        <label className={`btn btn-secondary btn-sm ${uploading ? 'opacity-55 pointer-events-none' : ''}`}>
-          <Icon name="image" size={16} />
-          {uploading ? 'Uploading…' : 'Upload image'}
-          <input
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            aria-label="Upload an image"
-            disabled={uploading}
-            onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }}
-          />
-        </label>
-        {publicId && <span className="badge bg-neutral-soft text-neutral-strong font-normal">uploaded to Cloudinary</span>}
-      </div>
-      {uploadError && (
-        <div role="alert" className="rounded-md bg-danger-soft text-danger px-3 py-2 text-xs">{uploadError}</div>
-      )}
-      <input id={id} className="input" placeholder="/images/cover-living.webp" value={url} onChange={(e) => onChange(e.target.value, null)} />
-      <select className="input" value="" onChange={(e) => e.target.value && onChange(e.target.value, null)} aria-label="Pick a placeholder image">
-        <option value="">Or pick a placeholder image…</option>
-        {imageOptions.map((src) => <option key={src} value={src}>{src}</option>)}
-      </select>
-    </div>
-  );
-}
 
 function FieldError({ message }) {
   if (!message) return null;

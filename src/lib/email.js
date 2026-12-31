@@ -20,9 +20,9 @@ export function emailConfigured() {
 async function deliver({ to, subject, html }) {
   if (!to) return { sent: false, reason: "no recipient" };
   if (!emailConfigured()) {
-    console.log(
-      `[email] skipped (RESEND_API_KEY not set): "${subject}" -> ${to}`,
-    );
+    if (process.env.INTERIOSYNC_DEBUG === "true") {
+      console.info("[email] skipped: mail provider is not configured.");
+    }
     return { sent: false, reason: "not-configured" };
   }
   try {
@@ -40,16 +40,13 @@ async function deliver({ to, subject, html }) {
       }),
     });
     if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      console.error(
-        `[email] Resend rejected "${subject}" (${res.status}):`,
-        detail.slice(0, 300),
-      );
+      await res.text().catch(() => "");
+      console.error(`[email] provider rejected the message (${res.status}).`);
       return { sent: false, reason: `resend-${res.status}` };
     }
     return { sent: true };
   } catch (err) {
-    console.error(`[email] send failed for "${subject}":`, err.message);
+    console.error("[email] send failed:", err.message);
     return { sent: false, reason: "network-error" };
   }
 }

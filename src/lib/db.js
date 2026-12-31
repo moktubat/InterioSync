@@ -190,9 +190,12 @@ export async function connectMongo(options = {}) {
     state.promise = mongoose
       .connect(uri, connectOptions(options))
       .then((conn) => {
-        console.info(
-          `[InterioSync] MongoDB connected successfully! (db: ${conn.connection.name}, host: ${conn.connection.host})`,
-        );
+        // Quiet by default: connection details are infrastructure noise in
+        // a customer-facing product log. Opt in with INTERIOSYNC_DEBUG=true
+        // (still never prints the host or credentials).
+        if (process.env.INTERIOSYNC_DEBUG === "true") {
+          console.info("[InterioSync] Database connected.");
+        }
         return conn;
       })
       .catch((err) => {

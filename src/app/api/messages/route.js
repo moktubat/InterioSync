@@ -71,19 +71,22 @@ export async function GET(req) {
   // Thread list: every conversation this role is allowed to have, with the
   // last message and unread count — the full left pane in one response.
   if (url.searchParams.get("threads")) {
-    const usersCol = await getCollection("users");
-    const users = plain(await usersCol.find({}));
+    const users = plain(await (await getCollection("users")).find({}));
     const directory = users
       .filter((u) => String(u._id) !== String(me._id) && canMessage(me.role, u.role))
       .map(publicUser);
     const userById = new Map(users.map((u) => [String(u._id), u]));
 
     const myRooms = roomsForRole(me.role);
-    const mine = [...plain(await col.find({ from: String(me._id) })), ...plain(await col.find({ to: String(me._id) }))];
-    const roomMsgs = [];
-    for (const room of myRooms) {
-      roomMsgs.push(...plain(await col.find({ kind: "room", to: room.key })));
-    }
+    // All thread lookups in parallel (was 2 + one-per-room sequential
+    // round-trips on every 2.5 s poll).
+    const [sent, received, ...roomBatches] = await Promise.all([
+      col.find({ from: String(me._id) }),
+      col.find({ to: String(me._id) }),
+      ...myRooms.map((room) => col.find({ kind: "room", to: room.key })),
+    ]);
+    const mine = [...plain(sent), ...plain(received)];
+    const roomMsgs = roomBatches.flatMap((batch) => plain(batch));
 
     const byKey = new Map();
     const acc = (key, msg) => {

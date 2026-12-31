@@ -54,11 +54,11 @@ export default function DashboardPage() {
         setProjects(p); setDesigns(d); setInvoices(inv);
         return;
       }
-      const [p, inv, t, l] = await Promise.all([
-        safeFetch('/api/projects'), safeFetch('/api/invoices'), safeFetch('/api/tickets'), safeFetch('/api/sitelogs'),
+      const [p, inv, t, l, myTasksData] = await Promise.all([
+        safeFetch('/api/projects'), safeFetch('/api/invoices'), safeFetch('/api/tickets'),
+        safeFetch('/api/sitelogs'), safeFetch(`/api/tasks?assignee=${user._id}`),
       ]);
-      setProjects(p); setInvoices(inv); setTickets(t); setLogs(l);
-      loadTasks();
+      setProjects(p); setInvoices(inv); setTickets(t); setLogs(l); setTasks(myTasksData);
     })();
     // "My tasks" stays fresh within one poll cycle (Feature B).
     const timer = setInterval(() => { if (!document.hidden) loadTasks(); }, 30000);

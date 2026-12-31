@@ -128,19 +128,26 @@ const DEFS = {
 
 // Lookup indexes (created on model init; idempotent in MongoDB).
 const INDEXES = {
-  users: { email: 1 },
-  proposals: { project: 1 },
-  designs: { project: 1 },
-  boqitems: { project: 1 },
-  purchaseorders: { project: 1 },
-  sitelogs: { project: 1 },
-  handovers: { project: 1 },
-  tickets: { project: 1 },
-  invoices: { project: 1 },
-  resources: { project: 1 },
-  messages: { kind: 1, to: 1, at: -1 },
-  tasks: { projectId: 1, status: 1 },
-  notifications: { userId: 1, readAt: 1, at: -1 },
+  users: [{ email: 1 }],
+  proposals: [{ project: 1 }],
+  designs: [{ project: 1 }],
+  boqitems: [{ project: 1 }],
+  purchaseorders: [{ project: 1 }, { status: 1, expectedDelivery: 1 }],
+  sitelogs: [{ project: 1 }],
+  handovers: [{ project: 1 }],
+  tickets: [{ project: 1 }],
+  invoices: [{ project: 1 }, { status: 1, dueDate: 1 }],
+  resources: [{ project: 1 }],
+  messages: [
+    { kind: 1, to: 1, at: -1 },
+    { from: 1, at: -1 },
+    { to: 1, kind: 1, at: -1 },
+  ],
+  tasks: [
+    { projectId: 1, status: 1 },
+    { assignee: 1, status: 1, dueDate: 1 },
+  ],
+  notifications: [{ userId: 1, readAt: 1, at: -1 }],
 };
 
 function getModel(name) {
@@ -149,8 +156,7 @@ function getModel(name) {
     { _id: { type: String }, ...(DEFS[name] || {}) },
     { strict: false, timestamps: true, minimize: false }
   );
-  const index = INDEXES[name];
-  if (index) schema.index(index);
+  for (const index of INDEXES[name] || []) schema.index(index);
   return mongoose.model(name, schema);
 }
 

@@ -19,7 +19,8 @@ import { SeenTicks, fmtTime, dayLabel } from '@/component/common/MessageBits';
  * remove-for-everyone (hard delete from the database) for your own messages.
  */
 
-const POLL_MS = 2500;
+const POLL_MS = 4000; // open conversation
+const THREADS_POLL_MS = 12000; // thread list / unread counts
 const BURST_GAP_MS = 4 * 60 * 1000;
 
 function previewOf(last, meId) {
@@ -91,14 +92,18 @@ export default function MessagesPage() {
     loadThreads();
   }, [loadThreads]);
 
-  // Near real-time: poll while visible, pause in background tabs.
+  // Near real-time: poll while visible, pause in background tabs. The
+  // open conversation refreshes often; the heavier thread list (every
+  // room + directory) refreshes on a calmer cadence.
   useEffect(() => {
     const t = setInterval(() => {
       if (document.hidden) return;
-      loadThreads();
       if (activeKeyRef.current) loadMessages(activeKeyRef.current);
     }, POLL_MS);
-    return () => clearInterval(t);
+    const threadsTimer = setInterval(() => {
+      if (!document.hidden) loadThreads();
+    }, THREADS_POLL_MS);
+    return () => { clearInterval(t); clearInterval(threadsTimer); };
   }, [loadThreads, loadMessages]);
 
   // Poll immediately when coming back to the tab.

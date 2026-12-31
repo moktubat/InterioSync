@@ -59,7 +59,7 @@ export const changePasswordFormSchema = z
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(80, 'Name is too long'),
-  avatar: z.string().trim().max(300, 'Avatar path is too long').optional().or(z.literal('')),
+  avatar: z.string().trim().max(2048, 'Image URL is too long').optional().or(z.literal('')),
 });
 
 /* ---------------- Entity helpers ---------------- */

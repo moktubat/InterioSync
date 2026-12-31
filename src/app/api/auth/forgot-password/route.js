@@ -34,10 +34,11 @@ export async function POST(req) {
       });
       const resetUrl = `${appUrl}/reset-password?token=${token}`;
       await sendPasswordResetEmail(user.email, { name: user.name, resetUrl });
-      // Local convenience: without a mail provider configured, log the link
-      // so the flow is still testable in development/demo mode.
-      if (!process.env.RESEND_API_KEY) {
-        console.log(`[auth] RESEND_API_KEY not set — reset link for ${email}: ${resetUrl}`);
+      // Local convenience only: with INTERIOSYNC_DEBUG=true and no mail
+      // provider configured, log the link so the flow is testable in
+      // development. Never logged by default — it is a live credential.
+      if (!process.env.RESEND_API_KEY && process.env.INTERIOSYNC_DEBUG === 'true' && process.env.NODE_ENV !== 'production') {
+        console.info(`[auth] debug password-reset link: ${resetUrl}`);
       }
     }
   } catch (err) {
