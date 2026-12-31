@@ -112,7 +112,7 @@ export default function MiniCalendar() {
                   aria-label={`${cell.day}${cell.chips.length ? `, ${cell.chips.length} item${cell.chips.length > 1 ? 's' : ''}` : ''}`}
                   className={`relative aspect-square w-full max-w-11 mx-auto rounded-full text-sm font-semibold inline-flex flex-col items-center justify-center transition-colors duration-500 cursor-pointer ${
                     isSelected && !isToday
-                      ? 'bg-primary-800 text-white shadow-dropdown'
+                      ? 'bg-primary-800 text-white shadow-dropdown hover:bg-primary-700'
                       : isToday
                         ? 'bg-accent text-primary-900 shadow-dropdown ring-2 ring-primary-800/20'
                         : 'text-secondary border border-line-soft hover:border-primary-400 hover:text-ink bg-surface'
@@ -137,7 +137,7 @@ export default function MiniCalendar() {
       <div className="mt-4 border-t border-line-soft pt-3">
         <div className="text-sm font-bold text-ink mb-2">{selectedTitle}</div>
         {agenda.length === 0 && upcoming.length === 0 ? (
-          <p className="text-sm text-muted">Nothing scheduled — deliveries, due dates and handovers will show here.</p>
+          <p className="text-sm text-muted">Nothing scheduled · deliveries, due dates and handovers will show here.</p>
         ) : (
           <ul className="space-y-2">
             {agenda.map((chip, j) => (

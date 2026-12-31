@@ -7,7 +7,7 @@ const columns = [
   { key: 'designation', label: 'Designation' },
   { key: 'dept', label: 'Department' },
   { key: 'email', label: 'Email' },
-  { key: 'phone', label: 'Phone', render: (x) => <span className="whitespace-nowrap tabular-nums">{x.phone || '—'}</span> },
+  { key: 'phone', label: 'Phone', render: (x) => <span className="whitespace-nowrap tabular-nums">{x.phone || '-'}</span> },
   { key: 'joinedDate', label: 'Joined', type: 'date' },
   { key: 'status', label: 'Status', type: 'badge' },
 ];
@@ -29,7 +29,7 @@ export default function TeamPage() {
       entity="employees"
       module="team"
       title="Team"
-      subtitle="The studio roster — designers, engineers, managers and support."
+      subtitle="The studio roster · designers, engineers, managers and support."
       columns={columns}
       fields={fields}
       rowImage={(m) => m.avatar}

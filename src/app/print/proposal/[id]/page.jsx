@@ -8,7 +8,7 @@ import Badge from '@/ui/Badge';
 import { fmtMoney, fmtDate } from '@/utils/format';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Proposal — InterioSync' };
+export const metadata = { title: 'Proposal · InterioSync' };
 
 export default async function PrintProposalPage({ params }) {
   const user = await getSession();
@@ -56,7 +56,7 @@ export default async function PrintProposalPage({ params }) {
         </div>
         <div>
           <div className="border-b border-line-strong h-10" />
-          <div className="text-xs text-muted mt-2">For InterioSync — signature &amp; date</div>
+          <div className="text-xs text-muted mt-2">For InterioSync · signature &amp; date</div>
         </div>
       </div>
     </PrintShell>

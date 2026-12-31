@@ -15,7 +15,7 @@ import Logo from '@/ui/Logo';
  * `demo` is passed from the server route entry: true in EVERY mode (memory
  * AND MongoDB) unless explicitly disabled with ALLOW_DEMO_LOGIN=false.
  * Demo credentials and the one-click role login are therefore always
- * offered to visitors — the API route only ever resolves demo logins to
+ * offered to visitors · the API route only ever resolves demo logins to
  * the dedicated demo accounts, never to real users.
  */
 export default function LoginPage({ demo = false }) {
@@ -44,7 +44,7 @@ export default function LoginPage({ demo = false }) {
       if (!res.ok) throw new Error(data.error || 'Login failed');
       // replace() drops the login page from history, and refresh() refetches
       // /dashboard with the NEW session cookies while wiping the client
-      // router cache — otherwise the cached layout payload of the previous
+      // router cache · otherwise the cached layout payload of the previous
       // session is re-served and the shell keeps the old user's identity.
       router.replace('/dashboard');
       router.refresh();
@@ -74,7 +74,7 @@ export default function LoginPage({ demo = false }) {
   }
 
   const features = [
-    'One shared record per project — proposal to after-sales',
+    'One shared record per project · proposal to after-sales',
     'Resource sharing, 2D/3D design, BOQ & procurement',
     'Construction logs, handover and service tickets',
     '10 roles, each seeing the record through its own permissions',
@@ -98,7 +98,7 @@ export default function LoginPage({ demo = false }) {
             One shared record per project.
           </h1>
           <p className="text-white/80 text-md mb-8 max-w-[42ch]">
-            From the first lead to after-sales — every module, every role, one source of truth.
+            From the first lead to after-sales · every module, every role, one source of truth.
           </p>
           <ul className="space-y-3.5">
             {features.map((t) => (
@@ -191,10 +191,10 @@ export default function LoginPage({ demo = false }) {
                 <div className="h-px bg-line flex-1" />
               </div>
 
-              {/* All roles shown at once as a grid — no accordion toggle */}
+              {/* All roles shown at once as a grid · no accordion toggle */}
               <div className="card shadow-dropdown p-4">
                 <div className="text-xs font-semibold text-secondary mb-3">
-                  Pick any role — no password needed
+                  Pick any role · no password needed
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {ROLE_LIST.map((r) => (

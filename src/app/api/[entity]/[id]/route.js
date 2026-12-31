@@ -12,7 +12,7 @@ import { isClient, CLIENT_ENTITIES, clientProjectIds, clientCanSeeRecord, stripC
 const SENSITIVE_USER_FIELDS = ['password', 'passwordResetTokenHash', 'passwordResetExpires', 'refreshTokenHash', 'refreshTokenExpires'];
 function sanitizeUser(doc) {
   if (!doc) return doc;
-  // toObject() first — a shallow spread of a mongoose document copies mongoose
+  // toObject() first · a shallow spread of a mongoose document copies mongoose
   // internals ($__, _doc) instead of the schema fields and leaks the
   // credential hashes. Memory-mode users are already plain objects.
   const safe = typeof doc.toObject === 'function' ? doc.toObject() : { ...doc };
@@ -94,7 +94,7 @@ export async function PATCH(req, { params }) {
       if (newId != null && String(newId) !== String(plainOld[key])) {
         staleAssets.push(String(plainOld[key])); // replaced by a fresh upload
       } else if ((newId == null || newId === '') && newUrl != null && String(newUrl) !== String(plainOld[urlKey] ?? '')) {
-        staleAssets.push(String(plainOld[key])); // swapped to a URL (e.g. placeholder) — release the old asset
+        staleAssets.push(String(plainOld[key])); // swapped to a URL (e.g. placeholder) · release the old asset
         body[key] = null;
       }
     }

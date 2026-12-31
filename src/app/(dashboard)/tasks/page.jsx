@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import TasksPage from '@/component/pages/tasks/TasksPage';
 import Skeleton from '@/ui/Skeleton';
 
-export const metadata = { title: 'Tasks — InterioSync' };
+export const metadata = { title: 'Tasks · InterioSync' };
 
 export default function Page() {
   return (

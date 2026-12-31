@@ -9,7 +9,7 @@ import Badge from '@/ui/Badge';
 import { fmtMoney, fmtDate, titleCase } from '@/utils/format';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Invoice — InterioSync' };
+export const metadata = { title: 'Invoice · InterioSync' };
 
 // Staff with finance access, or the client the invoice belongs to.
 export default async function PrintInvoicePage({ params }) {
@@ -66,7 +66,7 @@ export default async function PrintInvoicePage({ params }) {
         <tbody>
           <tr className="border-b border-line-soft">
             <td className="td text-ink">
-              {titleCase(invoice.type || 'Invoice')} — {project?.name || 'Interior project'}
+              {titleCase(invoice.type || 'Invoice')} · {project?.name || 'Interior project'}
             </td>
             <td className="td text-right tabular-nums font-medium text-ink">{fmtMoney(amount)}</td>
           </tr>

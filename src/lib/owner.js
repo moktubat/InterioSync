@@ -1,8 +1,8 @@
 /*
- * Owner account provisioning — idempotent and safe to run any number of times.
+ * Owner account provisioning · idempotent and safe to run any number of times.
  *
  * - Creates the owner (role: 'owner') if missing, with a bcrypt-hashed initial
- *   password from OWNER_INITIAL_PASSWORD (default 'interio123' — change it
+ *   password from OWNER_INITIAL_PASSWORD (default 'interio123' · change it
  *   after first sign-in or set the env var before provisioning).
  * - If the owner already exists, ONLY the profile identity (display name and
  *   role) is aligned; the password, email and any profile edits are preserved.
@@ -23,7 +23,7 @@ export async function provisionOwner() {
 
   const existing = await Users.findOne({ email: OWNER_EMAIL });
   if (existing) {
-    // Align identity only — never touch credentials or user data
+    // Align identity only · never touch credentials or user data
     if (existing.name !== OWNER_NAME || existing.role !== 'owner') {
       await Users.updateOne({ _id: existing._id }, { $set: { name: OWNER_NAME, role: 'owner' } });
       return { created: false, updated: true, email: OWNER_EMAIL };

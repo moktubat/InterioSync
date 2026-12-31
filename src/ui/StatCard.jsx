@@ -3,7 +3,7 @@
 /*
  * KPI stat card (Round 4): taller, differentiated cards so importance
  * reads at a glance.
- *  - variant="hero"      dark patterned forest card — pattern is used
+ *  - variant="hero"      dark patterned forest card, pattern is used
  *                        ONLY here (dashboard Active projects) and on the
  *                        Finance Collected card, per Round 5 feedback
  *  - variant="attention" amber/red cue + "Needs attention" pill
@@ -34,7 +34,7 @@ export function StatCard({
 
   if (variant === 'hero') {
     return (
-      <div className="card pattern-dark hover-lift p-5 min-h-[172px] flex flex-col text-white border-primary-900 overflow-hidden relative">
+      <div className="card pattern-dark stat-card stat-card-hero hover-lift p-5 min-h-[172px] flex flex-col text-white border-primary-900 relative">
         <div className="flex items-start justify-between gap-3">
           <div className="text-sm font-medium text-white/75">{label}</div>
           {icon && (
@@ -60,7 +60,7 @@ export function StatCard({
 
   return (
     <div
-      className={`card hover-lift p-5 min-h-[172px] flex flex-col relative overflow-hidden ${
+      className={`card stat-card hover-lift p-5 min-h-[172px] flex flex-col relative ${
         attention ? 'border-warning/50' : ''
       }`}
     >
@@ -68,7 +68,7 @@ export function StatCard({
         <div className="text-sm font-medium text-secondary">{label}</div>
         {icon && (
           <span
-            className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border ${
+            className={`stat-icon w-10 h-10 rounded-full flex items-center justify-center shrink-0 border transition-colors duration-500 ${
               attention
                 ? 'bg-warning-soft text-warning border-warning/30'
                 : `bg-bg-inner border-line ${accents[accent] || accents.forest}`
@@ -81,7 +81,7 @@ export function StatCard({
       <div className="flex items-baseline gap-2 flex-wrap mt-1">
         <span className="text-3xl font-bold text-ink tabular-nums leading-10">{value}</span>
         {cue && (
-          <span className={`badge ${cue}`}>{attentionLabel || (attention ? 'Needs attention' : 'All clear')}</span>
+          <span className={`badge stat-cue transition-colors duration-500 ${cue}`}>{attentionLabel || (attention ? 'Needs attention' : 'All clear')}</span>
         )}
       </div>
       {sub && <div className="text-xs text-muted">{sub}</div>}

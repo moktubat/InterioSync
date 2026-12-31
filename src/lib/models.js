@@ -17,7 +17,7 @@ const DEFS = {
     role: { type: String, required: true },
     password: String,
     avatar: String,
-    clientId: String, // set only for role 'client' — links to clients._id
+    clientId: String, // set only for role 'client' · links to clients._id
     passwordResetTokenHash: String,
     passwordResetExpires: String,
     refreshTokenHash: String,
@@ -91,7 +91,7 @@ const DEFS = {
     status: String, priority: String, createdBy: String, notes: String,
   },
   /*
-   * Per-user notifications (dedicated routes, never generic CRUD — a
+   * Per-user notifications (dedicated routes, never generic CRUD · a
    * notification belongs to exactly one recipient). Overdue invoice/PO
    * reminders are computed on read and are not stored here.
    */
@@ -103,14 +103,14 @@ const DEFS = {
   },
   /*
    * Studio messages (direct + team channels). Text and one image only.
-   *  from     — sender user id
-   *  kind/to  — 'dm' + peer user id, 'room' + TEAM_ROOMS key,
+   *  from     · sender user id
+   *  kind/to  · 'dm' + peer user id, 'room' + TEAM_ROOMS key,
    *             or 'record' + '<entity>:<recordId>' (staff-only discussion)
-   *  seenBy   — user ids who have read it (sender included)
-   *  edits    — full history of previous texts, newest last (audit trail)
-   *  at       — creation ISO time (kept explicit so memory and mongo modes match)
+   *  seenBy   · user ids who have read it (sender included)
+   *  edits    · full history of previous texts, newest last (audit trail)
+   *  at       · creation ISO time (kept explicit so memory and mongo modes match)
    * Deleting a message removes the document entirely (delete for everyone).
-   * Access is NOT the generic entity API — dedicated routes enforce
+   * Access is NOT the generic entity API · dedicated routes enforce
    * role-based rules from constants/messaging.js.
    */
   messages: {

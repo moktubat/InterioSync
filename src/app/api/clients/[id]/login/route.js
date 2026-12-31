@@ -7,7 +7,7 @@ import { DEMO_PASSWORD } from '@/constants/roles';
 import { plain } from '@/lib/notifications';
 
 /*
- * Create a client login (Feature F) — owner / HR only.
+ * Create a client login (Feature F) · owner / HR only.
  * POST /api/clients/<clientId>/login { email, password?, useDemoPassword? }
  * Creates a user with role 'client' linked via clientId; the generic
  * entity API can never create users (passwords only flow through here

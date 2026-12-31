@@ -14,7 +14,7 @@ import { fmtDate } from '@/utils/format';
 
 export const UserContext = createContext(null);
 
-// Sidebar navigation groups — sections make 14 modules scannable.
+// Sidebar navigation groups · sections make 14 modules scannable.
 const NAV_GROUPS = [
   {
     label: 'Overview',
@@ -35,8 +35,7 @@ const NAV_GROUPS = [
 ];
 
 function SidebarContent({ user, pathname, onNavigate, openTaskCount = 0 }) {
-  const roleInfo = ROLE_LIST.find((r) => r.id === user.role);
-  // Messages + Calendar are available to every STAFF role — who can
+  // Messages + Calendar are available to every STAFF role · who can
   // message whom is enforced inside the messaging API by role, not by
   // module permissions. The client role gets neither: only the modules
   // in its permission matrix (dashboard/projects/designs/finance/handover).
@@ -91,17 +90,6 @@ function SidebarContent({ user, pathname, onNavigate, openTaskCount = 0 }) {
         })}
       </nav>
 
-      {/* User card */}
-      <div className="p-3.5 shrink-0">
-        <div className="bg-primary-800 flex items-center gap-2.5 rounded-lg p-3 text-white">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={user.avatar || '/images/av-1.png'} alt="" className="w-10 h-10 rounded-full ring-2 ring-accent/70" />
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold text-white truncate leading-5">{user.name}</div>
-            <div className="text-xs text-white/65 truncate">{roleInfo?.name}</div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
@@ -126,7 +114,7 @@ function NotificationBell() {
       const data = await res.json();
       setItems(data.items || []);
       setUnread(data.unread || 0);
-    } catch { /* transient — next poll retries */ }
+    } catch { /* transient · next poll retries */ }
   }
 
   useEffect(() => {
@@ -326,7 +314,7 @@ export default function AppShell({ user, mode, children }) {
   async function logout() {
     await fetch('/api/auth/logout', { method: 'POST' });
     // replace() avoids a stale back-button entry, and refresh() refetches
-    // /login with empty cookies while wiping the client router cache —
+    // /login with empty cookies while wiping the client router cache ·
     // otherwise the cached /dashboard payload (with the old user) is
     // re-served on the next login without a full browser reload.
     router.replace('/login');
@@ -373,7 +361,7 @@ export default function AppShell({ user, mode, children }) {
 
             <div className="ml-auto flex items-center gap-2">
               {/* Only warn when data is NOT being saved. A healthy backend
-                  needs no badge — infrastructure status is not product UI. */}
+                  needs no badge · infrastructure status is not product UI. */}
               {mode === 'memory' && (
                 <span className="badge bg-warning-soft text-warning hidden sm:inline-flex">
                   <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
@@ -448,9 +436,9 @@ export default function AppShell({ user, mode, children }) {
             </div>
           </header>
 
-          {/* Page — full width on every screen size */}
+          {/* Page · full width on every screen size */}
           <main className="flex-1 overflow-y-auto">
-            <div className="p-4 md:p-6 xl:p-7 max-w-[1600px] mx-auto w-full">{children}</div>
+            <div className="p-4 md:p-6 max-w-[1600px] mx-auto w-full">{children}</div>
           </main>
         </div>
       </div>

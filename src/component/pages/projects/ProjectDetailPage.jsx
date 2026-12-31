@@ -438,7 +438,7 @@ export default function ProjectDetailPage() {
         )}
       </div>
 
-      {/* Tasks (Feature B) — staff only; clients never see tasks */}
+      {/* Tasks (Feature B) · staff only; clients never see tasks */}
       {!isClient && canView(user.role, 'projects') && (
         <Section
           icon="clipboard-check"
@@ -477,7 +477,7 @@ export default function ProjectDetailPage() {
                           <>
                             {' · '}
                             <span className={overdue ? 'text-danger font-semibold' : ''}>
-                              Due {fmtDate(t.dueDate)}{overdue ? ' — overdue' : ''}
+                              Due {fmtDate(t.dueDate)}{overdue ? ' · overdue' : ''}
                             </span>
                           </>
                         )}
@@ -515,7 +515,7 @@ export default function ProjectDetailPage() {
         </Section>
       )}
 
-      {/* Cost tracking (Feature D) — staff only */}
+      {/* Cost tracking (Feature D) · staff only */}
       {!isClient && (
         <div id="cost-tracking">
           <Section icon="calculator" title="Cost tracking">
@@ -529,7 +529,7 @@ export default function ProjectDetailPage() {
                   {' · '}invoiced <strong className="text-ink tabular-nums">{fmtMoney(data.budgetReport.totals.invoiced)}</strong>
                   {' · '}paid <strong className="text-ink tabular-nums">{fmtMoney(data.budgetReport.totals.paid)}</strong>
                 </p>
-                {/* Budget vs actual — estimated (track) vs committed (fill) */}
+                {/* Budget vs actual · estimated (track) vs committed (fill) */}
                 <div className="space-y-3 mb-5 rounded-lg bg-bg-inner border border-line-soft p-4">
                   {data.budgetReport.categories.map((c) => {
                     const pct = c.estimated > 0 ? Math.min(100, Math.round((c.committed / c.estimated) * 100)) : 0;
@@ -539,7 +539,7 @@ export default function ProjectDetailPage() {
                         <div className="flex items-baseline justify-between gap-3 text-sm mb-1.5">
                           <span className="font-medium text-ink truncate">{c.category}</span>
                           <span className={`tabular-nums font-semibold shrink-0 ${over ? 'text-danger' : 'text-secondary'}`}>
-                            {fmtShort(c.committed)} / {fmtShort(c.estimated)} · {pct}%{over ? ' — over budget' : ''}
+                            {fmtShort(c.committed)} / {fmtShort(c.estimated)} · {pct}%{over ? ' · over budget' : ''}
                           </span>
                         </div>
                         <div className="h-2.5 rounded-full bg-neutral-soft overflow-hidden" role="img" aria-label={`${c.category}: ${pct}% of estimate committed`}>
@@ -577,7 +577,7 @@ export default function ProjectDetailPage() {
                             <td className="td text-right tabular-nums">{fmtMoney(c.committed)}</td>
                             <td className={`td text-right tabular-nums font-semibold ${tone}`}>
                               {c.variance > 0 ? '+' : ''}{fmtMoney(c.variance)}
-                              {c.variancePct == null ? ' (—)' : ` (${c.variancePct > 0 ? '+' : ''}${c.variancePct.toFixed(1)}%)`}
+                              {c.variancePct == null ? ' (n/a)' : ` (${c.variancePct > 0 ? '+' : ''}${c.variancePct.toFixed(1)}%)`}
                             </td>
                           </tr>
                         );
@@ -588,10 +588,10 @@ export default function ProjectDetailPage() {
                             Unmatched purchase orders
                             <span className="text-xs text-muted"> ({data.budgetReport.unmatched.count})</span>
                           </td>
-                          <td className="td text-right tabular-nums">—</td>
+                          <td className="td text-right tabular-nums">-</td>
                           <td className="td text-right tabular-nums">{fmtMoney(data.budgetReport.unmatched.committed)}</td>
                           <td className="td text-right tabular-nums font-semibold text-secondary">
-                            +{fmtMoney(data.budgetReport.unmatched.variance)} (—)
+                            +{fmtMoney(data.budgetReport.unmatched.variance)} (n/a)
                           </td>
                         </tr>
                       )}

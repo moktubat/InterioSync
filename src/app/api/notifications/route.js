@@ -6,14 +6,14 @@ import { plain } from '@/lib/notifications';
 import { isClient, clientProjectIds } from '@/lib/client-scope';
 
 /*
- * Notification centre (Feature A) — dedicated route, never generic CRUD.
+ * Notification centre (Feature A) · dedicated route, never generic CRUD.
  *   GET              → { items (latest 50, newest first), unread }
  *   POST { ids }     → mark those read        POST { all: true } → all read
  *   DELETE ?id=…     → remove one (owner only)
  *
  * Overdue invoice / PO reminders are computed on read (no cron): they are
  * synthesized fresh each GET, flagged `computed: true`, and have no read
- * action — they disappear when the invoice is paid / PO delivered.
+ * action · they disappear when the invoice is paid / PO delivered.
  */
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -48,7 +48,7 @@ async function computedReminders(user) {
       userId: String(user._id),
       type: 'invoice',
       title: `Invoice ${inv.number || ''} is overdue`.trim(),
-      body: `Due ${inv.dueDate} — still unpaid.`,
+      body: `Due ${inv.dueDate} · still unpaid.`,
       link: '/finance',
       readAt: null,
       at: `${inv.dueDate}T00:00:00.000Z`,
@@ -62,7 +62,7 @@ async function computedReminders(user) {
       userId: String(user._id),
       type: 'po',
       title: `Purchase order ${po.number || ''} is late`.trim(),
-      body: `Expected ${po.expectedDelivery} — not delivered yet.`,
+      body: `Expected ${po.expectedDelivery} · not delivered yet.`,
       link: '/procurement',
       readAt: null,
       at: `${po.expectedDelivery}T00:00:00.000Z`,

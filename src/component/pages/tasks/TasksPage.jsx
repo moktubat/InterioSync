@@ -70,7 +70,7 @@ export default function TasksPage() {
     try {
       const saved = window.localStorage.getItem('interiosync:tasks-view');
       if (saved === 'kanban' || saved === 'list') setView(saved);
-    } catch { /* private mode — list default */ }
+    } catch { /* private mode · list default */ }
   }, []);
 
   function switchView(next) {
@@ -105,7 +105,7 @@ export default function TasksPage() {
     if (user) load();
   }, [user, load]);
 
-  // Refresh when returning to the tab (throttled) — no aggressive polling.
+  // Refresh when returning to the tab (throttled) · no aggressive polling.
   useEffect(() => {
     function onVisible() {
       if (!document.hidden && Date.now() - lastLoadRef.current > 30000) load();
@@ -213,7 +213,7 @@ export default function TasksPage() {
       if (!res.ok) throw new Error('status update failed');
       notifyTasksChanged();
     } catch {
-      setStatusError('Could not update that task status — it has been put back. Please try again.');
+      setStatusError('Could not update that task status · it has been put back. Please try again.');
       load();
     }
   }
@@ -278,7 +278,7 @@ export default function TasksPage() {
         <div className="min-w-0 flex-1">
           <h2 className="text-2xl font-bold text-ink tracking-tight">Tasks</h2>
           <p className="text-sm text-secondary mt-1">
-            Who does what by when, across every project — sorted by due date.
+            Who does what by when, across every project · sorted by due date.
           </p>
         </div>
         {canE && (
@@ -295,7 +295,7 @@ export default function TasksPage() {
               variant={c.label === 'Overdue' && c.value > 0 ? 'attention' : c.label === 'Completed' ? 'calm' : 'default'}
               attentionLabel="Needs attention"
               label={c.label}
-              value={data ? c.value : '—'}
+              value={data ? c.value : '-'}
               sub={c.sub}
               accent={c.accent}
               icon={<Icon name={c.icon} size={22} />}
@@ -332,7 +332,7 @@ export default function TasksPage() {
                 aria-pressed={statusFilter === f.key && !dueFilter}
                 className={`badge h-8 px-3 text-xs font-semibold transition-colors duration-500 cursor-pointer ${
                   statusFilter === f.key && !dueFilter
-                    ? 'bg-primary-800 text-white'
+                    ? 'bg-primary-800 text-white hover:bg-primary-700'
                     : 'bg-neutral-soft text-neutral-strong hover:bg-bg-hover'
                 }`}
               >
@@ -545,7 +545,7 @@ export default function TasksPage() {
                   ? 'Try a different search, or clear the filters.'
                   : scope === 'mine'
                     ? 'Tasks assigned to you will appear here, sorted by due date.'
-                    : 'No tasks yet — assign who does what by when from a project, or add one here.'
+                    : 'No tasks yet · assign who does what by when from a project, or add one here.'
               }
               action={canE && !search ? (
                 <button onClick={() => setTaskForm('new')} className="btn btn-primary btn-sm">
@@ -592,7 +592,7 @@ export default function TasksPage() {
                           <span aria-hidden="true">·</span>
                           <span className={overdue ? 'text-danger font-semibold' : dueToday ? 'text-warning font-semibold' : ''}>
                             Due {fmtDate(t.dueDate)}
-                            {overdue ? ' — overdue' : dueToday ? ' — today' : ''}
+                            {overdue ? ' · overdue' : dueToday ? ' · today' : ''}
                           </span>
                         </>
                       )}

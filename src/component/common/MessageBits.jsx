@@ -22,7 +22,7 @@ export function dayLabel(iso) {
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-// Two overlapping checks — the classic read-receipt mark. Lime on the dark
+// Two overlapping checks · the classic read-receipt mark. Lime on the dark
 // forest bubble: the one place "seen" deserves attention.
 export function SeenTicks({ seen }) {
   return (

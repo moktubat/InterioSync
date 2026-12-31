@@ -10,7 +10,7 @@
  *     actionable hint instead of a raw SSL/network stack trace
  *
  * TLS certificate verification is ALWAYS left enabled (no tlsAllowInvalid*
- * options are ever set) — MongoDB Atlas uses valid certificates.
+ * options are ever set) · MongoDB Atlas uses valid certificates.
  */
 import mongoose from "mongoose";
 import nextEnv from "@next/env";
@@ -22,7 +22,7 @@ export function loadEnv() {
   try {
     nextEnv.loadEnvConfig(process.cwd());
   } catch {
-    // e.g. edge runtime or unusual cwd — caller's env applies as-is
+    // e.g. edge runtime or unusual cwd · caller's env applies as-is
   }
 }
 
@@ -56,7 +56,7 @@ export function maskUri(uri) {
  * Evidence base: MongoDB Atlas terminates the TCP handshake for clients whose
  * IP is NOT in the Network Access allowlist (or when a TLS-intercepting
  * middlebox sits in between) by sending a TLS alert 80 ("tlsv1 alert internal
- * error") DURING the handshake — before authentication is even attempted.
+ * error") DURING the handshake · before authentication is even attempted.
  */
 // Deeply collects message strings from an error graph: cause chains,
 // ServerSelectionError.reason.errors (a Map of per-server errors), arrays…
@@ -148,7 +148,7 @@ export function describeMongoError(err) {
 
 function logDiagnosis(err) {
   const d = describeMongoError(err);
-  console.error(`\n[InterioSync] MongoDB connection failed — ${d.code}: ${d.message}`);
+  console.error(`\n[InterioSync] MongoDB connection failed · ${d.code}: ${d.message}`);
   console.error(`[InterioSync] HINT: ${d.hint}`);
   if (d.code === "TLS_REJECTED" || d.code === "TIMEOUT" || d.code === "NETWORK") {
     console.error("[InterioSync] (TLS certificate verification stays enabled; this is an IP/network configuration issue, not a certificate issue.)");

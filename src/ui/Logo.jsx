@@ -1,7 +1,7 @@
 'use client';
 
 /*
- * InterioSync logo — full wordmark lockup (Round 5).
+ * InterioSync logo · full wordmark lockup (Round 5).
  * A compact solid forest tile (lime pillar + white curve, no pattern)
  * beside the full "InterioSync" wordmark with a lime full-stop.
  * `tone="light"` renders the wordmark for dark backgrounds.
@@ -19,9 +19,9 @@ export function LogoMark({ size = 28, className = '' }) {
       className={className}
     >
       <rect width="64" height="64" rx="14" fill="#0a3d2c" />
-      {/* I — lime pillar */}
+      {/* I · lime pillar */}
       <rect x="15" y="17" width="7.5" height="30" rx="3.75" fill="#b9f26d" />
-      {/* S — white curve */}
+      {/* S · white curve */}
       <path
         d="M46.5 24.5c-1.6-4.2-6-6.5-10.4-5.6-4.9 1-7.4 5.4-5.2 9.2 1.9 3.3 6.4 3.9 10 4.8 3.9 1 6.4 2.6 6.1 6-.3 4.4-4.9 7-9.7 6.4-3.9-.5-7-2.7-8.2-6"
         fill="none"

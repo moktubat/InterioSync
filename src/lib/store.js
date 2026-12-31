@@ -6,11 +6,11 @@ import { connectMongo } from "./db";
 // Data layer with two modes:
 //  - "mongo":  MongoDB is reachable (via MONGODB_URI) -> real persistence
 //  - "memory": ONLY as an explicit development convenience:
-//      * dev (NODE_ENV !== "production") with MONGODB_URI unset — demo mode
+//      * dev (NODE_ENV !== "production") with MONGODB_URI unset · demo mode
 //        so the app runs out of the box; or
-//      * dev with ALLOW_DEMO_MODE="true" — deliberate opt-in fallback.
+//      * dev with ALLOW_DEMO_MODE="true" · deliberate opt-in fallback.
 //  In production (npm run start / NODE_ENV=production) a MongoDB failure is
-//  ALWAYS thrown — the app never silently serves in-memory data instead of
+//  ALWAYS thrown · the app never silently serves in-memory data instead of
 //  the real database (no silent data loss).
 
 let mode = null;
@@ -33,7 +33,7 @@ export async function connectDB() {
 
   try {
     await connectMongo(); // central util: timeouts, single connection, diagnostics
-    ensureIndexes(); // background, once per process — never blocks a request
+    ensureIndexes(); // background, once per process · never blocks a request
     mode = "mongo";
     return mode;
   } catch (err) {
@@ -42,7 +42,7 @@ export async function connectDB() {
     // Production: never fall back to in-memory demo data.
     if (process.env.NODE_ENV === "production") {
       throw new Error(
-        `Database unavailable — refusing to start on in-memory demo data. (${err.message})`,
+        `Database unavailable · refusing to start on in-memory demo data. (${err.message})`,
       );
     }
 
@@ -64,7 +64,7 @@ export function getMode() {
   return mode || "disconnected";
 }
 
-// Lookup indexes (idempotent, best-effort — never blocks startup). Runs
+// Lookup indexes (idempotent, best-effort · never blocks startup). Runs
 // once per process: Next may load this module once per route bundle, and
 // re-issuing createIndex on every bundle's first request added seconds to
 // first hits in dev. The promise lives on globalThis so bundles share it.
@@ -145,7 +145,7 @@ class MemoryCollection {
 // Demo-mode collections live on globalThis so every route bundle shares
 // one in-memory dataset (Next may load this module once per route in
 // dev; without this, a record created via one route is invisible to
-// another — e.g. a notification written by /api/messages would not show
+// another · e.g. a notification written by /api/messages would not show
 // up in /api/notifications).
 const memoryCollections =
   globalThis.__interiosyncMemoryCollections ||

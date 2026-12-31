@@ -12,7 +12,7 @@ const fields = [
   { key: 'trade', label: 'Main trade', type: 'select', options: ['Civil', 'Electrical', 'Plumbing', 'Carpentry', 'False Ceiling', 'Flooring', 'Furniture', 'Kitchen', 'Lighting', 'Painting', 'Decor', 'Appliances', 'Supervision', 'Other'] },
   { key: 'workers', label: 'Workers on site', type: 'number' },
   { key: 'issues', label: 'Issues / blockers', type: 'textarea' },
-  // Site-log photo (Feature C) — upload via /api/uploads or paste a URL,
+  // Site-log photo (Feature C) · upload via /api/uploads or paste a URL,
   // exactly like the other image fields.
   { key: 'image', label: 'Site photo', type: 'image', imageOptions: ['cover-living.webp', 'cover-office.webp', 'cover-kitchen.webp', 'cover-bedroom.webp', 'design-3d-living.webp'].map((f) => '/images/' + f) },
 ];
@@ -22,7 +22,7 @@ export default function ConstructionPage() {
     <EntityTable
       entity="sitelogs"
       module="construction"
-      title="Construction — Site Logs"
+      title="Construction · Site Logs"
       subtitle="Daily progress from site: what was done, crew size, blockers and a photo."
       view="cards"
       fields={fields}

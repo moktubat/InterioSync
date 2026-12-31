@@ -2,7 +2,7 @@ import { getCollection } from './store';
 import { plain } from './notifications';
 
 /*
- * Client-role scoping (Feature F) — the mandatory server-side half.
+ * Client-role scoping (Feature F) · the mandatory server-side half.
  *
  * A client user carries `clientId` (their record in `clients`). They may
  * only ever see:

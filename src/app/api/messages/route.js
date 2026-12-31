@@ -15,7 +15,7 @@ import { recordAccess, recordLink } from "@/lib/record-access";
 import { notifyUsers } from "@/lib/notifications";
 
 /*
- * Studio messaging — direct messages (role-based access, see
+ * Studio messaging · direct messages (role-based access, see
  * constants/messaging.js) and fixed team channels. Text and one image only.
  * Dedicated routes: NOT reachable through the generic entity API.
  *
@@ -69,7 +69,7 @@ export async function GET(req) {
   const conversation = url.searchParams.get("conversation");
 
   // Thread list: every conversation this role is allowed to have, with the
-  // last message and unread count — the full left pane in one response.
+  // last message and unread count · the full left pane in one response.
   if (url.searchParams.get("threads")) {
     const users = plain(await (await getCollection("users")).find({}));
     const directory = users
@@ -176,7 +176,7 @@ export async function POST(req) {
   const limit = checkRateLimit(`msg:${me._id}`, { limit: 30, windowMs: 60 * 1000 });
   if (!limit.allowed) {
     return NextResponse.json(
-      { error: `Sending too fast — try again in ${limit.retryAfterSec}s.` },
+      { error: `Sending too fast · try again in ${limit.retryAfterSec}s.` },
       { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
     );
   }

@@ -7,9 +7,9 @@ import { PrintShell, PartyBlock, AccessDenied } from '@/component/print/PrintDoc
 import { fmtMoney, fmtDate } from '@/utils/format';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'BOQ — InterioSync' };
+export const metadata = { title: 'BOQ · InterioSync' };
 
-// /print/boq/[id] — id is the PROJECT id; items grouped by category.
+// /print/boq/[id] · id is the PROJECT id; items grouped by category.
 export default async function PrintBoqPage({ params }) {
   const user = await getSession();
   if (!user) redirect('/login');
@@ -62,7 +62,7 @@ export default async function PrintBoqPage({ params }) {
                 {rows.map((i) => (
                   <tr key={i._id} className="border-b border-line-soft">
                     <td className="td text-ink">{i.item}</td>
-                    <td className="td">{i.unit || '—'}</td>
+                    <td className="td">{i.unit || '-'}</td>
                     <td className="td text-right tabular-nums">{Number(i.qty || 0).toLocaleString('en-IN')}</td>
                     <td className="td text-right tabular-nums">{fmtMoney(i.rate)}</td>
                     <td className="td text-right tabular-nums font-medium text-ink">{fmtMoney(amountOf(i))}</td>

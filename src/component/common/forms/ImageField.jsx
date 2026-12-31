@@ -7,7 +7,7 @@ import Icon from '@/ui/Icon';
  * Professional image picker (shared by record forms and the profile
  * dialog): preview first, upload/replace/remove as the primary actions.
  * The stored value is a URL string (Cloudinary upload, a pasted URL, or a
- * built-in placeholder) — the raw path is never shown as editable text by
+ * built-in placeholder) · the raw path is never shown as editable text by
  * default; pasting a URL lives behind a discreet secondary toggle, and
  * placeholder choices are labelled by name, not by file path.
  *

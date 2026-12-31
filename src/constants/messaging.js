@@ -1,5 +1,5 @@
 /*
- * Messaging access rules — who can message whom (role dependencies) and the
+ * Messaging access rules · who can message whom (role dependencies) and the
  * fixed team channels. Shared by the API routes (server-side enforcement)
  * and the Messages page (client-side directory), so both stay in sync.
  *
@@ -23,7 +23,7 @@ export const DM_ACCESS = {
   service: ['owner', 'project_manager', 'site_supervisor', 'accounts'],
 };
 
-// Fixed team channels. Membership by role — no setup, no invites.
+// Fixed team channels. Membership by role · no setup, no invites.
 export const TEAM_ROOMS = [
   { key: 'studio', name: 'Studio', desc: 'Everyone in the studio', icon: 'users', roles: 'all' },
   {
@@ -86,5 +86,5 @@ export function conversationKeyOf(message, meId) {
   return `dm:${peer}`;
 }
 
-// Limit per message body. Only plain text and one image — no other attachments.
+// Limit per message body. Only plain text and one image · no other attachments.
 export const MAX_MESSAGE_CHARS = 2000;

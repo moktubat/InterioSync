@@ -33,7 +33,7 @@ export async function GET(req, { params }) {
 
   let items;
   if (isClient(user)) {
-    // Scope first, then let query params narrow within the scope — a
+    // Scope first, then let query params narrow within the scope · a
     // client-supplied ?project=… can never widen what they may see.
     const projectIds = await clientProjectIds(user);
     items = scopeClientItems(entity, plain(await col.find({})), user, projectIds);
@@ -82,7 +82,7 @@ export async function POST(req, { params }) {
   const body = await req.json().catch(() => ({}));
   delete body.password; // passwords only ever change via the auth flows
 
-  // Schema validation — type checks + required fields, unknown keys pass through
+  // Schema validation · type checks + required fields, unknown keys pass through
   const parsed = validateEntityInput(entity, body);
   if (parsed.error)
     return NextResponse.json({ error: parsed.error }, { status: 400 });

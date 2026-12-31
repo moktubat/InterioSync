@@ -5,7 +5,7 @@ import { canView } from '@/constants/permissions';
 import { plain } from '@/lib/notifications';
 
 /*
- * Budget vs actual (Feature D) — quoted vs committed vs invoiced.
+ * Budget vs actual (Feature D) · quoted vs committed vs invoiced.
  * GET ?projectId=… → { categories, unmatched, totals, project: { budget } }
  *
  * estimated  = Σ(qty × rate) from BOQ items, per category

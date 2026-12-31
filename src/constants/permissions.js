@@ -41,7 +41,7 @@ export const ROLE_ACCESS = {
   service: { access: { projects: 'view', handover: 'view', service: 'edit', clients: 'view', resources: 'view' } },
   // External client login: read-only window into their OWN projects only.
   // Row-level scoping + field stripping is enforced server-side in the
-  // generic entity routes (see lib/client-scope.js) — this matrix alone
+  // generic entity routes (see lib/client-scope.js) · this matrix alone
   // only decides which modules exist for the role at all.
   client: { access: { dashboard: 'view', projects: 'view', designs: 'view', finance: 'view', handover: 'view' } },
 };

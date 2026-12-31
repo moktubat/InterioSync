@@ -106,7 +106,7 @@ export const STAGE_LABELS = {
   completed: "Completed",
 };
 
-/* Stage colours as token classes — mirrors StageBadge's STAGE_TONES so the
+/* Stage colours as token classes · mirrors StageBadge's STAGE_TONES so the
    stage identity stays consistent anywhere these are used. */
 export const STAGE_COLORS = {
   lead: "bg-info-soft text-info",

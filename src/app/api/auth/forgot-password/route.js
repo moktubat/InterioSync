@@ -6,7 +6,7 @@ import { forgotPasswordSchema } from '@/lib/validation';
 import { checkRateLimit, clientIp } from '@/lib/rate-limit';
 
 /*
- * Forgot password — always responds the same way (no account enumeration).
+ * Forgot password · always responds the same way (no account enumeration).
  * Stores a hashed, single-use, 1-hour reset token on the user record and
  * emails a reset link. Rate limited per email+IP (3 / hour).
  */
@@ -36,7 +36,7 @@ export async function POST(req) {
       await sendPasswordResetEmail(user.email, { name: user.name, resetUrl });
       // Local convenience only: with INTERIOSYNC_DEBUG=true and no mail
       // provider configured, log the link so the flow is testable in
-      // development. Never logged by default — it is a live credential.
+      // development. Never logged by default · it is a live credential.
       if (!process.env.RESEND_API_KEY && process.env.INTERIOSYNC_DEBUG === 'true' && process.env.NODE_ENV !== 'production') {
         console.info(`[auth] debug password-reset link: ${resetUrl}`);
       }

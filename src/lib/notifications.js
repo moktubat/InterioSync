@@ -6,7 +6,7 @@ import { getCollection } from './store';
  *
  * One stored notification per event per recipient. Dedup rule: skip
  * creating a notification when the recipient already has an UNREAD one
- * with the same type + link — a busy thread therefore produces a single
+ * with the same type + link · a busy thread therefore produces a single
  * bell entry until it is read, not one per message.
  *
  * Notification failures must never break the action that caused them

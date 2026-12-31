@@ -75,7 +75,7 @@ export default function RecordForm({ entity, fields, options, record, title, onC
     <Modal
       open
       title={title}
-      subtitle="Fill in the details below — fields marked * are required."
+      subtitle="Fill in the details below · fields marked * are required."
       onClose={onClose}
       wide
       footer={

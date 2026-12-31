@@ -32,7 +32,7 @@ export default function EntityTable({
   cardGrid = 'md:grid-cols-2 xl:grid-cols-3',
   defaultQuery = '',
   addLabel,
-  linkTo, // (item) => href — makes card/first column a link
+  linkTo, // (item) => href · makes card/first column a link
   emptyAction,
   rowActions, // (item) => extra icon actions (print, create login, …)
   summary, // (items) => optional chart/summary block above the list
@@ -139,7 +139,7 @@ export default function EntityTable({
                 aria-current={n === safePage ? 'page' : undefined}
                 className={`h-8 min-w-8 px-2 rounded-md text-xs font-semibold tabular-nums cursor-pointer transition-colors duration-500 ${
                   n === safePage
-                    ? 'bg-primary-800 text-white'
+                    ? 'bg-primary-800 text-white hover:bg-primary-700'
                     : 'text-secondary hover:bg-bg-hover hover:text-ink'
                 }`}
               >
@@ -193,17 +193,17 @@ export default function EntityTable({
     const v = item[col.key];
     if (col.type === 'badge') return <Badge value={v} />;
     if (col.type === 'stage') return <StageBadge stage={v} />;
-    if (col.type === 'money') return <span className="tabular-nums text-ink">{fmtMoney(v)}</span>;
+    if (col.type === 'money') return <span className="tabular-nums text-ink whitespace-nowrap">{fmtMoney(v)}</span>;
     if (col.type === 'date') return <span className="whitespace-nowrap">{fmtDate(v)}</span>;
     if (col.type === 'option') {
       const found = (options[col.optionEntity] || []).find((o) => o.value === v);
-      const label = found ? tidy(found.label) : v || '—';
-      return <span className="block truncate max-w-[200px]" title={String(label).length > 28 ? String(label) : undefined}>{label}</span>;
+      const label = found ? tidy(found.label) : v || '-';
+      return <span className="block truncate max-w-[160px]" title={String(label).length > 22 ? String(label) : undefined}>{label}</span>;
     }
-    if (v == null || v === '') return <span className="text-disabled">—</span>;
+    if (v == null || v === '') return <span className="text-disabled">-</span>;
     const text = tidy(String(v));
     return (
-      <span className="block truncate max-w-[280px]" title={text.length > 42 ? text : undefined}>
+      <span className="block truncate max-w-[220px]" title={text.length > 34 ? text : undefined}>
         {text}
       </span>
     );
@@ -333,7 +333,17 @@ export default function EntityTable({
       ) : (
         <div className="card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className={`w-full table-pin ${canE || rowActions ? 'table-actions' : ''}`} style={{ minWidth: Math.max(680, (columns.length + 1) * 100) }}>
+            <table
+              className={`w-full table-pin ${canE || rowActions ? 'table-actions' : ''}`}
+              style={{
+                tableLayout: 'fixed',
+                minWidth: columns.reduce((sum, c) => sum + columnWidth(c), 0) + (canE || rowActions ? 64 : 0),
+              }}
+            >
+              <colgroup>
+                {columns.map((c) => <col key={c.key} style={{ width: columnWidth(c) }} />)}
+                {(canE || rowActions) && <col style={{ width: 64 }} />}
+              </colgroup>
               <thead className="bg-bg-inner border-b border-line sticky top-0 z-10">
                 <tr>
                   {columns.map((c) => <th key={c.key} scope="col" className={`th ${isRight(c) ? 'text-right' : ''}`}>{c.label}</th>)}
@@ -350,16 +360,16 @@ export default function EntityTable({
                     <tr key={item._id} className="hover:bg-bg-hover transition-colors duration-500">
                       <td className="td">
                         {rowIcon || rowImage ? (
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-2 min-w-0">
                             {rowImage?.(item) ? (
                               // eslint-disable-next-line @next/next/no-img-element
-                              <img src={rowImage(item)} alt="" className="w-9 h-9 rounded-full shrink-0" />
+                              <img src={rowImage(item)} alt="" className="w-8 h-8 rounded-full shrink-0" />
                             ) : (
-                              <span className="w-9 h-9 rounded-md icon-tile flex items-center justify-center shrink-0">
+                              <span className="w-8 h-8 rounded-md icon-tile flex items-center justify-center shrink-0">
                                 <Icon name={rowIcon?.(item) || 'package'} size={20} />
                               </span>
                             )}
-                            {firstCell}
+                            <span className="min-w-0 flex-1 truncate">{firstCell}</span>
                           </div>
                         ) : firstCell}
                       </td>
@@ -416,3 +426,24 @@ export default function EntityTable({
 
 // Figures line up on the right, under a right-aligned heading.
 const isRight = (c) => c.type === 'money' || c.align === 'right';
+
+/*
+ * Compact column widths (Round 6): ID / name / type columns give up
+ * space first so money, status and due columns stay visible on small
+ * laptops instead of scrolling off the right edge.
+ */
+function columnWidth(c) {
+  if (c.width) return c.width;
+  const key = String(c.key || '').toLowerCase();
+  if (['number', 'code'].includes(key)) return 138;
+  if (key === 'project') return 128;
+  if (['client', 'vendor', 'signedby', 'author', 'designer', 'manager'].includes(key)) return 104;
+  if (['type', 'category', 'unit', 'status', 'stage', 'priority'].includes(key)) return 82;
+  if (c.type === 'money' || ['amount', 'paid', 'balance', 'rate', 'budget', 'spent'].includes(key)) return 94;
+  if (c.type === 'date' || key.includes('date') || key === 'expected') return 90;
+  if (key === 'phone') return 118;
+  if (key === 'email') return 150;
+  if (['qty', 'quantity', 'workers', 'rating'].includes(key)) return 64;
+  if (['item', 'items', 'title', 'name', 'summary', 'checklist', 'location'].includes(key)) return 164;
+  return 118;
+}

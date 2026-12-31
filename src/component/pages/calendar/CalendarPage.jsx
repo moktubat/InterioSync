@@ -161,7 +161,7 @@ export default function CalendarPage() {
                       }`}
                       className={`relative aspect-square w-full max-w-[76px] mx-auto rounded-full inline-flex flex-col items-center justify-center gap-0.5 transition-colors duration-500 cursor-pointer ${
                         isSelected && !cell.today
-                          ? 'bg-primary-800 text-white border border-primary-900'
+                          ? 'bg-primary-800 text-white border border-primary-900 hover:bg-primary-700'
                           : cell.today
                             ? 'bg-accent text-primary-900 shadow-dropdown ring-2 ring-primary-800/25'
                             : cell.chips.length

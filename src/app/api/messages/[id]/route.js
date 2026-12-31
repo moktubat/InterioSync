@@ -5,10 +5,10 @@ import { MAX_MESSAGE_CHARS } from "@/constants/messaging";
 
 /*
  * Edit and delete for everyone.
- *  PATCH  { text }  — sender only. The previous text is pushed onto `edits`
+ *  PATCH  { text }  · sender only. The previous text is pushed onto `edits`
  *                     (with a timestamp), so every revision stays in the
  *                     database and `editedAt` marks the message as edited.
- *  DELETE           — sender only. The document is removed from the database
+ *  DELETE           · sender only. The document is removed from the database
  *                     entirely: gone for every participant, not a soft delete.
  */
 
@@ -65,6 +65,6 @@ export async function DELETE(req, { params }) {
     return NextResponse.json({ error: "Only the sender can remove this message" }, { status: 403 });
   }
 
-  await col.findByIdAndDelete(id); // hard delete — removed for everyone, from the database
+  await col.findByIdAndDelete(id); // hard delete · removed for everyone, from the database
   return NextResponse.json({ ok: true });
 }

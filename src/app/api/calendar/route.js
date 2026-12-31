@@ -5,7 +5,7 @@ import { canView } from '@/constants/permissions';
 import { plain } from '@/lib/notifications';
 
 /*
- * Calendar (Feature H) — every date the studio works with, one month.
+ * Calendar (Feature H) · every date the studio works with, one month.
  * GET ?month=YYYY-MM → { days: { 'YYYY-MM-DD': [{ kind, label, link, tone }] } }
  * Each source is filtered by the role's canView of its module, so a role
  * without finance access never receives invoice chips. Clients: 403.
@@ -71,7 +71,7 @@ export async function GET(req) {
     for (const h of await load('handovers')) {
       add(h.date, {
         kind: 'handover',
-        label: `Handover${nameOf(h.project) ? ` — ${nameOf(h.project)}` : ''}`,
+        label: `Handover${nameOf(h.project) ? ` · ${nameOf(h.project)}` : ''}`,
         link: h.project ? `/projects/${h.project}` : '/handover',
         tone: 'accent',
       });

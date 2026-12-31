@@ -37,7 +37,7 @@ export default function FinancePage() {
     <EntityTable
       entity="invoices"
       module="finance"
-      title="Finance — Invoices & Payments"
+      title="Finance · Invoices & Payments"
       subtitle="Advances, milestone and final invoices with payment status."
       columns={columns}
       fields={fields}
@@ -57,7 +57,7 @@ export default function FinancePage() {
           .slice(-7);
         return (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="card pattern-dark text-white p-5 min-h-[172px] flex flex-col">
+            <div className="card pattern-dark stat-card stat-card-hero hover-lift text-white p-5 min-h-[172px] flex flex-col">
               <div className="text-sm font-medium text-white/75">Collected</div>
               <div className="text-3xl font-bold tabular-nums leading-10 mt-1">{fmtShort(paid)}</div>
               <div className="text-xs text-white/65">of {fmtShort(total)} invoiced</div>
@@ -71,18 +71,18 @@ export default function FinancePage() {
                 </div>
               </div>
             </div>
-            <div className={`card hover-lift p-5 min-h-[172px] flex flex-col ${outstanding > 0 ? 'border-warning/50' : ''}`}>
+            <div className={`card stat-card hover-lift p-5 min-h-[172px] flex flex-col ${outstanding > 0 ? 'border-warning/50' : ''}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="text-sm font-medium text-secondary">Outstanding</div>
                 {outstanding > 0
-                  ? <span className="badge bg-warning-soft text-warning">Needs attention</span>
-                  : <span className="badge bg-success-soft text-success">All clear</span>}
+                  ? <span className="badge stat-cue bg-warning-soft text-warning transition-colors duration-500">Needs attention</span>
+                  : <span className="badge stat-cue bg-success-soft text-success transition-colors duration-500">All clear</span>}
               </div>
               <div className="text-3xl font-bold text-ink tabular-nums leading-10 mt-1">{fmtShort(outstanding)}</div>
               <div className="text-xs text-muted">Unpaid balance across {items.length} invoices</div>
               <div className="mt-auto pt-3"><MiniBars values={recent.length ? recent.map((i) => Number(i.amount) || 0) : [0]} labels={recent.map((i) => i.number || "Invoice")} formatValue={fmtShort} tone="amber" /></div>
             </div>
-            <div className="card hover-lift p-5 min-h-[172px] flex items-center gap-5">
+            <div className="card stat-card hover-lift p-5 min-h-[172px] flex items-center gap-5">
               <Donut segments={byStatus} size={112} centerValue={items.length} centerLabel="invoices" />
               <div className="flex-1 min-w-[130px]">
                 <div className="text-sm font-bold text-ink mb-2.5">By status</div>

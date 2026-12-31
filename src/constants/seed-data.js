@@ -1,7 +1,7 @@
-// Sample data for InterioSync (Bangladesh studio — InterioSync, Dhaka).
+// Sample data for InterioSync (Bangladesh studio · InterioSync, Dhaka).
 // Used by demo mode (in-memory) and by `npm run seed` (MongoDB).
 // Amounts are in Bangladeshi Taka (৳). People, vendors and rates are examples, not real
-// records. Replace the illustrations in /public/images with your photos — the file names stay the same.
+// records. Replace the illustrations in /public/images with your photos · the file names stay the same.
 
 import bcrypt from 'bcryptjs';
 import { DEMO_PASSWORD } from './roles.js';
@@ -24,7 +24,7 @@ export function buildSeed() {
     { _id: 'u8', name: 'Farzana Haque', email: 'accounts@interiosync.app', password: pw(), role: 'accounts', avatar: '/images/av-8.png' },
     { _id: 'u9', name: 'Mehjabin Chowdhury', email: 'hr@interiosync.app', password: pw(), role: 'hr_admin', avatar: '/images/av-9.png' },
     { _id: 'u10', name: 'Imran Sheikh', email: 'service@interiosync.app', password: pw(), role: 'service', avatar: '/images/av-10.png' },
-    // External client login (Feature F) — read-only, scoped to client c1.
+    // External client login (Feature F) · read-only, scoped to client c1.
     { _id: 'u11', name: 'Tanvir Ahmed', email: 'client@interiosync.app', password: pw(), role: 'client', clientId: 'c1', avatar: '/images/av-c1.png' },
   ];
 
@@ -41,48 +41,48 @@ export function buildSeed() {
 
   // budget = approved contract value = proposal amount = BOQ total once the BOQ is approved.
   const projects = [
-    { _id: 'p1', name: 'Ahmed Residence — 3BHK Interiors', client: 'c1', code: 'INT-2026-003', stage: 'construction', type: 'Residential', location: 'Gulshan-2, Dhaka', budget: 4800000, spent: 2780000, progress: 65, startDate: '2026-09-02', dueDate: '2027-02-15', coverImage: '/images/cover-living.webp', manager: 'Tasnim Rahman', description: '2,150 sft apartment: kitchen, wardrobes, false ceiling, three bathrooms, lighting and furniture.' },
-    { _id: 'p3', name: 'Nexus Workspaces — Office Fit-out', client: 'c3', code: 'INT-2026-004', stage: 'procurement', type: 'Commercial', location: 'Banani, Dhaka', budget: 12000000, spent: 2900000, progress: 38, startDate: '2026-10-20', dueDate: '2027-04-10', coverImage: '/images/cover-office.webp', manager: 'Tasnim Rahman', description: '8,400 sft floor for 120 people: workstations, glass meeting rooms, conference, pantry and acoustics.' },
-    { _id: 'p2', name: 'Chowdhury Villa — Turnkey Interior', client: 'c2', code: 'INT-2026-005', stage: 'design', type: 'Residential', location: 'Bashundhara R/A, Dhaka', budget: 8500000, spent: 420000, progress: 18, startDate: '2026-11-10', dueDate: '2027-06-30', coverImage: '/images/cover-villa.webp', manager: 'Tasnim Rahman', description: '4BHK villa turnkey. Concept approved, 3D renders with the client for review.' },
-    { _id: 'p5', name: 'Kabir Penthouse — Luxury Interior', client: 'c5', code: 'INT-2026-006', stage: 'boq', type: 'Residential', location: 'Baridhara, Dhaka', budget: 9500000, spent: 150000, progress: 12, startDate: '2026-12-01', dueDate: '2027-08-20', coverImage: '/images/cover-penthouse.webp', manager: 'Tasnim Rahman', description: 'Duplex penthouse: Italian marble, bespoke furniture and home automation. BOQ being priced.' },
-    { _id: 'p4', name: 'Nusrat Apartment — 2BHK Refresh', client: 'c4', code: 'INT-2026-002', stage: 'handover', type: 'Residential', location: 'Dhanmondi, Dhaka', budget: 2200000, spent: 1870000, progress: 92, startDate: '2026-08-05', dueDate: '2027-01-10', coverImage: '/images/cover-bedroom.webp', manager: 'Tasnim Rahman', description: 'Painting, kitchen shutters, two bathrooms, flooring, lighting and soft furnishing.' },
-    { _id: 'p6', name: 'Sunrise Café — Uttara Outlet', client: 'c6', code: 'INT-2026-001', stage: 'aftersales', type: 'Commercial', location: 'Uttara, Dhaka', budget: 3000000, spent: 2540000, progress: 100, startDate: '2026-06-14', dueDate: '2026-10-29', coverImage: '/images/cover-cafe.webp', manager: 'Tasnim Rahman', description: '1,350 sft café for 54 guests. Handed over in October, now under after-sales cover.' },
-    { _id: 'p7', name: 'Shirin Dental Care — Clinic Interior', client: 'c7', code: 'INT-2027-001', stage: 'proposal', type: 'Commercial', location: 'Uttara, Dhaka', budget: 3600000, spent: 0, progress: 5, startDate: '2027-01-17', dueDate: '2027-05-15', coverImage: '/images/cover-clinic.webp', manager: 'Tasnim Rahman', description: 'Three treatment rooms, reception, waiting area, sterilisation room and washrooms.' },
-    { _id: 'p8', name: 'Hossain Flat — Kitchen & Living', client: 'c8', code: 'INT-2027-002', stage: 'lead', type: 'Residential', location: 'Mirpur DOHS, Dhaka', budget: 1800000, spent: 0, progress: 0, startDate: '2027-02-15', dueDate: '2027-05-31', coverImage: '/images/cover-kitchen.webp', manager: 'Tasnim Rahman', description: '1,420 sft new flat. Open kitchen, living-dining and one wardrobe wall.' },
+    { _id: 'p1', name: 'Ahmed Residence · 3BHK Interiors', client: 'c1', code: 'INT-2026-003', stage: 'construction', type: 'Residential', location: 'Gulshan-2, Dhaka', budget: 4800000, spent: 2780000, progress: 65, startDate: '2026-09-02', dueDate: '2027-02-15', coverImage: '/images/cover-living.webp', manager: 'Tasnim Rahman', description: '2,150 sft apartment: kitchen, wardrobes, false ceiling, three bathrooms, lighting and furniture.' },
+    { _id: 'p3', name: 'Nexus Workspaces · Office Fit-out', client: 'c3', code: 'INT-2026-004', stage: 'procurement', type: 'Commercial', location: 'Banani, Dhaka', budget: 12000000, spent: 2900000, progress: 38, startDate: '2026-10-20', dueDate: '2027-04-10', coverImage: '/images/cover-office.webp', manager: 'Tasnim Rahman', description: '8,400 sft floor for 120 people: workstations, glass meeting rooms, conference, pantry and acoustics.' },
+    { _id: 'p2', name: 'Chowdhury Villa · Turnkey Interior', client: 'c2', code: 'INT-2026-005', stage: 'design', type: 'Residential', location: 'Bashundhara R/A, Dhaka', budget: 8500000, spent: 420000, progress: 18, startDate: '2026-11-10', dueDate: '2027-06-30', coverImage: '/images/cover-villa.webp', manager: 'Tasnim Rahman', description: '4BHK villa turnkey. Concept approved, 3D renders with the client for review.' },
+    { _id: 'p5', name: 'Kabir Penthouse · Luxury Interior', client: 'c5', code: 'INT-2026-006', stage: 'boq', type: 'Residential', location: 'Baridhara, Dhaka', budget: 9500000, spent: 150000, progress: 12, startDate: '2026-12-01', dueDate: '2027-08-20', coverImage: '/images/cover-penthouse.webp', manager: 'Tasnim Rahman', description: 'Duplex penthouse: Italian marble, bespoke furniture and home automation. BOQ being priced.' },
+    { _id: 'p4', name: 'Nusrat Apartment · 2BHK Refresh', client: 'c4', code: 'INT-2026-002', stage: 'handover', type: 'Residential', location: 'Dhanmondi, Dhaka', budget: 2200000, spent: 1870000, progress: 92, startDate: '2026-08-05', dueDate: '2027-01-10', coverImage: '/images/cover-bedroom.webp', manager: 'Tasnim Rahman', description: 'Painting, kitchen shutters, two bathrooms, flooring, lighting and soft furnishing.' },
+    { _id: 'p6', name: 'Sunrise Café · Uttara Outlet', client: 'c6', code: 'INT-2026-001', stage: 'aftersales', type: 'Commercial', location: 'Uttara, Dhaka', budget: 3000000, spent: 2540000, progress: 100, startDate: '2026-06-14', dueDate: '2026-10-29', coverImage: '/images/cover-cafe.webp', manager: 'Tasnim Rahman', description: '1,350 sft café for 54 guests. Handed over in October, now under after-sales cover.' },
+    { _id: 'p7', name: 'Shirin Dental Care · Clinic Interior', client: 'c7', code: 'INT-2027-001', stage: 'proposal', type: 'Commercial', location: 'Uttara, Dhaka', budget: 3600000, spent: 0, progress: 5, startDate: '2027-01-17', dueDate: '2027-05-15', coverImage: '/images/cover-clinic.webp', manager: 'Tasnim Rahman', description: 'Three treatment rooms, reception, waiting area, sterilisation room and washrooms.' },
+    { _id: 'p8', name: 'Hossain Flat · Kitchen & Living', client: 'c8', code: 'INT-2027-002', stage: 'lead', type: 'Residential', location: 'Mirpur DOHS, Dhaka', budget: 1800000, spent: 0, progress: 0, startDate: '2027-02-15', dueDate: '2027-05-31', coverImage: '/images/cover-kitchen.webp', manager: 'Tasnim Rahman', description: '1,420 sft new flat. Open kitchen, living-dining and one wardrobe wall.' },
   ];
 
   const proposals = [
-    { _id: 'pr7', title: 'Shirin Dental — Clinic Proposal', project: 'p7', version: 'v1.1', amount: 3600000, status: 'sent', date: '2026-12-21', notes: 'Client asked for a second option on the reception desk. Follow up on 3 January.' },
-    { _id: 'pr4', title: 'Kabir Penthouse — Luxury Proposal', project: 'p5', version: 'v1.2', amount: 9500000, status: 'approved', date: '2026-12-14', notes: 'Approved in principle; final BOQ to stay within this figure.' },
-    { _id: 'pr2', title: 'Chowdhury Villa — Turnkey Proposal', project: 'p2', version: 'v1.0', amount: 8500000, status: 'approved', date: '2026-11-02', notes: 'Turnkey including furniture and appliances.' },
-    { _id: 'pr3', title: 'Nexus Workspaces — Fit-out Proposal', project: 'p3', version: 'v3.0', amount: 12000000, status: 'approved', date: '2026-10-05', notes: 'Approved with milestone billing: 30 / 20 / 30 / 20.' },
-    { _id: 'pr1', title: 'Ahmed Residence — Concept Proposal', project: 'p1', version: 'v2.1', amount: 4800000, status: 'approved', date: '2026-08-20', notes: 'Scope finalised after two revisions. Billing 30 / 30 / 25 / 15.' },
-    { _id: 'pr6', title: 'Nusrat Apartment — Refresh Proposal', project: 'p4', version: 'v1.0', amount: 2200000, status: 'approved', date: '2026-07-27', notes: 'Billing 30 / 40 / 30.' },
-    { _id: 'pr5', title: 'Sunrise Café — Outlet Proposal', project: 'p6', version: 'v2.0', amount: 3000000, status: 'approved', date: '2026-06-01', notes: 'Billed and paid in full.' },
+    { _id: 'pr7', title: 'Shirin Dental · Clinic Proposal', project: 'p7', version: 'v1.1', amount: 3600000, status: 'sent', date: '2026-12-21', notes: 'Client asked for a second option on the reception desk. Follow up on 3 January.' },
+    { _id: 'pr4', title: 'Kabir Penthouse · Luxury Proposal', project: 'p5', version: 'v1.2', amount: 9500000, status: 'approved', date: '2026-12-14', notes: 'Approved in principle; final BOQ to stay within this figure.' },
+    { _id: 'pr2', title: 'Chowdhury Villa · Turnkey Proposal', project: 'p2', version: 'v1.0', amount: 8500000, status: 'approved', date: '2026-11-02', notes: 'Turnkey including furniture and appliances.' },
+    { _id: 'pr3', title: 'Nexus Workspaces · Fit-out Proposal', project: 'p3', version: 'v3.0', amount: 12000000, status: 'approved', date: '2026-10-05', notes: 'Approved with milestone billing: 30 / 20 / 30 / 20.' },
+    { _id: 'pr1', title: 'Ahmed Residence · Concept Proposal', project: 'p1', version: 'v2.1', amount: 4800000, status: 'approved', date: '2026-08-20', notes: 'Scope finalised after two revisions. Billing 30 / 30 / 25 / 15.' },
+    { _id: 'pr6', title: 'Nusrat Apartment · Refresh Proposal', project: 'p4', version: 'v1.0', amount: 2200000, status: 'approved', date: '2026-07-27', notes: 'Billing 30 / 40 / 30.' },
+    { _id: 'pr5', title: 'Sunrise Café · Outlet Proposal', project: 'p6', version: 'v2.0', amount: 3000000, status: 'approved', date: '2026-06-01', notes: 'Billed and paid in full.' },
   ];
 
   const designs = [
-    { _id: 'd4', title: 'Chowdhury Villa — Electrical Plan', project: 'p2', type: '2D', image: '/images/design-2d-elevation.webp', status: 'draft', designer: 'Nusrat Ema', date: '2026-12-22', notes: 'Switch heights and AC points marked. Internal review first.' },
-    { _id: 'd8', title: 'Kabir Penthouse — Master Bedroom Render', project: 'p5', type: '3D', image: '/images/design-3d-bedroom.webp', status: 'review', designer: 'Rakib Hasan', date: '2026-12-20', notes: 'Fabric headboard wall with brass trim.' },
-    { _id: 'd3', title: 'Chowdhury Villa — Living Room Render', project: 'p2', type: '3D', image: '/images/design-3d-living.webp', status: 'review', designer: 'Rakib Hasan', date: '2026-12-17', notes: 'Waiting for client feedback on the ceiling design.' },
-    { _id: 'd5', title: 'Nexus Office — Workstation Cluster', project: 'p3', type: '3D', image: '/images/design-3d-office.webp', status: 'approved', designer: 'Rakib Hasan', date: '2026-11-15', notes: 'Reference render for all clusters.' },
-    { _id: 'd6', title: 'Nexus Office — Space Plan', project: 'p3', type: '2D', image: '/images/design-2d-plan.webp', status: 'approved', designer: 'Nusrat Ema', date: '2026-11-02', notes: '120 seats, two cabins and one conference room.' },
-    { _id: 'd2', title: 'Ahmed Residence — Kitchen Render', project: 'p1', type: '3D', image: '/images/design-3d-kitchen.webp', status: 'approved', designer: 'Rakib Hasan', date: '2026-09-28', notes: 'Teak lower cabinets, off-white uppers, quartz top.' },
-    { _id: 'd1', title: 'Ahmed Residence — Furniture Layout', project: 'p1', type: '2D', image: '/images/design-2d-plan.webp', status: 'approved', designer: 'Nusrat Ema', date: '2026-09-12', notes: 'Final layout signed off by client.' },
-    { _id: 'd7', title: 'Nusrat Apartment — Material Moodboard', project: 'p4', type: '2D', image: '/images/design-moodboard.webp', status: 'approved', designer: 'Nusrat Ema', date: '2026-08-12', notes: 'Light oak, linen and sage.' },
-    { _id: 'd9', title: 'Sunrise Café — Seating Render', project: 'p6', type: '3D', image: '/images/design-3d-cafe.webp', status: 'approved', designer: 'Rakib Hasan', date: '2026-07-06', notes: 'Window bar plus booth seating.' },
+    { _id: 'd4', title: 'Chowdhury Villa · Electrical Plan', project: 'p2', type: '2D', image: '/images/design-2d-elevation.webp', status: 'draft', designer: 'Nusrat Ema', date: '2026-12-22', notes: 'Switch heights and AC points marked. Internal review first.' },
+    { _id: 'd8', title: 'Kabir Penthouse · Master Bedroom Render', project: 'p5', type: '3D', image: '/images/design-3d-bedroom.webp', status: 'review', designer: 'Rakib Hasan', date: '2026-12-20', notes: 'Fabric headboard wall with brass trim.' },
+    { _id: 'd3', title: 'Chowdhury Villa · Living Room Render', project: 'p2', type: '3D', image: '/images/design-3d-living.webp', status: 'review', designer: 'Rakib Hasan', date: '2026-12-17', notes: 'Waiting for client feedback on the ceiling design.' },
+    { _id: 'd5', title: 'Nexus Office · Workstation Cluster', project: 'p3', type: '3D', image: '/images/design-3d-office.webp', status: 'approved', designer: 'Rakib Hasan', date: '2026-11-15', notes: 'Reference render for all clusters.' },
+    { _id: 'd6', title: 'Nexus Office · Space Plan', project: 'p3', type: '2D', image: '/images/design-2d-plan.webp', status: 'approved', designer: 'Nusrat Ema', date: '2026-11-02', notes: '120 seats, two cabins and one conference room.' },
+    { _id: 'd2', title: 'Ahmed Residence · Kitchen Render', project: 'p1', type: '3D', image: '/images/design-3d-kitchen.webp', status: 'approved', designer: 'Rakib Hasan', date: '2026-09-28', notes: 'Teak lower cabinets, off-white uppers, quartz top.' },
+    { _id: 'd1', title: 'Ahmed Residence · Furniture Layout', project: 'p1', type: '2D', image: '/images/design-2d-plan.webp', status: 'approved', designer: 'Nusrat Ema', date: '2026-09-12', notes: 'Final layout signed off by client.' },
+    { _id: 'd7', title: 'Nusrat Apartment · Material Moodboard', project: 'p4', type: '2D', image: '/images/design-moodboard.webp', status: 'approved', designer: 'Nusrat Ema', date: '2026-08-12', notes: 'Light oak, linen and sage.' },
+    { _id: 'd9', title: 'Sunrise Café · Seating Render', project: 'p6', type: '3D', image: '/images/design-3d-cafe.webp', status: 'approved', designer: 'Rakib Hasan', date: '2026-07-06', notes: 'Window bar plus booth seating.' },
   ];
 
   // [project, category, item, unit, qty, rate, status]
   const boqitems = [
-    ['p1', 'Kitchen', 'Kitchen cabinets, base + wall — acrylic on MR board, soft-close hinges', 'sqft', 145, 2450],
+    ['p1', 'Kitchen', 'Kitchen cabinets, base + wall · acrylic on MR board, soft-close hinges', 'sqft', 145, 2450],
     ['p1', 'Kitchen', 'Quartz countertop with sink cut-out', 'sqft', 42, 1450],
-    ['p1', 'Carpentry', 'Full-height wardrobes, three bedrooms — laminate finish', 'sqft', 285, 1650],
-    ['p1', 'Carpentry', 'TV unit and feature wall — teak veneer', 'sqft', 130, 1450],
+    ['p1', 'Carpentry', 'Full-height wardrobes, three bedrooms · laminate finish', 'sqft', 285, 1650],
+    ['p1', 'Carpentry', 'TV unit and feature wall · teak veneer', 'sqft', 130, 1450],
     ['p1', 'False Ceiling', 'Gypsum false ceiling with cove, all rooms', 'sqft', 1180, 185],
     ['p1', 'Lighting', 'LED profile lights and 9W spotlights', 'nos', 64, 1250],
     ['p1', 'Electrical', 'Rewiring, distribution board, switches and AC points', 'lots', 1, 340000],
-    ['p1', 'Plumbing', 'Bathroom renovation — tiles, fittings and glass partition', 'nos', 3, 285000],
+    ['p1', 'Plumbing', 'Bathroom renovation · tiles, fittings and glass partition', 'nos', 3, 285000],
     ['p1', 'Flooring', 'Engineered wood flooring, bedrooms', 'sqft', 620, 520],
     ['p1', 'Painting', 'Plastic emulsion, putty and two coats', 'sqft', 6400, 38],
     ['p1', 'Furniture', 'King bed with side tables, master bedroom', 'nos', 1, 145000],
@@ -105,12 +105,12 @@ export function buildSeed() {
     ['p3', 'Decor', 'Acoustic wall panels, conference room', 'sqft', 260, 420, 'pending'],
     ['p3', 'Supervision', 'Design, site supervision and contingency', 'lots', 1, 1679000],
     ['p5', 'Flooring', 'Italian marble flooring, supply and lay', 'sqft', 2600, 1450, 'pending'],
-    ['p5', 'Carpentry', 'Wardrobes — veneer with brass inlay', 'sqft', 240, 3200, 'pending'],
+    ['p5', 'Carpentry', 'Wardrobes · veneer with brass inlay', 'sqft', 240, 3200, 'pending'],
     ['p5', 'Decor', 'Double-height living feature wall', 'sqft', 380, 2400, 'pending'],
-    ['p5', 'Electrical', 'Home automation — lights, curtains and AC', 'lots', 1, 850000, 'pending'],
+    ['p5', 'Electrical', 'Home automation · lights, curtains and AC', 'lots', 1, 850000, 'pending'],
     ['p4', 'Painting', 'Plastic emulsion, putty and two coats', 'sqft', 5200, 38],
-    ['p4', 'Kitchen', 'Kitchen shutter replacement — laminate', 'sqft', 90, 1250],
-    ['p4', 'Plumbing', 'Bathroom refresh — tiles and fittings', 'nos', 2, 215000],
+    ['p4', 'Kitchen', 'Kitchen shutter replacement · laminate', 'sqft', 90, 1250],
+    ['p4', 'Plumbing', 'Bathroom refresh · tiles and fittings', 'nos', 2, 215000],
     ['p4', 'Flooring', 'Laminate wood flooring', 'sqft', 780, 310],
     ['p4', 'Carpentry', 'Wardrobe refinishing and new hardware', 'sqft', 160, 1250],
     ['p4', 'False Ceiling', 'Gypsum false ceiling, living and dining', 'sqft', 540, 185],
@@ -134,7 +134,7 @@ export function buildSeed() {
   ].map(([project, category, item, unit, qty, rate, status = 'approved'], i) => ({ _id: 'b' + (i + 1), project, category, item, unit, qty, rate, status }));
 
   const purchaseorders = [
-    { _id: 'po12', number: 'PO-2026-032', project: 'p5', vendor: 'v6', items: 'Italian marble, 2,600 sft — Statuario, sample approved', amount: 3150000, status: 'draft', date: '2026-12-24', expectedDelivery: '2027-02-10' },
+    { _id: 'po12', number: 'PO-2026-032', project: 'p5', vendor: 'v6', items: 'Italian marble, 2,600 sft · Statuario, sample approved', amount: 3150000, status: 'draft', date: '2026-12-24', expectedDelivery: '2027-02-10' },
     { _id: 'po11', number: 'PO-2026-031', project: 'p3', vendor: 'v4', items: 'Acoustic wall panels, 260 sft', amount: 94500, status: 'sent', date: '2026-12-10', expectedDelivery: '2027-01-05' },
     { _id: 'po10', number: 'PO-2026-029', project: 'p3', vendor: 'v7', items: 'Carpet tile, 6,200 sft', amount: 1010000, status: 'approved', date: '2026-12-02', expectedDelivery: '2027-01-20' },
     { _id: 'po9', number: 'PO-2026-027', project: 'p1', vendor: 'v3', items: 'King bed, sofa set, dining table with chairs', amount: 485000, status: 'approved', date: '2026-11-25', expectedDelivery: '2027-01-18' },
@@ -212,14 +212,14 @@ export function buildSeed() {
   ];
 
   const resources = [
-    { _id: 'r1', title: 'Ahmed site photos — ceiling and wardrobes', type: 'photo', url: '/images/cover-living.webp', sharedBy: 'Jahidul Islam', project: 'p1', tags: 'photos, progress', date: '2026-12-28' },
-    { _id: 'r2', title: 'Nexus Banani photos — partition framing', type: 'photo', url: '/images/cover-office.webp', sharedBy: 'Jahidul Islam', project: 'p3', tags: 'photos, progress', date: '2026-12-27' },
+    { _id: 'r1', title: 'Ahmed site photos · ceiling and wardrobes', type: 'photo', url: '/images/cover-living.webp', sharedBy: 'Jahidul Islam', project: 'p1', tags: 'photos, progress', date: '2026-12-28' },
+    { _id: 'r2', title: 'Nexus Banani photos · partition framing', type: 'photo', url: '/images/cover-office.webp', sharedBy: 'Jahidul Islam', project: 'p3', tags: 'photos, progress', date: '2026-12-27' },
     { _id: 'r3', title: 'Approved vendor list with rates', type: 'file', url: '', sharedBy: 'Samira Akter', project: '', tags: 'vendors, rates', date: '2026-12-01' },
-    { _id: 'r4', title: 'Material library — laminates and veneers', type: 'link', url: 'https://example.com/material-library', sharedBy: 'Nusrat Ema', project: '', tags: 'materials, design', date: '2026-11-18' },
-    { _id: 'r5', title: 'Standard BOQ rate card — residential, Dhaka', type: 'file', url: '', sharedBy: 'Tasnim Rahman', project: '', tags: 'boq, rates', date: '2026-09-20' },
+    { _id: 'r4', title: 'Material library · laminates and veneers', type: 'link', url: 'https://example.com/material-library', sharedBy: 'Nusrat Ema', project: '', tags: 'materials, design', date: '2026-11-18' },
+    { _id: 'r5', title: 'Standard BOQ rate card · residential, Dhaka', type: 'file', url: '', sharedBy: 'Tasnim Rahman', project: '', tags: 'boq, rates', date: '2026-09-20' },
     { _id: 'r6', title: 'Proposal template with cover page', type: 'file', url: '', sharedBy: 'Mehjabin Chowdhury', project: '', tags: 'branding, template', date: '2026-09-06' },
     { _id: 'r7', title: 'Handover checklist', type: 'note', url: '', sharedBy: 'Tasnim Rahman', project: '', tags: 'handover, process', date: '2026-08-11' },
-    { _id: 'r8', title: '3D render settings — studio standard', type: 'note', url: '', sharedBy: 'Rakib Hasan', project: '', tags: '3d, standards', date: '2026-07-30' },
+    { _id: 'r8', title: '3D render settings · studio standard', type: 'note', url: '', sharedBy: 'Rakib Hasan', project: '', tags: '3d, standards', date: '2026-07-30' },
   ];
 
   // Project tasks (Feature B). Dates are anchored to the seed timeline
@@ -246,13 +246,13 @@ export function buildSeed() {
   // the owner so unread badges show in the demo.
   const messages = [
     { _id: 'msg_seed_01', from: 'u2', kind: 'dm', to: 'u1', text: 'Ahmed Residence wardrobes are aligned and kitchen handles are fitted. Site photos are in today\'s log.', seenBy: ['u2', 'u1'], edits: [], at: '2026-12-28T10:15:00.000Z' },
-    { _id: 'msg_seed_02', from: 'u1', kind: 'dm', to: 'u2', text: 'Great. Please keep the cove profile delivery on track — ceiling closing is on the critical path.', seenBy: ['u1', 'u2'], edits: [], at: '2026-12-28T10:22:00.000Z' },
+    { _id: 'msg_seed_02', from: 'u1', kind: 'dm', to: 'u2', text: 'Great. Please keep the cove profile delivery on track · ceiling closing is on the critical path.', seenBy: ['u1', 'u2'], edits: [], at: '2026-12-28T10:22:00.000Z' },
     { _id: 'msg_seed_03', from: 'u2', kind: 'dm', to: 'u1', text: 'Nexus asked to shift the pantry. I have shared the revised drawing and need your approval before client sign-off.', seenBy: ['u2'], edits: [], at: '2026-12-28T11:05:00.000Z' },
     { _id: 'msg_seed_04', from: 'u7', kind: 'dm', to: 'u2', text: 'Partition framing at Nexus is 60% done. East side should finish tomorrow if the drawing is approved.', seenBy: ['u7', 'u2'], edits: [], at: '2026-12-27T16:40:00.000Z' },
     { _id: 'msg_seed_05', from: 'u2', kind: 'dm', to: 'u7', text: 'Thanks. Please photograph the wardrobe alignment at Ahmed Residence for the client update.', seenBy: ['u2', 'u7'], edits: [], at: '2026-12-28T09:05:00.000Z' },
     { _id: 'msg_seed_06', from: 'u4', kind: 'dm', to: 'u2', text: 'Chowdhury Villa living-room render is ready for review. Ceiling feedback is the only open point.', seenBy: ['u4', 'u2'], edits: [], at: '2026-12-22T12:30:00.000Z' },
     { _id: 'msg_seed_07', from: 'u8', kind: 'dm', to: 'u1', text: 'The Nusrat Apartment final invoice is overdue. I suggest a follow-up call before the 2 January walkthrough.', seenBy: ['u8'], edits: [], at: '2026-12-27T11:10:00.000Z' },
-    { _id: 'msg_seed_08', from: 'u2', kind: 'room', to: 'studio', text: 'Morning everyone — site logs and photos from Ahmed Residence and Nexus are updated. Please check your tasks for this week.', seenBy: ['u2', 'u1', 'u4', 'u7'], edits: [], at: '2026-12-29T03:00:00.000Z' },
+    { _id: 'msg_seed_08', from: 'u2', kind: 'room', to: 'studio', text: 'Morning everyone · site logs and photos from Ahmed Residence and Nexus are updated. Please check your tasks for this week.', seenBy: ['u2', 'u1', 'u4', 'u7'], edits: [], at: '2026-12-29T03:00:00.000Z' },
     { _id: 'msg_seed_09', from: 'u7', kind: 'room', to: 'delivery', text: 'Cove profile was 12 ft short at Ahmed Residence. Replacement is due on the 30th; ceiling work continues in the bedrooms meanwhile.', seenBy: ['u7', 'u2', 'u6'], edits: [], at: '2026-12-26T15:20:00.000Z' },
     { _id: 'msg_seed_10', from: 'u6', kind: 'room', to: 'delivery', text: 'Acoustic panels for Nexus are on PO-2026-031, expected 5 January. Colour confirmation is pending with their admin.', seenBy: ['u6', 'u2'], edits: [], at: '2026-12-28T08:45:00.000Z' },
     { _id: 'msg_seed_11', from: 'u5', kind: 'room', to: 'design-sales', text: 'Kabir Penthouse master-bedroom render is in review. Brass trim detail is on the headboard wall.', seenBy: ['u5', 'u4', 'u2'], edits: [], at: '2026-12-20T13:15:00.000Z' },

@@ -6,7 +6,7 @@ const bengali = Noto_Sans_Bengali({ variable: '--font-bengali', subsets: ['benga
 
 export const metadata = {
   title: 'InterioSync',
-  description: 'One shared record per project — from proposal to after-sales.',
+  description: 'One shared record per project · from proposal to after-sales.',
 };
 
 export const viewport = { themeColor: '#0A3D2C' };

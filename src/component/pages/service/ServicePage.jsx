@@ -32,7 +32,7 @@ export default function ServicePage() {
       entity="tickets"
       module="service"
       title="After-sales Service"
-      subtitle="Warranty and service tickets after handover — nothing slips through."
+      subtitle="Warranty and service tickets after handover · nothing slips through."
       columns={columns}
       fields={fields}
       rowIcon={(t) => TRADE_ICONS[t.category] || 'wrench'}

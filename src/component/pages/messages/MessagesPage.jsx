@@ -62,7 +62,7 @@ export default function MessagesPage() {
       const data = await res.json();
       setThreads(data.threads || []);
       setPeople(data.people || []);
-    } catch { /* transient network error — next poll retries */ }
+    } catch { /* transient network error · next poll retries */ }
   }, []);
 
   const loadMessages = useCallback(async (key) => {
@@ -85,7 +85,7 @@ export default function MessagesPage() {
         });
         loadThreads();
       }
-    } catch { /* transient — next poll retries */ }
+    } catch { /* transient · next poll retries */ }
   }, [meId, loadThreads]);
 
   useEffect(() => {
@@ -264,7 +264,7 @@ export default function MessagesPage() {
       <button
         onClick={() => openThread(t)}
         aria-current={isActive ? 'true' : undefined}
-        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left cursor-pointer transition-colors duration-500 ${isActive ? 'bg-primary-800 text-white' : 'hover:bg-bg-hover'
+        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left cursor-pointer transition-colors duration-500 ${isActive ? 'bg-primary-800 text-white hover:bg-primary-700' : 'hover:bg-bg-hover'
           }`}
       >
         {t.kind === 'room' ? (

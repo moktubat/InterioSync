@@ -1,5 +1,5 @@
 /*
- * Authentication core — JWT access tokens + opaque refresh tokens.
+ * Authentication core · JWT access tokens + opaque refresh tokens.
  *
  * - Access token: short-lived (1h) HS256 JWT via `jose`, httpOnly cookie
  *   `is_session`. Claims carry identity for logging only; the user record is
@@ -10,10 +10,10 @@
  *   access token expires, the session is transparently restored from the
  *   refresh token and the access cookie is renewed (renewal succeeds in route
  *   handlers/server actions; in server components the read-only cookie store
- *   is silently skipped — the next API call renews it).
+ *   is silently skipped · the next API call renews it).
  * - Refresh tokens are invalidated on logout, password change and password
  *   reset. Sessions from before this migration hold a non-JWT cookie and
- *   simply expire — users sign in once again.
+ *   simply expire · users sign in once again.
  */
 import { cookies } from 'next/headers';
 import { SignJWT, jwtVerify } from 'jose';
@@ -27,7 +27,7 @@ const ACCESS_TTL_SEC = 60 * 60; // 1 hour
 const REFRESH_TTL_SEC = 60 * 60 * 24 * 30; // 30 days
 
 if (!process.env.JWT_SECRET) {
-  console.warn('[auth] JWT_SECRET is not set — using an ephemeral key for this instance. Set JWT_SECRET in production.');
+  console.warn('[auth] JWT_SECRET is not set · using an ephemeral key for this instance. Set JWT_SECRET in production.');
 }
 const secretKey = process.env.JWT_SECRET
   ? new TextEncoder().encode(process.env.JWT_SECRET)
@@ -50,7 +50,7 @@ const SENSITIVE_FIELDS = [
 
 function safeUser(user) {
   if (!user) return user;
-  // Mongoose documents must go through toObject() first — a shallow spread
+  // Mongoose documents must go through toObject() first · a shallow spread
   // copies mongoose internals ($__, _doc) instead of the schema fields, which
   // broke every consumer (role/permission checks, /api/auth/me) in mongo
   // mode and leaked the credential hashes inside `_doc`. Memory-mode users

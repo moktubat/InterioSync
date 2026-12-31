@@ -1,5 +1,5 @@
 /*
- * Cloudinary storage management — signed REST API via fetch (no SDK needed).
+ * Cloudinary storage management · signed REST API via fetch (no SDK needed).
  *
  * Lifecycle rules enforced here:
  *  - upload:   server-side signed upload into the "interiosync" folder
@@ -10,7 +10,7 @@
  *
  * Behaviour without CLOUDINARY_* env vars: every helper is a safe no-op /
  * throws a clear error on upload, so demo mode keeps working unchanged.
- * Storage failures never break database operations — callers log and continue.
+ * Storage failures never break database operations · callers log and continue.
  */
 import crypto from 'crypto';
 
@@ -67,7 +67,7 @@ export async function deleteImage(publicId) {
   const form = await signedForm({ public_id: publicId });
   const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/destroy`, { method: 'POST', body: form });
   const data = await res.json().catch(() => null);
-  // "not found" is treated as success — the asset is gone either way.
+  // "not found" is treated as success · the asset is gone either way.
   if (!res.ok || (data?.result !== 'ok' && data?.result !== 'not found')) {
     throw new Error(data?.error?.message || `Cloudinary delete failed for ${publicId} (${res.status})`);
   }

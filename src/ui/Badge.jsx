@@ -32,7 +32,7 @@ export function Badge({ value, children, tone }) {
   const t = tone || TONE_MAP[String(value || '').toLowerCase()] || 'slate';
   return (
     <span className={`badge ${TONES[t]}`}>
-      {children ?? titleCase(value || '—')}
+      {children ?? titleCase(value || '-')}
     </span>
   );
 }

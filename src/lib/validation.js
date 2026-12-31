@@ -1,5 +1,5 @@
 /*
- * Shared Zod schemas — single source of validation messages for both the
+ * Shared Zod schemas · single source of validation messages for both the
  * frontend forms (react-hook-form + zodResolver) and the API routes.
  *
  * Entity schemas are lenient by design: known fields are type-checked and
@@ -78,7 +78,7 @@ const reqNum = (label) =>
       .refine((v) => v != null && Number.isFinite(v), `${label} is required`)
   );
 
-/* One schema per entity — mirrors the form definitions in src/component/pages. */
+/* One schema per entity · mirrors the form definitions in src/component/pages. */
 export const ENTITY_SCHEMAS = {
   clients: z
     .object({

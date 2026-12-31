@@ -1,12 +1,12 @@
 /*
- * Email service — Resend HTTP API (https://resend.com).
+ * Email service · Resend HTTP API (https://resend.com).
  * Chosen because it has a generous free tier, needs no SDK/SMTP ports and
  * works on Vercel with a custom domain (verify the domain in the Resend
  * dashboard, then set EMAIL_FROM, e.g. "InterioSync <noreply@yourdomain.com>").
  *
  * Behaviour without RESEND_API_KEY: emails are skipped and the payload is
  * logged to the server console, so local/demo development keeps working.
- * All sends are best-effort — failures are logged, never thrown into the
+ * All sends are best-effort · failures are logged, never thrown into the
  * request path.
  */
 import { STAGE_LABELS } from "@/constants/roles";
@@ -65,7 +65,7 @@ function layout(heading, bodyHtml) {
   <div style="font-size:14px;line-height:22px;color:#6E7570;">${bodyHtml}</div>
 </td></tr>
 <tr><td style="padding:16px 32px;border-top:1px solid #E8EAE8;font-size:12px;color:#858B87;">
-  InterioSync — one shared record per project, from proposal to after-sales.
+  InterioSync · one shared record per project, from proposal to after-sales.
 </td></tr>
 </table>
 </td></tr></table>
@@ -82,7 +82,7 @@ export function passwordResetEmail({ name, resetUrl, expiresInMinutes = 60 }) {
     <p style="margin:0 0 20px;"><a href="${resetUrl}" style="${ACTION_BTN}">Reset password</a></p>
     <p style="margin:0 0 8px;">If the button doesn't work, copy this link into your browser:</p>
     <p style="margin:0;word-break:break-all;"><a href="${resetUrl}" style="color:#294738;">${resetUrl}</a></p>
-    <p style="margin:20px 0 0;color:#858B87;">Didn't request this? You can safely ignore this email — your current password keeps working.</p>`;
+    <p style="margin:20px 0 0;color:#858B87;">Didn't request this? You can safely ignore this email · your current password keeps working.</p>`;
   return layout("Reset your password", body);
 }
 
@@ -90,7 +90,7 @@ export function passwordChangedEmail({ name }) {
   const body = `
     <p style="margin:0 0 16px;">Hi ${escapeHtml(name || "there")},</p>
     <p style="margin:0 0 12px;">Your InterioSync password was just changed successfully.</p>
-    <p style="margin:0;color:#C92C2E;">If you didn't make this change, please contact your studio owner immediately — your account may be at risk.</p>`;
+    <p style="margin:0;color:#C92C2E;">If you didn't make this change, please contact your studio owner immediately · your account may be at risk.</p>`;
   return layout("Your password was changed", body);
 }
 
@@ -108,7 +108,7 @@ export function projectUpdateEmail({
     : "";
   const body = `
     <p style="margin:0 0 16px;">Hi ${escapeHtml(clientName || "there")},</p>
-    <p style="margin:0 0 20px;">Good news — your project <strong style="color:#1C211F;">${escapeHtml(projectName)}</strong>
+    <p style="margin:0 0 20px;">Good news · your project <strong style="color:#1C211F;">${escapeHtml(projectName)}</strong>
     has moved forward to the <strong style="color:#1C211F;">${escapeHtml(to)}</strong> stage (previously: ${escapeHtml(from)}).</p>
     ${url ? `<p style="margin:0 0 16px;">${url}</p>` : ""}
     <p style="margin:0;color:#858B87;">You're receiving this because you're the client of record for this project.</p>`;

@@ -4,11 +4,19 @@ import { useState } from 'react';
 
 /*
  * Tiny dependency-free charts (pure SVG/CSS).
- * Every value is derived from real records by the caller — these
+ * Every value is derived from real records by the caller · these
  * components only render what they are given, with empty-safe fallbacks.
  * Hover feedback uses the fast custom `.chart-tooltip` (~90ms intent
  * delay, smooth fade) instead of the slow native `title` tooltip.
  */
+
+/* Edge items align their tooltip inward so it never clips the card. */
+function tipAlign(i, total) {
+  if (total <= 2) return i === 0 ? 'tip-start' : 'tip-end';
+  if (i <= 1) return 'tip-start';
+  if (i >= total - 2) return 'tip-end';
+  return '';
+}
 
 function Tip({ children }) {
   return (
@@ -46,11 +54,11 @@ export function MiniBars({
             key={i}
             tabIndex={0}
             aria-label={labels[i] ? `${labels[i]}: ${shown}` : shown}
-            className="has-tip flex-1 min-w-2 h-full flex items-end rounded-t-md outline-none"
+            className={`has-tip ${tipAlign(i, values.length)} flex-1 min-w-2 h-full flex items-end rounded-t-md outline-none`}
           >
             <Tip>{labels[i] ? `${labels[i]} · ${shown}` : shown}</Tip>
             <div
-              className={`w-full rounded-t-md transition-[height,background-color] duration-500 ${
+              className={`mini-bar ${!highlightLast || last ? 'mini-bar-strong' : ''} w-full rounded-t-md transition-[height,background-color] duration-500 ${
                 highlightLast && last ? tones[tone] || tones.forest : 'bg-primary-200'
               }`}
               style={{ height: `${Math.max(8, (n / max) * 100)}%` }}
@@ -93,7 +101,7 @@ export function Sparkline({ values = [], labels = [], formatValue, stroke = '#b9
               key={i}
               tabIndex={0}
               aria-label={labels[i] ? `${labels[i]}: ${shown}` : shown}
-              className="has-tip flex-1 h-full rounded-md outline-none transition-colors duration-300 hover:bg-white/10"
+              className={`has-tip ${tipAlign(i, nums.length)} flex-1 h-full rounded-md outline-none transition-colors duration-300 hover:bg-white/10`}
             >
               <Tip>{labels[i] ? `${labels[i]} · ${shown}` : shown}</Tip>
             </div>
@@ -122,7 +130,7 @@ export function Donut({ segments = [], size = 132, centerLabel, centerValue }) {
       onMouseLeave={() => setHovered(null)}
     >
       <svg viewBox="0 0 132 132" width={size} height={size} className="-rotate-90">
-        <circle cx="66" cy="66" r={r} fill="none" stroke="#eef3ec" strokeWidth="17" />
+        <circle cx="66" cy="66" r={r} fill="none" stroke="#eef3ec" strokeWidth="18" />
         {total > 0 &&
           segments.map((seg, i) => {
             const frac = (Number(seg.value) || 0) / total;
@@ -135,7 +143,7 @@ export function Donut({ segments = [], size = 132, centerLabel, centerValue }) {
                 r={r}
                 fill="none"
                 stroke={seg.color || DONUT_COLORS[i % DONUT_COLORS.length]}
-                strokeWidth={hovered === i ? 20 : 17}
+                strokeWidth={hovered === i ? 21 : 18}
                 strokeDasharray={`${Math.max(0, dash - 2)} ${c - dash + 2}`}
                 strokeDashoffset={-offset}
                 strokeLinecap="round"
@@ -148,6 +156,11 @@ export function Donut({ segments = [], size = 132, centerLabel, centerValue }) {
             return el;
           })}
       </svg>
+      {active && (
+        <span className="chart-tooltip" style={{ opacity: 1, transform: 'translate(-50%, 0)', bottom: 2, transitionDelay: '90ms' }} role="tooltip">
+          {active.label} · {active.value}
+        </span>
+      )}
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3 pointer-events-none transition-opacity duration-300">
         <span className="text-xl font-bold text-ink tabular-nums leading-6">
           {active ? active.value : centerValue}
@@ -160,12 +173,17 @@ export function Donut({ segments = [], size = 132, centerLabel, centerValue }) {
   );
 }
 
-export function Legend({ segments = [] }) {
+export function Legend({ segments = [], hovered = null, onHover }) {
   const total = segments.reduce((s, x) => s + (Number(x.value) || 0), 0);
   return (
     <ul className="space-y-2 min-w-0">
       {segments.map((seg, i) => (
-        <li key={seg.label || i} className="flex items-center gap-2 text-sm">
+        <li
+          key={seg.label || i}
+          onMouseEnter={onHover ? () => onHover(i) : undefined}
+          onMouseLeave={onHover ? () => onHover(null) : undefined}
+          className={`flex items-center gap-2 text-sm rounded-md px-1.5 py-0.5 -mx-1.5 transition-colors duration-300 ${hovered === i ? 'bg-bg-hover' : ''} ${(Number(seg.value) || 0) === 0 ? 'opacity-55' : ''}`}
+        >
           <span
             className="h-2.5 w-2.5 rounded-full shrink-0"
             style={{ background: seg.color || DONUT_COLORS[i % DONUT_COLORS.length] }}
@@ -174,7 +192,7 @@ export function Legend({ segments = [] }) {
           <span className="text-secondary truncate flex-1">{seg.label}</span>
           <span className="font-semibold text-ink tabular-nums">{seg.value}</span>
           <span className="text-xs text-muted tabular-nums w-10 text-right">
-            {total ? `${Math.round(((Number(seg.value) || 0) / total) * 100)}%` : '—'}
+            {total ? `${Math.round(((Number(seg.value) || 0) / total) * 100)}%` : '-'}
           </span>
         </li>
       ))}
@@ -184,7 +202,7 @@ export function Legend({ segments = [] }) {
 
 /*
  * Horizontal stage bar chart (dashboard analytic view): one clean bar
- * per stage with the count integrated at the end — no duplicated list
+ * per stage with the count integrated at the end · no duplicated list
  * under the chart. Hovering a bar shows a fast tooltip.
  */
 export function StageBars({ items = [] }) {
@@ -220,6 +238,83 @@ export function StageBars({ items = [] }) {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/*
+ * Project pipeline donut (Round 6, after the user's reference chart):
+ * thick rounded stage segments in the forest/lime family, total in the
+ * centre, legend rows with dot + stage + count + share. Hovering a
+ * segment or its legend row highlights both and shows a small tooltip
+ * clamped inside the chart area. Real stage counts only.
+ */
+export function PipelineDonut({ segments = [] }) {
+  const [hovered, setHovered] = useState(null);
+  const total = segments.reduce((sum, x) => sum + (Number(x.value) || 0), 0);
+  const active = hovered !== null ? segments[hovered] : null;
+  const activePct = active && total ? Math.round(((Number(active.value) || 0) / total) * 100) : 0;
+  const size = 196;
+  const r = 78;
+  const c = 2 * Math.PI * r;
+  let offset = 0;
+  return (
+    <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
+      <div
+        className="relative shrink-0"
+        style={{ width: size, height: size }}
+        role="img"
+        aria-label="Project pipeline by stage"
+        onMouseLeave={() => setHovered(null)}
+      >
+        <svg viewBox="0 0 196 196" width={size} height={size} className="-rotate-90">
+          <circle cx="98" cy="98" r={r} fill="none" stroke="#eef3ec" strokeWidth="27" />
+          {total > 0 &&
+            segments.map((seg, i) => {
+              const frac = (Number(seg.value) || 0) / total;
+              const dash = frac * c;
+              const el = frac > 0 ? (
+                <circle
+                  key={seg.label || i}
+                  cx="98"
+                  cy="98"
+                  r={r}
+                  fill="none"
+                  stroke={seg.color || DONUT_COLORS[i % DONUT_COLORS.length]}
+                  strokeWidth={hovered === i ? 31 : 27}
+                  strokeDasharray={`${Math.max(0, dash - 3)} ${c - dash + 3}`}
+                  strokeDashoffset={-offset}
+                  strokeLinecap="round"
+                  className="cursor-pointer transition-[stroke-width,opacity] duration-300"
+                  opacity={hovered === null || hovered === i ? 1 : 0.4}
+                  onMouseEnter={() => setHovered(i)}
+                />
+              ) : null;
+              offset += dash;
+              return el;
+            })}
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-8 pointer-events-none">
+          <span className="text-3xl font-bold text-ink tabular-nums leading-9">
+            {active ? active.value : total}
+          </span>
+          <span className="text-xs font-medium text-muted leading-4">
+            {active ? active.label : 'total projects'}
+          </span>
+        </div>
+        {active && (
+          <span
+            className="chart-tooltip"
+            style={{ opacity: 1, transform: 'translate(-50%, 0)', bottom: 4, transitionDelay: '90ms' }}
+            role="tooltip"
+          >
+            {active.label} · {active.value} project{active.value === 1 ? '' : 's'} ({activePct}%)
+          </span>
+        )}
+      </div>
+      <div className="flex-1 w-full min-w-0">
+        <Legend segments={segments} hovered={hovered} onHover={setHovered} />
+      </div>
     </div>
   );
 }

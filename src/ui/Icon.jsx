@@ -1,7 +1,7 @@
 /*
  * All icons come from Hugeicons (https://hugeicons.com, free set, MIT licence).
  * To add one: pick it on hugeicons.com, import it here (direct per-icon
- * import — never the package barrel, which pulls ~12k modules into dev
+ * import · never the package barrel, which pulls ~12k modules into dev
  * compiles) and give it a name below.
  * Which icon belongs to which role, stage or trade: see constants/icon-map.js.
  */

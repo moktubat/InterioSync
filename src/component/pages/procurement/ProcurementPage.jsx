@@ -28,7 +28,7 @@ export default function ProcurementPage() {
     <EntityTable
       entity="purchaseorders"
       module="procurement"
-      title="Procurement — Purchase Orders"
+      title="Procurement · Purchase Orders"
       subtitle="Materials and furniture ordered from vendors for each project."
       columns={columns}
       fields={fields}

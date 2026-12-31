@@ -6,7 +6,7 @@ import { sendAccountUpdatedEmail } from '@/lib/email';
 
 const SENSITIVE = ['password', 'passwordResetTokenHash', 'passwordResetExpires', 'refreshTokenHash', 'refreshTokenExpires'];
 function stripSensitive(doc) {
-  // toObject() first — a shallow spread of a mongoose document copies mongoose
+  // toObject() first · a shallow spread of a mongoose document copies mongoose
   // internals ($__, _doc) instead of the schema fields and leaks the
   // credential hashes. Memory-mode users are already plain objects.
   const plain = typeof doc.toObject === 'function' ? doc.toObject() : { ...doc };

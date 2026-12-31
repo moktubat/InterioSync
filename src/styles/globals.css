@@ -4,7 +4,7 @@
  * InterioSync Design System
  * Single source of truth: the token set below (type, colour, spacing,
  * radius, layout, shadow, motion). Tailwind utilities are generated
- * from these tokens via @theme — never hardcode a raw value in JSX.
+ * from these tokens via @theme · never hardcode a raw value in JSX.
  *
  * Palette: calm forest green (#20372D) for primary actions, active
  * navigation and key metrics; lime (#C3EB6A) used sparingly for
@@ -30,7 +30,7 @@
   --primary-800: #0a3d2c;
   --primary-900: #062a1f;
 
-  /* ACCENT LIME — highlights, selected states, focus indicators */
+  /* ACCENT LIME · highlights, selected states, focus indicators */
   --accent: #b9f26d;
   --accent-hover: #a6e34f;
   --accent-soft: #eff8dc;
@@ -55,9 +55,9 @@
   --border-soft: #f0f1f0;
   --border-strong: #dbdedb;
 
-  /* STATUS — light tints use the specified values verbatim. The strong values
+  /* STATUS · light tints use the specified values verbatim. The strong values
      are the specified hues darkened where 12–13px badge text needs 4.5:1 on
-     its tint (#16856B 4.07:1, #D69A28 2.27:1, #3979B7 4.05:1 — all fail;
+     its tint (#16856B 4.07:1, #D69A28 2.27:1, #3979B7 4.05:1 · all fail;
      error #C92C2E passes, so it is used as specified). */
   --success-bg: #e7f5ef;
   --success-text: #1e6b49;
@@ -361,7 +361,7 @@
     @apply block text-xs font-semibold text-secondary mb-1.5;
   }
 
-  /* Badges — strong text on a soft tint */
+  /* Badges · strong text on a soft tint */
   .badge {
     @apply inline-flex items-center gap-1 rounded-full px-2.5 h-[24px] text-xs font-medium whitespace-nowrap;
   }
@@ -393,6 +393,7 @@
   }
   .nav-item-active:hover {
     @apply text-white;
+    background-color: var(--primary-700);
   }
   /* Segmented pill control (tabs / view toggles) */
   .seg {
@@ -408,7 +409,7 @@
     background-color: var(--primary-800);
     box-shadow: 0 6px 14px -10px rgba(10, 61, 44, 0.6);
   }
-  .seg-btn-active:hover { @apply text-white; }
+  .seg-btn-active:hover { @apply text-white; background-color: var(--primary-700); }
   /* Kanban */
   .kanban-col {
     transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-normal);
@@ -425,7 +426,9 @@
   .kanban-card-dragging { opacity: 0.45; transform: rotate(1deg); }
 
   /* Fast, smooth chart tooltip (replaces slow native title tooltips).
-     ~90ms intent delay, then a gentle fade/slide. */
+     ~90ms intent delay, then a gentle fade/slide. Text wraps inside a
+     capped width and edge bars align the tooltip inward, so it is
+     never clipped by the card (Round 6). */
   .has-tip { position: relative; }
   .chart-tooltip {
     position: absolute;
@@ -434,17 +437,32 @@
     transform: translate(-50%, 4px);
     opacity: 0;
     pointer-events: none;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-align: center;
+    width: max-content;
+    max-width: min(200px, 70vw);
     z-index: 30;
     background: var(--primary-900);
     color: #fff;
     font-size: 11px;
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.35;
     padding: 6px 8px;
     border-radius: 8px;
     box-shadow: var(--shadow-raised);
     transition: opacity 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .has-tip.tip-start .chart-tooltip {
+    left: 0;
+    transform: translate(0, 4px);
+    text-align: left;
+  }
+  .has-tip.tip-end .chart-tooltip {
+    left: auto;
+    right: 0;
+    transform: translate(0, 4px);
+    text-align: right;
   }
   .has-tip:hover .chart-tooltip,
   .has-tip:focus-visible .chart-tooltip,
@@ -453,6 +471,73 @@
     transform: translate(-50%, 0);
     transition-delay: 90ms;
   }
+  .has-tip.tip-start:hover .chart-tooltip,
+  .has-tip.tip-start:focus-visible .chart-tooltip,
+  .has-tip.tip-start:focus-within .chart-tooltip,
+  .has-tip.tip-end:hover .chart-tooltip,
+  .has-tip.tip-end:focus-visible .chart-tooltip,
+  .has-tip.tip-end:focus-within .chart-tooltip {
+    transform: translate(0, 0);
+  }
+
+  /* Stat / KPI cards: hover (and keyboard focus) turns the card deep
+     forest #124734 with white text, app-wide via this shared class
+     (Round 6). Patterned hero cards keep their pattern and deepen. */
+  .stat-card {
+    transition:
+      background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow var(--transition-normal),
+      transform var(--transition-normal);
+  }
+  .stat-card:hover,
+  .stat-card:focus-visible,
+  .stat-card:focus-within,
+  button:focus-visible > .stat-card {
+    background-color: #124734;
+    border-color: #124734;
+    color: #fff;
+  }
+  .stat-card:hover .text-ink,
+  .stat-card:focus-within .text-ink,
+  button:focus-visible > .stat-card .text-ink { color: #fff; }
+  .stat-card:hover .text-secondary,
+  .stat-card:hover .text-muted,
+  .stat-card:focus-within .text-secondary,
+  .stat-card:focus-within .text-muted,
+  button:focus-visible > .stat-card .text-secondary,
+  button:focus-visible > .stat-card .text-muted { color: rgba(255, 255, 255, 0.72); }
+  .stat-card:hover .stat-icon,
+  .stat-card:focus-within .stat-icon,
+  button:focus-visible > .stat-card .stat-icon {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: var(--accent);
+  }
+  .stat-card:hover .stat-cue,
+  .stat-card:focus-within .stat-cue,
+  button:focus-visible > .stat-card .stat-cue {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+  .stat-card:hover .mini-bar,
+  .stat-card:focus-within .mini-bar,
+  button:focus-visible > .stat-card .mini-bar { background-color: rgba(255, 255, 255, 0.3); }
+  .stat-card:hover .mini-bar-strong,
+  .stat-card:focus-within .mini-bar-strong,
+  button:focus-visible > .stat-card .mini-bar-strong { background-color: var(--accent); }
+  .stat-card:hover .progress-track,
+  .stat-card:focus-within .progress-track,
+  button:focus-visible > .stat-card .progress-track { background-color: rgba(255, 255, 255, 0.22); }
+  .stat-card:hover .progress-fill,
+  .stat-card:focus-within .progress-fill,
+  button:focus-visible > .stat-card .progress-fill { background-color: var(--accent); }
+  .stat-card-hero:hover,
+  .stat-card-hero:focus-within {
+    background-color: var(--primary-900);
+    border-color: var(--primary-900);
+  }
 
   /* Gentle content swap for tabs/filters/pagination */
   .fade-swap { animation: fade-swap 440ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -460,6 +545,17 @@
     from { opacity: 0.35; transform: translateY(3px); }
     to { opacity: 1; transform: translateY(0); }
   }
+}
+
+/* Compact tables on smaller laptops so Balance / Status / Due stay
+   visible without sideways scrolling (Round 6). */
+@media (max-width: 1535px) {
+  .th { padding-left: 8px; padding-right: 8px; }
+  .th:first-child { padding-left: 12px; }
+  .th:last-child { padding-right: 12px; }
+  .td { padding-left: 8px; padding-right: 8px; padding-top: 10px; padding-bottom: 10px; }
+  .td:first-child { padding-left: 12px; }
+  .td:last-child { padding-right: 12px; }
 }
 
 /* Edit and delete stay reachable when a wide table scrolls */
@@ -528,7 +624,7 @@
   }
 }
 
-/* Printable documents (Feature E): only the A4 sheet prints — no app
+/* Printable documents (Feature E): only the A4 sheet prints · no app
    chrome, no dark background. */
 @page {
   size: A4;

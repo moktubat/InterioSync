@@ -8,6 +8,6 @@ import { getSession } from '@/lib/session';
  */
 export async function POST() {
   const user = await getSession();
-  if (!user) return NextResponse.json({ error: 'Session expired — please sign in again' }, { status: 401 });
+  if (!user) return NextResponse.json({ error: 'Session expired · please sign in again' }, { status: 401 });
   return NextResponse.json({ ok: true, user });
 }

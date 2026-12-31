@@ -5,7 +5,7 @@ import { sendPasswordChangedEmail } from '@/lib/email';
 import { checkRateLimit, clientIp } from '@/lib/rate-limit';
 
 /*
- * Password reset — consumes the emailed token (hashed, single-use, 1-hour
+ * Password reset · consumes the emailed token (hashed, single-use, 1-hour
  * expiry), sets the new bcrypt password, invalidates the token and every
  * active refresh token (all devices must sign in again).
  */

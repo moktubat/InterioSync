@@ -11,11 +11,24 @@ import Skeleton from '@/ui/Skeleton';
 import Icon from '@/ui/Icon';
 import { MODULES, canView } from '@/constants/permissions';
 import { ROLE_LIST, STAGES, STAGE_LABELS } from '@/constants/roles';
-import { ROLE_ICONS, STAGE_ICONS, TRADE_ICONS } from '@/constants/icon-map';
+import { ROLE_ICONS, TRADE_ICONS } from '@/constants/icon-map';
 import { fmtShort, fmtMoney, fmtDate, tidy } from '@/utils/format';
 import Badge from '@/ui/Badge';
-import { MiniBars, Sparkline, StageBars } from '@/ui/Charts';
+import { MiniBars, Sparkline, PipelineDonut } from '@/ui/Charts';
 import MiniCalendar from '@/ui/MiniCalendar';
+
+/* Pipeline donut segment colours: forest/lime family, one per stage. */
+const STAGE_DONUT_COLORS = {
+  lead: '#2a5ca8',
+  proposal: '#7ba586',
+  design: '#4e7d5e',
+  boq: '#d69a28',
+  procurement: '#87560c',
+  construction: '#1d5c43',
+  handover: '#124734',
+  aftersales: '#c92c2e',
+  completed: '#b9f26d',
+};
 
 async function safeFetch(url) {
   try {
@@ -48,7 +61,7 @@ export default function DashboardPage() {
   useEffect(() => {
     (async () => {
       if (isClient) {
-        // Client variant (Feature F): scoped APIs only — own projects,
+        // Client variant (Feature F): scoped APIs only · own projects,
         // designs awaiting review, invoices. No costs, no pipeline.
         const [p, d, inv] = await Promise.all([
           safeFetch('/api/projects'), safeFetch('/api/designs'), safeFetch('/api/invoices'),
@@ -108,14 +121,14 @@ export default function DashboardPage() {
     const reviewDesigns = designs.filter((d) => d.status === 'review');
     return (
       <div className="space-y-5">
-        <div className="card p-5 sm:p-6 flex flex-wrap items-center gap-4 overflow-hidden">
-          <div className="w-11 h-11 rounded-md bg-primary-800 text-accent flex items-center justify-center shrink-0">
-            <Icon name={ROLE_ICONS[user.role]} size={26} />
+        <div className="card px-4 py-3 sm:px-5 flex flex-wrap items-center gap-3 overflow-hidden">
+          <div className="w-9 h-9 rounded-md bg-primary-800 text-accent flex items-center justify-center shrink-0">
+            <Icon name={ROLE_ICONS[user.role]} size={20} />
           </div>
           <div className="min-w-[200px] flex-1">
-            <h2 className="text-2xl font-bold text-ink tracking-tight">Welcome, {user.name.split(' ')[0]}</h2>
+            <h2 className="text-xl font-bold text-ink tracking-tight leading-7">Welcome, {user.name.split(' ')[0]}</h2>
             <p className="text-sm text-secondary mt-0.5">
-              Your project progress, designs awaiting your review, and invoices — all in one place.
+              Your project progress, designs awaiting your review, and invoices · all in one place.
             </p>
           </div>
         </div>
@@ -209,14 +222,14 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       {/* Welcome strip */}
-      <div className="card p-5 sm:p-6 flex flex-wrap items-center gap-4 overflow-hidden">
-        <div className="w-11 h-11 rounded-md bg-primary-800 text-accent flex items-center justify-center shrink-0">
-          <Icon name={ROLE_ICONS[user.role]} size={26} />
+      <div className="card px-4 py-3 sm:px-5 flex flex-wrap items-center gap-3 overflow-hidden">
+        <div className="w-9 h-9 rounded-md bg-primary-800 text-accent flex items-center justify-center shrink-0">
+          <Icon name={ROLE_ICONS[user.role]} size={20} />
         </div>
         <div className="min-w-[200px] flex-1">
-          <h2 className="text-2xl font-bold text-ink tracking-tight">Welcome back, {user.name.split(' ')[0]}</h2>
-          <p className="text-sm text-secondary mt-0.5">
-            Viewing as <span className="font-semibold text-primary-800">{roleInfo?.name}</span> — {roleInfo?.desc.toLowerCase()}.
+          <h2 className="text-xl font-bold text-ink tracking-tight leading-7">Welcome back, {user.name.split(' ')[0]}</h2>
+          <p className="text-sm text-secondary">
+            Viewing as <span className="font-semibold text-primary-800">{roleInfo?.name}</span> · {roleInfo?.desc.toLowerCase()}.
           </p>
         </div>
         <div className="hidden sm:flex flex-wrap gap-2 lg:justify-end">
@@ -263,7 +276,7 @@ export default function DashboardPage() {
               attentionLabel={overdueInvoices > 0 ? `${overdueInvoices} overdue` : 'Needs attention'}
               label="Outstanding"
               value={fmtShort(outstanding)}
-              sub={outstanding > 0 ? 'Unpaid invoice balance — follow up' : 'Every invoice is settled'}
+              sub={outstanding > 0 ? 'Unpaid invoice balance · follow up' : 'Every invoice is settled'}
               icon={<Icon name="wallet" size={20} />}
               viz={
                 <div>
@@ -300,7 +313,7 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {/* Attention strip — what needs focus today, at a glance */}
+      {/* Attention strip · what needs focus today, at a glance */}
       {projects !== null && (
         <div className={`card p-4 sm:px-5 flex flex-wrap items-center gap-3 ${attentionCount > 0 ? 'border-warning/50 bg-warning-soft/40' : ''}`}>
           <span className={`w-10 h-10 rounded-md flex items-center justify-center shrink-0 ${attentionCount > 0 ? 'bg-warning-soft text-warning' : 'bg-accent text-primary-900'}`}>
@@ -310,7 +323,7 @@ export default function DashboardPage() {
             {attentionCount > 0 ? (
               <>
                 <span className="font-bold text-ink">{attentionCount} item{attentionCount > 1 ? 's need' : ' needs'} attention</span>
-                {' — '}
+                {' · '}
                 {[overdueInvoices && `${overdueInvoices} overdue invoice${overdueInvoices > 1 ? 's' : ''}`,
                   highTickets && `${highTickets} high-priority ticket${highTickets > 1 ? 's' : ''}`,
                   overdueTasks && `${overdueTasks} overdue task${overdueTasks > 1 ? 's' : ''}`]
@@ -336,11 +349,11 @@ export default function DashboardPage() {
               <span className="w-8 h-8 rounded-md bg-primary-100 text-primary-800 inline-flex items-center justify-center">
                 <Icon name="trending-up" size={16} />
               </span>
-              Analytic view — project pipeline
+              Analytic view: project pipeline
             </h3>
             <span className="badge bg-neutral-soft text-neutral-strong">{(projects || []).length} projects</span>
           </div>
-          {/* Summary stats — properly spaced, readable hierarchy */}
+          {/* Summary stats · properly spaced, readable hierarchy */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
             {[
               { label: 'Avg progress', value: `${avgProgress}%` },
@@ -357,12 +370,11 @@ export default function DashboardPage() {
           {(projects || []).length === 0 ? (
             <p className="text-sm text-muted">Projects will chart here by stage once created.</p>
           ) : (
-            <StageBars
-              items={stageCounts.map(({ s: stage, n }) => ({
+            <PipelineDonut
+              segments={stageCounts.map(({ s: stage, n }) => ({
                 label: STAGE_LABELS[stage],
                 value: n,
-                tone: stage === 'completed' ? 'lime' : 'forest',
-                icon: <Icon name={STAGE_ICONS[stage]} size={18} className="text-primary-700 shrink-0" />,
+                color: STAGE_DONUT_COLORS[stage],
               }))}
             />
           )}
@@ -447,7 +459,7 @@ export default function DashboardPage() {
                       <span className="block text-sm font-medium text-ink line-clamp-2">{tidy(t.title)}</span>
                       <span className={`block text-xs mt-0.5 ${overdue ? 'text-danger font-semibold' : 'text-muted'}`}>
                         {projectName(t.projectId) ? `${tidy(projectName(t.projectId))} · ` : ''}
-                        {t.dueDate ? `Due ${fmtDate(t.dueDate)}${overdue ? ' — overdue' : ''}` : 'No due date'}
+                        {t.dueDate ? `Due ${fmtDate(t.dueDate)}${overdue ? ' · overdue' : ''}` : 'No due date'}
                       </span>
                     </span>
                     <Badge value={t.priority} />

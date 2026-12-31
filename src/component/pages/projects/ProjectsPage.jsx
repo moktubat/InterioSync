@@ -32,7 +32,7 @@ export default function ProjectsPage() {
       entity="projects"
       module="projects"
       title="Projects"
-      subtitle="Every project shares one record — click a card to open its full lifecycle."
+      subtitle="Every project shares one record · click a card to open its full lifecycle."
       view="cards"
       addLabel="project"
       fields={fields}

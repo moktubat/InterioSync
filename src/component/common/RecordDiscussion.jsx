@@ -54,7 +54,7 @@ export default function RecordDiscussion({ entity, recordId, title }) {
           body: JSON.stringify({ conversation }),
         });
       }
-    } catch { /* transient — next poll retries */ }
+    } catch { /* transient · next poll retries */ }
   }, [conversation, meId]);
 
   useEffect(() => {
@@ -145,7 +145,7 @@ export default function RecordDiscussion({ entity, recordId, title }) {
   return (
     <div className="border-t border-line-soft bg-bg-inner">
       <div className="px-4 pt-3 text-xs font-semibold text-secondary">
-        Discussion{title ? ` — ${title}` : ''}
+        Discussion{title ? ` · ${title}` : ''}
       </div>
       <div ref={scrollRef} className="max-h-80 overflow-y-auto px-4 py-3">
         {messages === null ? (

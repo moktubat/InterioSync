@@ -10,13 +10,13 @@ import { PROJECT_TYPE_ICONS } from '@/constants/icon-map';
 const columns = [
   { key: 'name', label: 'Client' },
   { key: 'type', label: 'Type' },
-  { key: 'phone', label: 'Phone', render: (x) => <span className="whitespace-nowrap tabular-nums">{x.phone || '—'}</span> },
+  { key: 'phone', label: 'Phone', render: (x) => <span className="whitespace-nowrap tabular-nums">{x.phone || '-'}</span> },
   { key: 'email', label: 'Email' },
   { key: 'location', label: 'Location' },
   { key: 'status', label: 'Status', type: 'badge' },
 ];
 
-// NOTE: `render` belongs to columns only — field definitions never render.
+// NOTE: `render` belongs to columns only · field definitions never render.
 const fields = [
   { key: 'name', label: 'Client name', required: true },
   { key: 'type', label: 'Type', type: 'select', options: ['Residential', 'Commercial', 'Renovation'] },
@@ -30,7 +30,7 @@ const fields = [
 
 /*
  * Create-login dialog (Feature F): owner/HR only. Creates a read-only
- * client account linked to this client record — they see only their own
+ * client account linked to this client record · they see only their own
  * projects, designs, invoices and handover status.
  */
 function CreateLoginDialog({ client, onClose }) {
@@ -64,7 +64,7 @@ function CreateLoginDialog({ client, onClose }) {
     <Modal
       open
       title={`Create login for ${client.name}`}
-      subtitle="A read-only client account: their own projects, designs, invoices and handover — nothing else."
+      subtitle="A read-only client account: their own projects, designs, invoices and handover · nothing else."
       onClose={onClose}
       footer={
         <div className="flex justify-end gap-2">
@@ -84,7 +84,7 @@ function CreateLoginDialog({ client, onClose }) {
           <Icon name="check" size={18} className="mt-0.5 shrink-0" />
           <span>
             Login created for <strong>{email}</strong>. Share the password with the client through a
-            safe channel — they can change it after signing in.
+            safe channel · they can change it after signing in.
           </span>
         </div>
       ) : (
@@ -145,7 +145,7 @@ export default function ClientsPage() {
         entity="clients"
         module="clients"
         title="Clients"
-        subtitle="Everyone the studio serves — leads, active and closed clients."
+        subtitle="Everyone the studio serves · leads, active and closed clients."
         columns={columns}
         fields={fields}
         rowIcon={(c) => PROJECT_TYPE_ICONS[c.type]}
