@@ -1,4 +1,4 @@
-// The 10 studio roles + project lifecycle stages shared across the app.
+// The 10 studio roles + the external client role + project lifecycle stages shared across the app.
 // Role colours stay inside the palette: the forest ramp for studio roles,
 // the semantic set for functions that map to system meaning.
 
@@ -72,6 +72,13 @@ export const ROLE_LIST = [
     person: "Imran Sheikh",
     desc: "Warranty tickets & snags",
     color: "#C92C2E",
+  },
+  {
+    id: "client",
+    name: "Client",
+    person: "Tanvir Ahmed",
+    desc: "Read-only view of their own projects",
+    color: "#5C5C61",
   },
 ];
 

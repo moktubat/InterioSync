@@ -31,6 +31,7 @@ export default function EntityTable({
   addLabel,
   linkTo, // (item) => href — makes card/first column a link
   emptyAction,
+  rowActions, // (item) => extra icon actions (print, create login, …)
 }) {
   const user = useContext(UserContext);
   const [items, setItems] = useState(null);
@@ -202,8 +203,10 @@ export default function EntityTable({
             return (
               <div key={item._id} className="group/card relative h-full">
                 {body}
-                {canE && (
+                {(canE || rowActions) && (
                   <div className="absolute top-2.5 right-2.5 flex gap-1 md:opacity-0 pointer-coarse:opacity-100 group-hover/card:opacity-100 focus-within:opacity-100 transition-opacity">
+                    {rowActions && rowActions(item)}
+                    {canE && (<>
                     <button
                       onClick={() => openEdit(item)}
                       aria-label="Edit"
@@ -220,6 +223,7 @@ export default function EntityTable({
                     >
                       <Icon name="trash" size={16} />
                     </button>
+                    </>)}
                   </div>
                 )}
               </div>
@@ -229,11 +233,11 @@ export default function EntityTable({
       ) : (
         <div className="card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className={`w-full table-pin ${canE ? 'table-actions' : ''}`} style={{ minWidth: Math.max(680, (columns.length + 1) * 100) }}>
+            <table className={`w-full table-pin ${canE || rowActions ? 'table-actions' : ''}`} style={{ minWidth: Math.max(680, (columns.length + 1) * 100) }}>
               <thead className="bg-bg-inner border-b border-line">
                 <tr>
                   {columns.map((c) => <th key={c.key} scope="col" className={`th ${isRight(c) ? 'text-right' : ''}`}>{c.label}</th>)}
-                  {canE && <th scope="col" className="th text-right">Actions</th>}
+                  {(canE || rowActions) && <th scope="col" className="th text-right">Actions</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-line-soft">
@@ -262,8 +266,10 @@ export default function EntityTable({
                       {columns.slice(1).map((c) => (
                         <td key={c.key} className={`td ${isRight(c) ? 'text-right tabular-nums' : ''}`}>{renderCell(item, c)}</td>
                       ))}
-                      {canE && (
+                      {(canE || rowActions) && (
                         <td className="td text-right whitespace-nowrap">
+                          {rowActions && rowActions(item)}
+                          {canE && (<>
                           <button
                             onClick={() => openEdit(item)}
                             aria-label="Edit"
@@ -280,6 +286,7 @@ export default function EntityTable({
                           >
                             <Icon name="trash" size={16} />
                           </button>
+                          </>)}
                         </td>
                       )}
                     </tr>

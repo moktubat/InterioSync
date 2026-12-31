@@ -3,7 +3,7 @@
 
 export const ROLE_ICONS = {
   owner: 'crown', project_manager: 'clipboard-check', sales: 'megaphone', designer: 'palette', visualizer: 'cube',
-  procurement: 'truck', site_supervisor: 'hard-hat', accounts: 'calculator', hr_admin: 'id-card', service: 'headset',
+  procurement: 'truck', site_supervisor: 'hard-hat', accounts: 'calculator', hr_admin: 'id-card', service: 'headset', client: 'client',
 };
 
 export const STAGE_ICONS = {

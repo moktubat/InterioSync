@@ -185,6 +185,8 @@ export const ENTITY_SCHEMAS = {
       trade: optStr(),
       workers: optNum(),
       issues: optStr(),
+      image: optStr(),
+      imagePublicId: optStr(),
     })
     .passthrough(),
 
@@ -251,6 +253,17 @@ export const ENTITY_SCHEMAS = {
       sharedBy: optStr(),
       tags: optStr(),
       date: optStr(),
+    })
+    .passthrough(),
+  tasks: z
+    .object({
+      title: reqStr('Task title'),
+      projectId: optStr(),
+      assignee: optStr(),
+      dueDate: optStr(),
+      status: z.enum(['pending', 'in_progress', 'done']).nullable().optional(),
+      priority: z.enum(['low', 'medium', 'high']).nullable().optional(),
+      notes: optStr(),
     })
     .passthrough(),
 };

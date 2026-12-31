@@ -18,6 +18,9 @@ const plain = (items) =>
 export async function PATCH(req, { params }) {
   const me = await getSession();
   if (!me) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  if (me.role === "client") {
+    return NextResponse.json({ error: "Messaging is not available for client accounts" }, { status: 403 });
+  }
   const { id } = await params;
 
   const body = await req.json().catch(() => ({}));
@@ -50,6 +53,9 @@ export async function PATCH(req, { params }) {
 export async function DELETE(req, { params }) {
   const me = await getSession();
   if (!me) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  if (me.role === "client") {
+    return NextResponse.json({ error: "Messaging is not available for client accounts" }, { status: 403 });
+  }
   const { id } = await params;
 
   const col = await getCollection("messages");

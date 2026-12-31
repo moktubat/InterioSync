@@ -434,3 +434,24 @@
     transition: none !important;
   }
 }
+
+/* Printable documents (Feature E): only the A4 sheet prints — no app
+   chrome, no dark background. */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  body {
+    background: var(--bg-surface);
+  }
+  .print-hide {
+    display: none !important;
+  }
+  .print-sheet {
+    box-shadow: none;
+    max-width: none;
+    padding: 0;
+  }
+}

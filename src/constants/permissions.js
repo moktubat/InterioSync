@@ -3,6 +3,7 @@
 export const MODULES = [
   { key: 'dashboard', label: 'Dashboard', path: '/dashboard', icon: 'layout' },
   { key: 'messages', label: 'Messages', path: '/messages', icon: 'chat' },
+  { key: 'calendar', label: 'Calendar', path: '/calendar', icon: 'calendar' },
   { key: 'projects', label: 'Projects', path: '/projects', icon: 'projects' },
   { key: 'proposals', label: 'Proposals', path: '/proposals', icon: 'proposal' },
   { key: 'designs', label: '2D / 3D Designs', path: '/designs', icon: 'design' },
@@ -37,6 +38,11 @@ export const ROLE_ACCESS = {
   accounts: { access: { projects: 'view', boq: 'view', procurement: 'view', finance: 'edit', clients: 'view', resources: 'view' } },
   hr_admin: { access: { team: 'edit', resources: 'edit' } },
   service: { access: { projects: 'view', handover: 'view', service: 'edit', clients: 'view', resources: 'view' } },
+  // External client login: read-only window into their OWN projects only.
+  // Row-level scoping + field stripping is enforced server-side in the
+  // generic entity routes (see lib/client-scope.js) — this matrix alone
+  // only decides which modules exist for the role at all.
+  client: { access: { dashboard: 'view', projects: 'view', designs: 'view', finance: 'view', handover: 'view' } },
 };
 
 export function accessOf(role, moduleKey) {
@@ -70,4 +76,5 @@ export const ENTITIES = {
   invoices: { module: 'finance', label: 'Invoice' },
   employees: { module: 'team', label: 'Employee' },
   resources: { module: 'resources', label: 'Resource' },
+  tasks: { module: 'projects', label: 'Task' },
 };

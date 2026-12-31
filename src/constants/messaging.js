@@ -51,6 +51,7 @@ export const TEAM_ROOMS = [
 
 // May roleA start a DM to roleB? True when either side may initiate.
 export function canMessage(roleA, roleB) {
+  if (roleA === 'client' || roleB === 'client') return false; // clients never message
   if (roleA === roleB) return false; // no self-messaging
   return allowsTo(roleA, roleB) || allowsTo(roleB, roleA);
 }
@@ -64,20 +65,23 @@ function allowsTo(role, peer) {
 
 // Team rooms a role belongs to (owner is in every room).
 export function roomsForRole(role) {
+  if (role === 'client') return [];
   return TEAM_ROOMS.filter((room) => room.roles === 'all' || room.roles.includes(role));
 }
 
 export function isRoomMember(roomKey, role) {
+  if (role === 'client') return false;
   const room = TEAM_ROOMS.find((r) => r.key === roomKey);
   if (!room) return false;
   return room.roles === 'all' || room.roles.includes(role);
 }
 
 // Conversation key format used by the API and the client:
-//   dm:<peerUserId> | room:<roomKey>
+//   dm:<peerUserId> | room:<roomKey> | record:<entity>:<recordId>
 export function conversationKeyOf(message, meId) {
   if (!message) return null;
   if (message.kind === 'room') return `room:${message.to}`;
+  if (message.kind === 'record') return `record:${message.to}`;
   const peer = String(message.from) === String(meId) ? message.to : message.from;
   return `dm:${peer}`;
 }

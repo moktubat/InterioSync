@@ -11,6 +11,8 @@ import {
   MAX_MESSAGE_CHARS,
 } from "@/constants/messaging";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { recordAccess, recordLink } from "@/lib/record-access";
+import { notifyUsers } from "@/lib/notifications";
 
 /*
  * Studio messaging — direct messages (role-based access, see
@@ -20,7 +22,8 @@ import { checkRateLimit } from "@/lib/rate-limit";
  * GET  ?threads=1                 → thread list (directory + last message + unread)
  * GET  ?conversation=dm:<userId>  → messages of a direct conversation (oldest→newest)
  * GET  ?conversation=room:<key>   → messages of a team channel
- * POST { kind, to, text, image }  → send (text and/or image)
+ * GET  ?conversation=record:<entity>:<id> → staff-only record discussion
+ * POST { kind, to, text, image }  → send (kind: dm | room | record)
  *
  * Edits, deletes and read receipts live in ./[id]/route.js and ./seen/route.js.
  * Real-time is near-real-time: the client polls; the full recent window is
@@ -57,6 +60,9 @@ function hasSeen(message, meId) {
 export async function GET(req) {
   const me = await getSession();
   if (!me) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  if (me.role === "client") {
+    return NextResponse.json({ error: "Messaging is not available for client accounts" }, { status: 403 });
+  }
 
   const col = await getCollection("messages");
   const url = new URL(req.url);
@@ -113,7 +119,7 @@ export async function GET(req) {
       threads,
       // id → name for every studio account, so team-channel messages can be
       // attributed even when the sender isn't in this role's DM directory.
-      people: users.map((u) => ({ _id: String(u._id), name: u.name })),
+      people: users.filter((u) => u.role !== 'client').map((u) => ({ _id: String(u._id), name: u.name, avatar: u.avatar || '' })),
     });
   }
 
@@ -121,7 +127,19 @@ export async function GET(req) {
     return NextResponse.json({ error: "Provide threads=1 or conversation=" }, { status: 400 });
   }
 
-  const [kind, id] = conversation.split(":");
+  const [kind, id, recordId] = conversation.split(":");
+  if (kind === "record") {
+    const access = await recordAccess(me, id, recordId);
+    if (access.error) return NextResponse.json({ error: access.error }, { status: access.status });
+    const messages = plain(await col.find({ kind: "record", to: `${id}:${recordId}` }))
+      .sort(byAt)
+      .slice(-HISTORY_LIMIT);
+    const usersCol = await getCollection("users");
+    const people = plain(await usersCol.find({}))
+      .filter((u) => u.role !== "client")
+      .map(publicUser);
+    return NextResponse.json({ messages, record: { entity: id, id: recordId }, people });
+  }
   if (kind === "dm") {
     const usersCol = await getCollection("users");
     const peer = await usersCol.findById(id);
@@ -148,6 +166,9 @@ export async function GET(req) {
 export async function POST(req) {
   const me = await getSession();
   if (!me) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  if (me.role === "client") {
+    return NextResponse.json({ error: "Messaging is not available for client accounts" }, { status: 403 });
+  }
 
   const limit = checkRateLimit(`msg:${me._id}`, { limit: 30, windowMs: 60 * 1000 });
   if (!limit.allowed) {
@@ -158,10 +179,10 @@ export async function POST(req) {
   }
 
   const body = await req.json().catch(() => ({}));
-  const kind = body.kind === "dm" || body.kind === "room" ? body.kind : null;
+  const kind = ["dm", "room", "record"].includes(body.kind) ? body.kind : null;
   const to = typeof body.to === "string" ? body.to.trim() : "";
   if (!kind || !to) {
-    return NextResponse.json({ error: "kind (dm|room) and to are required" }, { status: 400 });
+    return NextResponse.json({ error: "kind (dm|room|record) and to are required" }, { status: 400 });
   }
 
   // Only plain text and one image URL. Nothing else is accepted or stored.
@@ -180,6 +201,7 @@ export async function POST(req) {
     return NextResponse.json({ error: "Write a message or attach an image" }, { status: 400 });
   }
 
+  let recordInfo = null;
   if (kind === "dm") {
     const usersCol = await getCollection("users");
     const peer = await usersCol.findById(to);
@@ -187,6 +209,11 @@ export async function POST(req) {
     if (!canMessage(me.role, peer.role)) {
       return NextResponse.json({ error: "Messaging this role is not available for your role" }, { status: 403 });
     }
+  } else if (kind === "record") {
+    const [entity, recordId] = to.split(":");
+    const access = await recordAccess(me, entity, recordId);
+    if (access.error) return NextResponse.json({ error: access.error }, { status: access.status });
+    recordInfo = { entity, record: access.record };
   } else if (!isRoomMember(to, me.role)) {
     return NextResponse.json({ error: "You are not a member of this channel" }, { status: 403 });
   }
@@ -206,5 +233,45 @@ export async function POST(req) {
 
   const col = await getCollection("messages");
   const created = await col.create(doc);
+
+  // Notification events (Feature A): DM → the peer; room → every other
+  // member; record thread → every other participant who has posted.
+  try {
+    const preview = text || "Sent a photo";
+    if (kind === "dm") {
+      await notifyUsers([to], {
+        type: "message",
+        title: `Message from ${me.name}`,
+        body: preview,
+        link: "/messages",
+        exceptId: me._id,
+      });
+    } else if (kind === "room") {
+      const usersCol = await getCollection("users");
+      const members = plain(await usersCol.find({})).filter(
+        (u) => u.role !== "client" && isRoomMember(to, u.role),
+      );
+      await notifyUsers(members.map((u) => u._id), {
+        type: "message",
+        title: `Message from ${me.name}`,
+        body: preview,
+        link: "/messages",
+        exceptId: me._id,
+      });
+    } else if (kind === "record" && recordInfo) {
+      const thread = plain(await col.find({ kind: "record", to }));
+      const participants = [...new Set(thread.map((m) => String(m.from)))];
+      await notifyUsers(participants, {
+        type: "message",
+        title: `${me.name} commented on a record`,
+        body: preview,
+        link: recordLink(recordInfo.entity, recordInfo.record),
+        exceptId: me._id,
+      });
+    }
+  } catch (err) {
+    console.error("[messages] notification failed:", err.message);
+  }
+
   return NextResponse.json(plain([created])[0], { status: 201 });
 }

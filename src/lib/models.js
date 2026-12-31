@@ -17,6 +17,7 @@ const DEFS = {
     role: { type: String, required: true },
     password: String,
     avatar: String,
+    clientId: String, // set only for role 'client' — links to clients._id
     passwordResetTokenHash: String,
     passwordResetExpires: String,
     refreshTokenHash: String,
@@ -60,6 +61,7 @@ const DEFS = {
     date: { type: String, required: true },
     summary: { type: String, required: true },
     project: String, author: String, trade: String, workers: Number, issues: String,
+    image: String, imagePublicId: String,
   },
   handovers: {
     project: String, date: String, status: String, signedBy: String, checklist: String, notes: String,
@@ -83,10 +85,27 @@ const DEFS = {
     title: { type: String, required: true },
     type: String, url: String, project: String, sharedBy: String, tags: String, date: String,
   },
+  tasks: {
+    title: { type: String, required: true },
+    projectId: String, assignee: String, dueDate: String,
+    status: String, priority: String, createdBy: String, notes: String,
+  },
+  /*
+   * Per-user notifications (dedicated routes, never generic CRUD — a
+   * notification belongs to exactly one recipient). Overdue invoice/PO
+   * reminders are computed on read and are not stored here.
+   */
+  notifications: {
+    userId: { type: String, required: true },
+    type: { type: String, required: true },
+    title: String, body: String, link: String,
+    readAt: String, at: { type: String, required: true },
+  },
   /*
    * Studio messages (direct + team channels). Text and one image only.
    *  from     — sender user id
-   *  kind/to  — 'dm' + peer user id, or 'room' + TEAM_ROOMS key
+   *  kind/to  — 'dm' + peer user id, 'room' + TEAM_ROOMS key,
+   *             or 'record' + '<entity>:<recordId>' (staff-only discussion)
    *  seenBy   — user ids who have read it (sender included)
    *  edits    — full history of previous texts, newest last (audit trail)
    *  at       — creation ISO time (kept explicit so memory and mongo modes match)
@@ -120,6 +139,8 @@ const INDEXES = {
   invoices: { project: 1 },
   resources: { project: 1 },
   messages: { kind: 1, to: 1, at: -1 },
+  tasks: { projectId: 1, status: 1 },
+  notifications: { userId: 1, readAt: 1, at: -1 },
 };
 
 function getModel(name) {

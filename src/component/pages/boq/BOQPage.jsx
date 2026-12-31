@@ -1,6 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import EntityTable from '@/component/common/EntityTable';
+import Icon from '@/ui/Icon';
 import { TRADE_ICONS } from '@/constants/icon-map';
 import { fmtMoney } from '@/utils/format';
 
@@ -36,6 +38,11 @@ export default function BOQPage() {
       fields={fields}
       rowIcon={(b) => TRADE_ICONS[b.category]}
       addLabel="BOQ item"
+      rowActions={(b) => b.project ? (
+        <Link href={`/print/boq/${b.project}`} target="_blank" className="icon-btn hover:text-primary-800" title="Print project BOQ" aria-label="Print project BOQ">
+          <Icon name="printer" size={16} />
+        </Link>
+      ) : null}
     />
   );
 }

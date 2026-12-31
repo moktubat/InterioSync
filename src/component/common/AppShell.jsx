@@ -8,6 +8,8 @@ import { ROLE_LIST } from '@/constants/roles';
 import { ROLE_ICONS } from '@/constants/icon-map';
 import Icon from '@/ui/Icon';
 import { ProfileDialog, ChangePasswordDialog } from './forms/AccountDialogs';
+import Empty from '@/ui/Empty';
+import { fmtDate } from '@/utils/format';
 
 export const UserContext = createContext(null);
 
@@ -15,7 +17,7 @@ export const UserContext = createContext(null);
 const NAV_GROUPS = [
   {
     label: 'Overview',
-    keys: ['dashboard', 'messages'],
+    keys: ['dashboard', 'messages', 'calendar'],
   },
   {
     label: 'Sales & Design',
@@ -33,9 +35,13 @@ const NAV_GROUPS = [
 
 function SidebarContent({ user, pathname, onNavigate }) {
   const roleInfo = ROLE_LIST.find((r) => r.id === user.role);
-  // Messages is available to every signed-in role — who can message whom is
-  // enforced inside the messaging API by role, not by module permissions.
-  const nav = MODULES.filter((m) => m.key === 'dashboard' || m.key === 'messages' || canView(user.role, m.key));
+  // Messages + Calendar are available to every STAFF role — who can
+  // message whom is enforced inside the messaging API by role, not by
+  // module permissions. The client role gets neither: only the modules
+  // in its permission matrix (dashboard/projects/designs/finance/handover).
+  const nav = user.role === 'client'
+    ? MODULES.filter((m) => canView(user.role, m.key))
+    : MODULES.filter((m) => ['dashboard', 'messages', 'calendar'].includes(m.key) || canView(user.role, m.key));
 
   return (
     <div className="flex flex-col h-full w-full">
@@ -93,6 +99,137 @@ function SidebarContent({ user, pathname, onNavigate }) {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/*
+ * Notification centre (Feature A): bell + unread badge in the topbar,
+ * dropdown panel in the same pattern as the user menu, 30 s polling
+ * while the tab is visible. Computed overdue reminders arrive flagged
+ * `computed` and render without a read action.
+ */
+function NotificationBell() {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [items, setItems] = useState([]);
+  const [unread, setUnread] = useState(0);
+  const bellRef = useRef(null);
+
+  async function load() {
+    try {
+      const res = await fetch('/api/notifications');
+      if (!res.ok) return;
+      const data = await res.json();
+      setItems(data.items || []);
+      setUnread(data.unread || 0);
+    } catch { /* transient — next poll retries */ }
+  }
+
+  useEffect(() => {
+    load();
+    const t = setInterval(() => { if (!document.hidden) load(); }, 30000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    function onDown(e) {
+      if (bellRef.current && !bellRef.current.contains(e.target)) setOpen(false);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  async function markRead(ids) {
+    try {
+      await fetch('/api/notifications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ids ? { ids } : { all: true }),
+      });
+    } catch { /* badge refreshes on next poll */ }
+    load();
+  }
+
+  function openItem(n) {
+    setOpen(false);
+    if (!n.computed && !n.readAt) markRead([n._id]);
+    if (n.link) router.push(n.link);
+  }
+
+  return (
+    <div className="relative" ref={bellRef}>
+      <button
+        onClick={() => { setOpen((v) => !v); if (!open) load(); }}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+        className="icon-btn relative"
+      >
+        <Icon name="bell" size={20} />
+        {unread > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-accent text-on-accent text-xs font-semibold inline-flex items-center justify-center">
+            {unread > 99 ? '99+' : unread}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div role="menu" className="absolute right-0 top-[calc(100%+8px)] w-80 max-w-[calc(100vw-2rem)] card shadow-overlay! py-1.5 z-50">
+          <div className="px-3.5 py-2.5 border-b border-line-soft flex items-center justify-between">
+            <span className="text-sm font-semibold text-ink">Notifications</span>
+            {unread > 0 && (
+              <span className="badge bg-accent text-on-accent">{unread} unread</span>
+            )}
+          </div>
+          <div className="max-h-96 overflow-y-auto">
+            {items.length === 0 ? (
+              <Empty icon="bell" title="All caught up" message="New messages, tasks and reminders will appear here." />
+            ) : (
+              items.map((n) => (
+                <button
+                  key={n._id}
+                  onClick={() => openItem(n)}
+                  className="w-full flex items-start gap-2.5 px-3.5 py-2.5 text-left hover:bg-bg-hover transition-colors"
+                >
+                  <span
+                    className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${n.readAt ? 'bg-transparent' : 'bg-accent'}`}
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className={`block text-sm truncate ${n.readAt ? 'font-medium text-secondary' : 'font-semibold text-ink'}`}>
+                      {n.title}
+                    </span>
+                    {n.body && <span className="block text-xs text-muted truncate mt-0.5">{n.body}</span>}
+                    <span className="block text-[11px] text-muted mt-0.5">
+                      {fmtDate(n.at)}{n.computed ? ' · reminder' : ''}
+                    </span>
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
+          {items.some((n) => !n.computed && !n.readAt) && (
+            <div className="border-t border-line-soft px-3.5 py-2">
+              <button
+                onClick={() => markRead(null)}
+                className="text-sm font-semibold text-primary-800 hover:text-primary-700"
+              >
+                Mark all read
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -211,6 +348,8 @@ export default function AppShell({ user, mode, children }) {
                   MongoDB connected
                 </span>
               )}
+
+              <NotificationBell />
 
               {/* User menu */}
               <div className="relative" ref={menuRef}>

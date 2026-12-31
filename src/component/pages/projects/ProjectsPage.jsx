@@ -1,6 +1,9 @@
 'use client';
 
+import { useContext } from 'react';
+import Link from 'next/link';
 import Icon from '@/ui/Icon';
+import { UserContext } from '@/component/common/AppShell';
 import EntityTable from '@/component/common/EntityTable';
 import { PROJECT_TYPE_ICONS } from '@/constants/icon-map';
 import { STAGES, STAGE_LABELS } from '@/constants/roles';
@@ -23,6 +26,7 @@ const fields = [
 ];
 
 export default function ProjectsPage() {
+  const user = useContext(UserContext);
   return (
     <EntityTable
       entity="projects"
@@ -33,6 +37,16 @@ export default function ProjectsPage() {
       addLabel="project"
       fields={fields}
       linkTo={(p) => `/projects/${p._id}`}
+      rowActions={user?.role === 'client' ? undefined : (p) => (
+        <Link
+          href={`/projects/${p._id}#cost-tracking`}
+          className="h-10 w-10 md:h-8 md:w-8 inline-flex items-center justify-center rounded-md bg-surface/95 backdrop-blur border border-line text-secondary hover:text-primary-800 hover:border-primary-400 transition-colors shadow-dropdown"
+          title="Cost tracking"
+          aria-label="Cost tracking"
+        >
+          <Icon name="calculator" size={16} />
+        </Link>
+      )}
       cardRender={(p, { StageBadge, Progress }) => (
         <div className="card h-full flex flex-col overflow-hidden group-hover/card:border-line-strong group-hover/card:shadow-dropdown transition-all">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -48,7 +62,7 @@ export default function ProjectsPage() {
             </div>
             <div className="flex items-center gap-2.5 mt-auto pt-4">
               <StageBadge stage={p.stage} />
-              <span className="text-sm font-bold text-ink tabular-nums">{fmtShort(p.budget)}</span>
+              {p.budget != null && <span className="text-sm font-bold text-ink tabular-nums">{fmtShort(p.budget)}</span>}
             </div>
             <div className="mt-3"><Progress value={p.progress} /></div>
             <div className="flex justify-between text-xs text-muted mt-2">

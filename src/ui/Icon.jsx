@@ -15,6 +15,7 @@ import {
   BulbIcon,
   Calculator01Icon,
   Calendar03Icon,
+  Comment01Icon,
   Cancel01Icon,
   ChartUpIcon,
   CheckmarkBadge01Icon,
@@ -52,12 +53,14 @@ import {
   Message01Icon,
   Coins01Icon,
   Note03Icon,
+  Notification03Icon,
   OfficeIcon,
   PackageIcon,
   PaintBoardIcon,
   PaintBrush02Icon,
   PencilEdit02Icon,
   PlayCircleIcon,
+  PrinterIcon,
   Plug01Icon,
   PlusSignIcon,
   RepairIcon,
@@ -148,6 +151,9 @@ const ICONS = {
   'trending-up': ChartUpIcon,
   'map-pin': Location01Icon,
   'calendar': Calendar03Icon,
+  'bell': Notification03Icon,
+  'printer': PrinterIcon,
+  'comment': Comment01Icon,
 };
 
 export default function Icon({ name, size = 18, className = '', strokeWidth = 1.5, ...rest }) {

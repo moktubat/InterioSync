@@ -2,6 +2,9 @@
 
 import { useContext, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import RecordForm from '@/component/common/forms/RecordForm';
+import RecordDiscussion from '@/component/common/RecordDiscussion';
 import { UserContext } from '@/component/common/AppShell';
 import Badge from '@/ui/Badge';
 import StageBadge from '@/ui/StageBadge';
@@ -66,18 +69,41 @@ export default function ProjectDetailPage() {
   const router = useRouter();
   const user = useContext(UserContext);
   const [data, setData] = useState(null);
+  const [taskForm, setTaskForm] = useState(null); // 'new' | task object
+  const [discussion, setDiscussion] = useState(null); // '<entity>:<id>'
   const canE = user && canEdit(user.role, 'projects');
+  const isClient = user?.role === 'client';
 
   async function load() {
     const p = await safeFetch(`/api/projects/${id}`);
     if (!p || !p._id) { setData({ missing: true }); return; }
-    const [proposals, designs, boq, pos, logs, handovers, tickets, invoices] = await Promise.all([
+    if (user.role === 'client') {
+      // Client variant (Feature F): scoped designs/handover/invoices only.
+      const [designs, handovers, invoices] = await Promise.all([
+        safeFetch(`/api/designs?project=${id}`),
+        safeFetch(`/api/handovers?project=${id}`),
+        safeFetch(`/api/invoices?project=${id}`),
+      ]);
+      setData({
+        project: p, designs, handovers, invoices,
+        proposals: [], boq: [], pos: [], logs: [], tickets: [], tasks: [], users: [], budgetReport: null,
+      });
+      return;
+    }
+    const [proposals, designs, boq, pos, logs, handovers, tickets, invoices, tasks, users, budgetReport] = await Promise.all([
       safeFetch(`/api/proposals?project=${id}`), safeFetch(`/api/designs?project=${id}`),
       safeFetch(`/api/boqitems?project=${id}`), safeFetch(`/api/purchaseorders?project=${id}`),
       safeFetch(`/api/sitelogs?project=${id}`), safeFetch(`/api/handovers?project=${id}`),
       safeFetch(`/api/tickets?project=${id}`), safeFetch(`/api/invoices?project=${id}`),
+      safeFetch(`/api/tasks?projectId=${id}`), safeFetch('/api/users'),
+      safeFetch(`/api/reports/budget?projectId=${id}`),
     ]);
-    setData({ project: p, proposals, designs, boq, pos, logs, handovers, tickets, invoices });
+    setData({
+      project: p, proposals, designs, boq, pos, logs, handovers, tickets, invoices,
+      tasks: Array.isArray(tasks) ? tasks : [],
+      users: Array.isArray(users) ? users : [],
+      budgetReport: budgetReport && !Array.isArray(budgetReport) ? budgetReport : null,
+    });
   }
 
   useEffect(() => { if (user) load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [user]);
@@ -90,6 +116,21 @@ export default function ProjectDetailPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ stage: next }),
     });
+    load();
+  }
+
+  async function changeTaskStatus(task, status) {
+    await fetch(`/api/tasks/${task._id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    });
+    load();
+  }
+
+  async function deleteTask(task) {
+    if (!confirm('Delete this task? This cannot be undone.')) return;
+    await fetch(`/api/tasks/${task._id}`, { method: 'DELETE' });
     load();
   }
 
@@ -182,15 +223,19 @@ export default function ProjectDetailPage() {
 
           <div className="mt-6"><StageTimeline stage={p.stage} /></div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
-            <div className="rounded-md bg-bg-inner border border-line-soft px-4 py-3">
-              <div className="text-sm font-medium text-secondary">Budget</div>
-              <div className="text-lg font-bold text-ink tabular-nums mt-0.5">{fmtShort(p.budget)}</div>
-            </div>
-            <div className="rounded-md bg-bg-inner border border-line-soft px-4 py-3">
-              <div className="text-sm font-medium text-secondary">Spent</div>
-              <div className="text-lg font-bold text-ink tabular-nums mt-0.5">{fmtShort(p.spent)}</div>
-            </div>
+          <div className={`grid grid-cols-2 ${isClient ? 'lg:grid-cols-2' : 'lg:grid-cols-4'} gap-3 sm:gap-4 mt-5`}>
+            {!isClient && (
+              <>
+                <div className="rounded-md bg-bg-inner border border-line-soft px-4 py-3">
+                  <div className="text-sm font-medium text-secondary">Budget</div>
+                  <div className="text-lg font-bold text-ink tabular-nums mt-0.5">{fmtShort(p.budget)}</div>
+                </div>
+                <div className="rounded-md bg-bg-inner border border-line-soft px-4 py-3">
+                  <div className="text-sm font-medium text-secondary">Spent</div>
+                  <div className="text-lg font-bold text-ink tabular-nums mt-0.5">{fmtShort(p.spent)}</div>
+                </div>
+              </>
+            )}
             <div className="rounded-md bg-bg-inner border border-line-soft px-4 py-3">
               <div className="text-sm font-medium text-secondary">Timeline</div>
               <div className="text-sm font-semibold text-ink mt-1.5 flex flex-wrap gap-x-1.5"><span className="whitespace-nowrap">{fmtDate(p.startDate)} →</span><span className="whitespace-nowrap">{fmtDate(p.dueDate)}</span></div>
@@ -231,18 +276,51 @@ export default function ProjectDetailPage() {
                       <div className="text-sm font-semibold text-ink line-clamp-2">{tidy(d.title)}</div>
                       <div className="flex flex-wrap items-center justify-between gap-1 mt-2">
                         <span className="badge bg-primary-100 text-primary-800">{d.type}</span>
-                        <Badge value={d.status} />
+                        <span className="flex items-center gap-1">
+                          <Badge value={d.status} />
+                          {!isClient && (
+                            <button
+                              className="icon-btn w-7 h-7"
+                              title="Discussion"
+                              aria-label={`Discussion on ${d.title}`}
+                              onClick={() => setDiscussion(discussion === `designs:${d._id}` ? null : `designs:${d._id}`)}
+                            >
+                              <Icon name="comment" size={15} />
+                            </button>
+                          )}
+                        </span>
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
             )}
+            {!isClient && discussion?.startsWith('designs:') && (
+              <div className="-mx-5 -mb-2 mt-1">
+                <RecordDiscussion
+                  entity="designs"
+                  recordId={discussion.split(':')[1]}
+                  title={data.designs.find((d) => String(d._id) === discussion.split(':')[1])?.title}
+                />
+              </div>
+            )}
           </Section>
         )}
 
         {canView(user.role, 'boq') && (
-          <Section icon="calculator" title="BOQ" count={data.boq.length} action={`Total: ${fmtShort(boqTotal)}`}>
+          <Section
+            icon="calculator"
+            title="BOQ"
+            count={data.boq.length}
+            action={(
+              <span className="inline-flex items-center gap-2">
+                <span>Total: {fmtShort(boqTotal)}</span>
+                <Link href={`/print/boq/${id}`} target="_blank" className="icon-btn w-7 h-7" title="Print BOQ" aria-label="Print BOQ">
+                  <Icon name="printer" size={15} />
+                </Link>
+              </span>
+            )}
+          >
             {data.boq.length === 0 ? <Empty /> : (
               data.boq.slice(0, 6).map((b) => (
                 <Row
@@ -275,13 +353,18 @@ export default function ProjectDetailPage() {
                 .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
                 .slice(0, 5)
                 .map((l) => (
-                  <Row
-                    key={l._id}
-                    icon={TRADE_ICONS[l.trade] || 'hard-hat'}
-                    main={l.summary}
-                    meta={`${fmtDate(l.date)} · ${l.workers} workers${l.issues && l.issues !== 'None' ? ' · issues reported' : ''}`}
-                    badge={l.issues && l.issues !== 'None' ? <Badge value="high" /> : null}
-                  />
+                  <div key={l._id} className="py-3 border-b border-line-soft last:border-0">
+                    {l.image && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={l.image} alt="Site progress" className="h-40 w-full object-cover rounded-md border border-line mb-3" />
+                    )}
+                    <Row
+                      icon={TRADE_ICONS[l.trade] || 'hard-hat'}
+                      main={l.summary}
+                      meta={`${fmtDate(l.date)} · ${l.workers} workers${l.issues && l.issues !== 'None' ? ' · issues reported' : ''}`}
+                      badge={l.issues && l.issues !== 'None' ? <Badge value="high" /> : null}
+                    />
+                  </div>
                 ))
             )}
           </Section>
@@ -311,12 +394,217 @@ export default function ProjectDetailPage() {
           <Section icon="wallet" title="Finance" count={data.invoices.length} action={`Outstanding: ${fmtShort(outstanding)}`}>
             {data.invoices.length === 0 ? <Empty /> : (
               data.invoices.map((i) => (
-                <Row key={i._id} icon={INVOICE_ICONS[i.type] || 'banknote'} main={i.number} meta={`${titleCase(i.type)} · due ${fmtDate(i.dueDate)}`} right={fmtShort(i.amount)} badge={<Badge value={i.status} />} />
+                <Row
+                  key={i._id}
+                  icon={INVOICE_ICONS[i.type] || 'banknote'}
+                  main={i.number}
+                  meta={`${titleCase(i.type)} · due ${fmtDate(i.dueDate)}`}
+                  right={fmtShort(i.amount)}
+                  badge={(
+                    <>
+                      <Badge value={i.status} />
+                      <Link href={`/print/invoice/${i._id}`} target="_blank" className="icon-btn w-7 h-7" title="Print invoice" aria-label="Print invoice">
+                        <Icon name="printer" size={15} />
+                      </Link>
+                      {!isClient && (
+                        <button
+                          className="icon-btn w-7 h-7"
+                          title="Discussion"
+                          aria-label={`Discussion on ${i.number}`}
+                          onClick={() => setDiscussion(discussion === `invoices:${i._id}` ? null : `invoices:${i._id}`)}
+                        >
+                          <Icon name="comment" size={15} />
+                        </button>
+                      )}
+                    </>
+                  )}
+                />
               ))
+            )}
+            {!isClient && discussion?.startsWith('invoices:') && (
+              <div className="-mx-5 -mb-2 mt-1">
+                <RecordDiscussion
+                  entity="invoices"
+                  recordId={discussion.split(':')[1]}
+                  title={data.invoices.find((i) => String(i._id) === discussion.split(':')[1])?.number}
+                />
+              </div>
             )}
           </Section>
         )}
       </div>
+
+      {/* Tasks (Feature B) — staff only; clients never see tasks */}
+      {!isClient && canView(user.role, 'projects') && (
+        <Section
+          icon="clipboard-check"
+          title="Tasks"
+          count={data.tasks.length}
+          action={canE ? (
+            <button onClick={() => setTaskForm('new')} className="btn btn-primary btn-sm">
+              <Icon name="plus" size={14} /> Add task
+            </button>
+          ) : null}
+        >
+          {data.tasks.length === 0 ? (
+            <Empty icon="clipboard-check" title="No tasks yet" message="Assign who does what by when for this project." />
+          ) : (
+            [...data.tasks]
+              .sort((a, b) => String(a.dueDate || '9999').localeCompare(String(b.dueDate || '9999')))
+              .map((t) => {
+                const assignee = data.users.find((u) => String(u._id) === String(t.assignee));
+                const overdue = t.dueDate && t.status !== 'done' && t.dueDate < new Date().toISOString().slice(0, 10);
+                const canChangeStatus = canE || String(t.assignee) === String(user._id);
+                return (
+                  <div key={t._id} className="flex flex-wrap items-center gap-3 py-3 border-b border-line-soft last:border-0">
+                    {assignee ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={assignee.avatar || '/images/av-1.png'} alt="" className="w-9 h-9 rounded-full shrink-0" />
+                    ) : (
+                      <span className="w-9 h-9 rounded-md icon-tile flex items-center justify-center shrink-0">
+                        <Icon name="clipboard-check" size={20} />
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1 basis-48">
+                      <div className="text-sm font-medium text-ink line-clamp-2">{tidy(t.title)}</div>
+                      <div className="text-xs text-muted mt-0.5">
+                        {assignee ? assignee.name : 'Unassigned'}
+                        {t.dueDate && (
+                          <>
+                            {' · '}
+                            <span className={overdue ? 'text-danger font-semibold' : ''}>
+                              Due {fmtDate(t.dueDate)}{overdue ? ' — overdue' : ''}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <Badge value={t.priority} />
+                    {canChangeStatus ? (
+                      <select
+                        className="input w-36"
+                        value={t.status || 'pending'}
+                        aria-label={`Status of ${t.title}`}
+                        onChange={(e) => changeTaskStatus(t, e.target.value)}
+                      >
+                        <option value="pending">Pending</option>
+                        <option value="in_progress">In progress</option>
+                        <option value="done">Done</option>
+                      </select>
+                    ) : (
+                      <Badge value={t.status} />
+                    )}
+                    {canE && (
+                      <>
+                        <button className="icon-btn" title="Edit task" aria-label="Edit task" onClick={() => setTaskForm(t)}>
+                          <Icon name="pencil" size={16} />
+                        </button>
+                        <button className="icon-btn hover:text-danger" title="Delete task" aria-label="Delete task" onClick={() => deleteTask(t)}>
+                          <Icon name="trash" size={16} />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                );
+              })
+          )}
+        </Section>
+      )}
+
+      {/* Cost tracking (Feature D) — staff only */}
+      {!isClient && (
+        <div id="cost-tracking">
+          <Section icon="calculator" title="Cost tracking">
+            {!data.budgetReport ? (
+              <Empty icon="calculator" title="Cost tracking unavailable" message="BOQ, purchase orders and invoices feed this report." />
+            ) : (
+              <div className="py-2">
+                <p className="text-sm text-secondary mb-3">
+                  Budget <strong className="text-ink tabular-nums">{fmtMoney(data.budgetReport.project.budget)}</strong>
+                  {' · '}committed <strong className="text-ink tabular-nums">{fmtMoney(data.budgetReport.totals.committed)}</strong>
+                  {' · '}invoiced <strong className="text-ink tabular-nums">{fmtMoney(data.budgetReport.totals.invoiced)}</strong>
+                  {' · '}paid <strong className="text-ink tabular-nums">{fmtMoney(data.budgetReport.totals.paid)}</strong>
+                </p>
+                <div className="overflow-x-auto">
+                  <table className="w-full" style={{ minWidth: 520 }}>
+                    <thead className="bg-bg-inner border-b border-line">
+                      <tr>
+                        <th scope="col" className="th">Category</th>
+                        <th scope="col" className="th text-right">Estimated</th>
+                        <th scope="col" className="th text-right">Committed</th>
+                        <th scope="col" className="th text-right">Δ</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line-soft">
+                      {data.budgetReport.categories.map((c) => {
+                        const over = c.committed > c.estimated;
+                        const near = !over && c.estimated > 0 && c.committed >= c.estimated * 0.95;
+                        const tone = over ? 'text-danger' : near ? 'text-warning' : 'text-secondary';
+                        return (
+                          <tr key={c.category} className="hover:bg-bg-hover transition-colors">
+                            <td className="td font-medium text-ink">{c.category}</td>
+                            <td className="td text-right tabular-nums">{fmtMoney(c.estimated)}</td>
+                            <td className="td text-right tabular-nums">{fmtMoney(c.committed)}</td>
+                            <td className={`td text-right tabular-nums font-semibold ${tone}`}>
+                              {c.variance > 0 ? '+' : ''}{fmtMoney(c.variance)}
+                              {c.variancePct == null ? ' (—)' : ` (${c.variancePct > 0 ? '+' : ''}${c.variancePct.toFixed(1)}%)`}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                      {data.budgetReport.unmatched.committed > 0 && (
+                        <tr className="hover:bg-bg-hover transition-colors">
+                          <td className="td font-medium text-ink">
+                            Unmatched purchase orders
+                            <span className="text-xs text-muted"> ({data.budgetReport.unmatched.count})</span>
+                          </td>
+                          <td className="td text-right tabular-nums">—</td>
+                          <td className="td text-right tabular-nums">{fmtMoney(data.budgetReport.unmatched.committed)}</td>
+                          <td className="td text-right tabular-nums font-semibold text-secondary">
+                            +{fmtMoney(data.budgetReport.unmatched.variance)} (—)
+                          </td>
+                        </tr>
+                      )}
+                      <tr className="border-t-2 border-line">
+                        <td className="td font-bold text-ink">Total</td>
+                        <td className="td text-right tabular-nums font-bold text-ink">{fmtMoney(data.budgetReport.totals.estimated)}</td>
+                        <td className="td text-right tabular-nums font-bold text-ink">{fmtMoney(data.budgetReport.totals.committed)}</td>
+                        <td className="td text-right tabular-nums font-bold text-ink">
+                          {fmtMoney(data.budgetReport.totals.committed - data.budgetReport.totals.estimated)}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </Section>
+        </div>
+      )}
+
+      {taskForm && (
+        <RecordForm
+          entity="tasks"
+          fields={[
+            { key: 'title', label: 'Task title', required: true },
+            { key: 'projectId', label: 'Project', type: 'select', options: [{ value: id, label: p.name }], default: id },
+            { key: 'assignee', label: 'Assignee', type: 'select', optionEntity: 'users' },
+            { key: 'dueDate', label: 'Due date', type: 'date' },
+            { key: 'status', label: 'Status', type: 'select', options: ['pending', 'in_progress', 'done'], default: 'pending' },
+            { key: 'priority', label: 'Priority', type: 'select', options: ['low', 'medium', 'high'], default: 'medium' },
+            { key: 'notes', label: 'Notes', type: 'textarea' },
+          ]}
+          options={{
+            users: data.users
+              .filter((u) => u.role !== 'client')
+              .map((u) => ({ value: u._id, label: u.name })),
+          }}
+          record={taskForm === 'new' ? null : taskForm}
+          title={taskForm === 'new' ? 'New task' : 'Edit task'}
+          onClose={() => setTaskForm(null)}
+          onSaved={() => { setTaskForm(null); load(); }}
+        />
+      )}
     </div>
   );
 }

@@ -1,6 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import EntityTable from '@/component/common/EntityTable';
+import Icon from '@/ui/Icon';
 import { INVOICE_ICONS } from '@/constants/icon-map';
 import { fmtMoney, titleCase } from '@/utils/format';
 
@@ -39,6 +41,11 @@ export default function FinancePage() {
       fields={fields}
       rowIcon={(i) => INVOICE_ICONS[i.type] || 'banknote'}
       addLabel="invoice"
+      rowActions={(i) => (
+        <Link href={`/print/invoice/${i._id}`} target="_blank" className="icon-btn hover:text-primary-800" title="Print invoice" aria-label="Print invoice">
+          <Icon name="printer" size={16} />
+        </Link>
+      )}
     />
   );
 }

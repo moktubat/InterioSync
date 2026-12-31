@@ -1,6 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import EntityTable from '@/component/common/EntityTable';
+import Icon from '@/ui/Icon';
 
 const columns = [
   { key: 'title', label: 'Proposal' },
@@ -32,6 +34,11 @@ export default function ProposalsPage() {
       fields={fields}
       rowIcon={() => 'proposal'}
       addLabel="proposal"
+      rowActions={(x) => (
+        <Link href={`/print/proposal/${x._id}`} target="_blank" className="icon-btn hover:text-primary-800" title="Print proposal" aria-label="Print proposal">
+          <Icon name="printer" size={16} />
+        </Link>
+      )}
     />
   );
 }

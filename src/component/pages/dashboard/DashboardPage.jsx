@@ -12,7 +12,8 @@ import Icon from '@/ui/Icon';
 import { MODULES, canView } from '@/constants/permissions';
 import { ROLE_LIST, STAGES, STAGE_LABELS } from '@/constants/roles';
 import { ROLE_ICONS, STAGE_ICONS, TRADE_ICONS } from '@/constants/icon-map';
-import { fmtShort, fmtDate, tidy } from '@/utils/format';
+import { fmtShort, fmtMoney, fmtDate, tidy } from '@/utils/format';
+import Badge from '@/ui/Badge';
 
 async function safeFetch(url) {
   try {
@@ -30,16 +31,38 @@ export default function DashboardPage() {
   const [invoices, setInvoices] = useState([]);
   const [tickets, setTickets] = useState([]);
   const [logs, setLogs] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [designs, setDesigns] = useState([]);
   const roleInfo = ROLE_LIST.find((r) => r.id === user.role);
   const quickLinks = MODULES.filter((m) => m.key !== 'dashboard' && canView(user.role, m.key)).slice(0, 4);
 
+  const isClient = user.role === 'client';
+
+  async function loadTasks() {
+    if (isClient) return;
+    setTasks(await safeFetch(`/api/tasks?assignee=${user._id}`));
+  }
+
   useEffect(() => {
     (async () => {
+      if (isClient) {
+        // Client variant (Feature F): scoped APIs only — own projects,
+        // designs awaiting review, invoices. No costs, no pipeline.
+        const [p, d, inv] = await Promise.all([
+          safeFetch('/api/projects'), safeFetch('/api/designs'), safeFetch('/api/invoices'),
+        ]);
+        setProjects(p); setDesigns(d); setInvoices(inv);
+        return;
+      }
       const [p, inv, t, l] = await Promise.all([
         safeFetch('/api/projects'), safeFetch('/api/invoices'), safeFetch('/api/tickets'), safeFetch('/api/sitelogs'),
       ]);
       setProjects(p); setInvoices(inv); setTickets(t); setLogs(l);
+      loadTasks();
     })();
+    // "My tasks" stays fresh within one poll cycle (Feature B).
+    const timer = setInterval(() => { if (!document.hidden) loadTasks(); }, 30000);
+    return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -54,6 +77,114 @@ export default function DashboardPage() {
   const recent = [...logs]
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
     .slice(0, 5);
+
+  const today = new Date().toISOString().slice(0, 10);
+  const myTasks = tasks
+    .filter((t) => t.status !== 'done')
+    .sort((a, b) => String(a.dueDate || '9999').localeCompare(String(b.dueDate || '9999')));
+  const projectName = (id) => (projects || []).find((p) => String(p._id) === String(id))?.name;
+
+  if (isClient) {
+    const reviewDesigns = designs.filter((d) => d.status === 'review');
+    return (
+      <div className="space-y-5">
+        <div className="card p-5 sm:p-6 flex flex-wrap items-center gap-4 bg-gradient-to-r from-primary-100/80 via-surface to-surface">
+          <div className="w-12 h-12 rounded-lg icon-tile flex items-center justify-center shrink-0">
+            <Icon name={ROLE_ICONS[user.role]} size={26} />
+          </div>
+          <div className="min-w-[200px] flex-1">
+            <h2 className="text-2xl font-bold text-ink tracking-tight">Welcome, {user.name.split(' ')[0]}</h2>
+            <p className="text-sm text-secondary mt-0.5">
+              Your project progress, designs awaiting your review, and invoices — all in one place.
+            </p>
+          </div>
+        </div>
+
+        <div className="card p-5">
+          <div className="flex items-baseline justify-between mb-4">
+            <h3 className="text-md font-bold text-ink">My projects</h3>
+            <span className="text-xs text-muted">{(projects || []).length} projects</span>
+          </div>
+          {projects === null ? (
+            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              {[0, 1].map((i) => <Skeleton key={i} className="h-44 rounded-lg" />)}
+            </div>
+          ) : projects.length === 0 ? (
+            <Empty icon="projects" title="No projects yet" message="Your projects will appear here once the studio starts work." />
+          ) : (
+            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              {projects.map((p) => (
+                <Link key={p._id} href={`/projects/${p._id}`} className="card h-full flex flex-col overflow-hidden group hover:border-line-strong hover:shadow-dropdown transition-all">
+                  <div className="h-36 w-full overflow-hidden bg-bg-inner">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.coverImage || '/images/cover-living.webp'} alt="" className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-200" />
+                  </div>
+                  <div className="p-4 flex-1 flex flex-col">
+                    <div className="text-base font-semibold text-ink leading-snug">{tidy(p.name)}</div>
+                    <div className="flex items-center justify-between gap-2 mt-auto pt-2.5">
+                      <StageBadge stage={p.stage} />
+                      <span className="text-sm font-bold text-ink tabular-nums">{p.progress || 0}%</span>
+                    </div>
+                    <div className="mt-3"><Progress value={p.progress} /></div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="card p-5">
+            <div className="flex items-baseline justify-between mb-4">
+              <h3 className="text-md font-bold text-ink">Designs to review</h3>
+              <span className="badge bg-neutral-soft text-neutral-strong">{reviewDesigns.length}</span>
+            </div>
+            {reviewDesigns.length === 0 ? (
+              <Empty icon="design" title="Nothing awaiting review" message="Designs the studio shares for your feedback will show up here." />
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                {reviewDesigns.map((d) => (
+                  <Link key={d._id} href={d.project ? `/projects/${d.project}` : '/designs'} className="rounded-md border border-line overflow-hidden hover:border-line-strong transition-colors">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={d.image || '/images/design-moodboard.webp'} alt="" className="h-28 w-full object-cover" />
+                    <div className="p-3">
+                      <div className="text-sm font-semibold text-ink line-clamp-2">{tidy(d.title)}</div>
+                      <div className="mt-2"><Badge value={d.status} /></div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="card p-5">
+            <div className="flex items-baseline justify-between mb-4">
+              <h3 className="text-md font-bold text-ink">Invoices</h3>
+              <Link href="/finance" className="text-sm font-semibold text-primary-800 hover:text-primary-700 inline-flex items-center gap-0.5">
+                View all <Icon name="chevron-right" size={14} />
+              </Link>
+            </div>
+            {invoices.length === 0 ? (
+              <Empty icon="wallet" title="No invoices yet" message="Invoices for your projects will appear here." />
+            ) : (
+              <div>
+                {invoices.map((i) => (
+                  <div key={i._id} className="flex items-center gap-3 py-3 border-b border-line-soft last:border-0">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-medium text-ink">{i.number}</div>
+                      <div className="text-xs text-muted mt-0.5">Due {fmtDate(i.dueDate)}</div>
+                    </div>
+                    <span className="text-sm font-bold text-ink tabular-nums">{fmtMoney(i.amount)}</span>
+                    <Badge value={i.status} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -164,6 +295,45 @@ export default function DashboardPage() {
           )}
         </div>
       </div>
+
+      {/* My tasks (Feature B) */}
+      {canView(user.role, 'projects') && (
+        <div className="card p-5">
+          <div className="flex items-baseline justify-between mb-4">
+            <h3 className="text-md font-bold text-ink">My tasks</h3>
+            <span className="badge bg-neutral-soft text-neutral-strong">{myTasks.length} open</span>
+          </div>
+          {myTasks.length === 0 ? (
+            <Empty icon="clipboard-check" title="No open tasks" message="Tasks assigned to you will appear here, sorted by due date." />
+          ) : (
+            <div>
+              {myTasks.map((t) => {
+                const overdue = t.dueDate && t.dueDate < today;
+                return (
+                  <Link
+                    key={t._id}
+                    href={t.projectId ? `/projects/${t.projectId}` : '/dashboard'}
+                    className="flex items-center gap-3 py-3 border-b border-line-soft last:border-0 hover:bg-bg-hover transition-colors rounded-md px-2 -mx-2"
+                  >
+                    <span className="w-9 h-9 rounded-md icon-tile flex items-center justify-center shrink-0">
+                      <Icon name="clipboard-check" size={20} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium text-ink line-clamp-2">{tidy(t.title)}</span>
+                      <span className={`block text-xs mt-0.5 ${overdue ? 'text-danger font-semibold' : 'text-muted'}`}>
+                        {projectName(t.projectId) ? `${tidy(projectName(t.projectId))} · ` : ''}
+                        {t.dueDate ? `Due ${fmtDate(t.dueDate)}${overdue ? ' — overdue' : ''}` : 'No due date'}
+                      </span>
+                    </span>
+                    <Badge value={t.priority} />
+                    <Badge value={t.status} />
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Projects in progress */}
       {canView(user.role, 'projects') && (

@@ -115,7 +115,14 @@ class MemoryCollection {
   }
 }
 
-const memoryCollections = {};
+// Demo-mode collections live on globalThis so every route bundle shares
+// one in-memory dataset (Next may load this module once per route in
+// dev; without this, a record created via one route is invisible to
+// another — e.g. a notification written by /api/messages would not show
+// up in /api/notifications).
+const memoryCollections =
+  globalThis.__interiosyncMemoryCollections ||
+  (globalThis.__interiosyncMemoryCollections = {});
 
 async function memoryCollection(entity) {
   if (!memoryCollections[entity]) {

@@ -24,6 +24,8 @@ export function buildSeed() {
     { _id: 'u8', name: 'Farzana Haque', email: 'accounts@interiosync.app', password: pw(), role: 'accounts', avatar: '/images/av-8.png' },
     { _id: 'u9', name: 'Mehjabin Chowdhury', email: 'hr@interiosync.app', password: pw(), role: 'hr_admin', avatar: '/images/av-9.png' },
     { _id: 'u10', name: 'Imran Sheikh', email: 'service@interiosync.app', password: pw(), role: 'service', avatar: '/images/av-10.png' },
+    // External client login (Feature F) — read-only, scoped to client c1.
+    { _id: 'u11', name: 'Tanvir Ahmed', email: 'client@interiosync.app', password: pw(), role: 'client', clientId: 'c1', avatar: '/images/av-c1.png' },
   ];
 
   const clients = [
@@ -158,9 +160,9 @@ export function buildSeed() {
   ];
 
   const sitelogs = [
-    { _id: 's1', project: 'p1', date: '2026-12-28', author: 'Jahidul Islam', trade: 'Carpentry', summary: 'Wardrobe shutters aligned in master bedroom. Kitchen handles fitted.', workers: 8, issues: 'None' },
-    { _id: 's2', project: 'p3', date: '2026-12-27', author: 'Jahidul Islam', trade: 'Civil', summary: 'Gypsum partition framing 60% done, east side.', workers: 14, issues: 'Client asked to shift the pantry. Revised drawing shared.' },
-    { _id: 's3', project: 'p1', date: '2026-12-26', author: 'Jahidul Islam', trade: 'False Ceiling', summary: 'Living room ceiling boarded. Joints taped before primer.', workers: 6, issues: 'Cove profile short by 12 ft, due on the 30th.' },
+    { _id: 's1', project: 'p1', date: '2026-12-28', author: 'Jahidul Islam', trade: 'Carpentry', summary: 'Wardrobe shutters aligned in master bedroom. Kitchen handles fitted.', workers: 8, issues: 'None', image: '/images/cover-living.webp' },
+    { _id: 's2', project: 'p3', date: '2026-12-27', author: 'Jahidul Islam', trade: 'Civil', summary: 'Gypsum partition framing 60% done, east side.', workers: 14, image: '/images/cover-office.webp', issues: 'Client asked to shift the pantry. Revised drawing shared.' },
+    { _id: 's3', project: 'p1', date: '2026-12-26', author: 'Jahidul Islam', trade: 'False Ceiling', summary: 'Living room ceiling boarded. Joints taped before primer.', workers: 6, image: '/images/design-3d-living.webp', issues: 'Cove profile short by 12 ft, due on the 30th.' },
     { _id: 's4', project: 'p3', date: '2026-12-24', author: 'Jahidul Islam', trade: 'Electrical', summary: 'Ceiling conduit finished for east wing. Data points marked.', workers: 12, issues: 'None' },
     { _id: 's5', project: 'p1', date: '2026-12-23', author: 'Jahidul Islam', trade: 'Plumbing', summary: 'Second bathroom tiled. Water line pressure-tested.', workers: 5, issues: 'None' },
     { _id: 's6', project: 'p4', date: '2026-12-21', author: 'Jahidul Islam', trade: 'Painting', summary: 'Snag round with PM: six items listed, four closed the same day.', workers: 4, issues: 'Two paint touch-ups pending.' },
@@ -220,5 +222,21 @@ export function buildSeed() {
     { _id: 'r8', title: '3D render settings — studio standard', type: 'note', url: '', sharedBy: 'Rakib Hasan', project: '', tags: '3d, standards', date: '2026-07-30' },
   ];
 
-  return { users, clients, projects, proposals, designs, boqitems, purchaseorders, vendors, sitelogs, handovers, tickets, invoices, employees, resources };
+  // Project tasks (Feature B). Dates are anchored to the seed timeline
+  // (latest site log 2026-12-28; "today" for the demo is 2026-12-31):
+  // tk1/tk2 are overdue, tk3 is due today.
+  const tasks = [
+    { _id: 'tk1', title: 'Confirm cove profile delivery and close living-room ceiling', projectId: 'p1', assignee: 'u7', dueDate: '2026-12-30', status: 'in_progress', priority: 'high', createdBy: 'u2', createdAt: '2026-12-26T09:00:00.000Z', notes: 'Profile was 12 ft short on the 26th.' },
+    { _id: 'tk2', title: 'Collect signed pantry revision drawing from client', projectId: 'p3', assignee: 'u2', dueDate: '2026-12-29', status: 'pending', priority: 'high', createdBy: 'u1', createdAt: '2026-12-27T09:00:00.000Z', notes: 'Partition framing is waiting on this.' },
+    { _id: 'tk3', title: 'Photograph wardrobe alignment for client update', projectId: 'p1', assignee: 'u7', dueDate: '2026-12-31', status: 'pending', priority: 'medium', createdBy: 'u2', createdAt: '2026-12-28T09:00:00.000Z', notes: '' },
+    { _id: 'tk4', title: 'Finalise acoustic panel colour with Nexus admin', projectId: 'p3', assignee: 'u6', dueDate: '2027-01-03', status: 'pending', priority: 'medium', createdBy: 'u2', createdAt: '2026-12-28T10:00:00.000Z', notes: 'PO-2026-031 expected 5 January.' },
+    { _id: 'tk5', title: 'Prepare handover snag list for walkthrough', projectId: 'p4', assignee: 'u7', dueDate: '2027-01-02', status: 'in_progress', priority: 'high', createdBy: 'u2', createdAt: '2026-12-21T09:00:00.000Z', notes: 'Two paint touch-ups still open.' },
+    { _id: 'tk6', title: 'Send revised living-room render notes to designer', projectId: 'p2', assignee: 'u4', dueDate: '2027-01-05', status: 'pending', priority: 'medium', createdBy: 'u2', createdAt: '2026-12-22T09:00:00.000Z', notes: 'Ceiling feedback from client review.' },
+    { _id: 'tk7', title: 'Verify marble sample batch against approved shade', projectId: 'p5', assignee: 'u6', dueDate: '2027-01-08', status: 'pending', priority: 'low', createdBy: 'u2', createdAt: '2026-12-24T09:00:00.000Z', notes: '' },
+    { _id: 'tk8', title: 'Book plumber visit for café washroom tap', projectId: 'p6', assignee: 'u10', dueDate: '2026-12-30', status: 'done', priority: 'high', createdBy: 'u2', createdAt: '2026-12-27T09:00:00.000Z', notes: 'Visit completed before opening.' },
+    { _id: 'tk9', title: 'Update BOQ supervision line after vendor quotes', projectId: 'p5', assignee: 'u8', dueDate: '2027-01-12', status: 'pending', priority: 'low', createdBy: 'u2', createdAt: '2026-12-20T09:00:00.000Z', notes: '' },
+    { _id: 'tk10', title: 'Measure kitchen shutter hinges for replacement set', projectId: 'p4', assignee: 'u7', dueDate: '2027-01-04', status: 'pending', priority: 'medium', createdBy: 'u2', createdAt: '2026-12-23T09:00:00.000Z', notes: '' },
+  ];
+
+  return { users, clients, projects, proposals, designs, boqitems, purchaseorders, vendors, sitelogs, handovers, tickets, invoices, employees, resources, tasks };
 }
