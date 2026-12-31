@@ -25,7 +25,7 @@ export default function DesignsPage() {
       addLabel="design"
       fields={fields}
       cardRender={(d, { Badge }) => (
-        <div className="card h-full overflow-hidden group-hover/card:border-line-strong group-hover/card:shadow-dropdown transition-all">
+        <div className="card h-full overflow-hidden group-hover/card:border-line-strong group-hover/card:shadow-dropdown transition-all duration-500">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={d.image || '/images/design-moodboard.webp'} alt="" className="h-40 w-full object-cover" />
           <div className="p-4 sm:p-5">

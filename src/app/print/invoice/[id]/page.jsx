@@ -48,7 +48,7 @@ export default async function PrintInvoicePage({ params }) {
         <PartyBlock label="Billed to" lines={[client?.name, client?.location, client?.email, client?.phone]} />
         <PartyBlock label="Project" lines={[project?.name, project?.location, project?.code]} />
         <div>
-          <div className="text-xs font-semibold text-muted uppercase tracking-wide">Status</div>
+          <div className="text-xs font-semibold text-muted">Status</div>
           <div className="mt-1.5"><Badge value={invoice.status} /></div>
           <div className="text-sm text-secondary mt-3">Issued: {fmtDate(invoice.date)}</div>
           <div className="text-sm text-secondary">Due: {fmtDate(invoice.dueDate)}</div>
@@ -92,7 +92,7 @@ export default async function PrintInvoicePage({ params }) {
 
       {invoice.notes && (
         <div className="mt-8">
-          <div className="text-xs font-semibold text-muted uppercase tracking-wide">Notes</div>
+          <div className="text-xs font-semibold text-muted">Notes</div>
           <p className="text-sm text-secondary mt-1.5 whitespace-pre-wrap">{invoice.notes}</p>
         </div>
       )}

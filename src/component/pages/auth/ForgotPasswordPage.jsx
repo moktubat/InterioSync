@@ -43,7 +43,7 @@ export default function ForgotPasswordPage() {
     <div className="min-h-dvh flex items-center justify-center bg-bg-main p-6">
       <div className="w-full max-w-[440px] py-8">
         <div className="flex items-center gap-3 mb-6">
-          <Logo size={42} sub="Studio workspace" />
+          <Logo size={30} />
         </div>
 
         <div className="card shadow-dropdown p-5 sm:p-6">

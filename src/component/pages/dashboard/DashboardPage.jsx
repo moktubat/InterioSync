@@ -14,7 +14,7 @@ import { ROLE_LIST, STAGES, STAGE_LABELS } from '@/constants/roles';
 import { ROLE_ICONS, STAGE_ICONS, TRADE_ICONS } from '@/constants/icon-map';
 import { fmtShort, fmtMoney, fmtDate, tidy } from '@/utils/format';
 import Badge from '@/ui/Badge';
-import { MiniBars, Sparkline, Donut, Legend } from '@/ui/Charts';
+import { MiniBars, Sparkline, StageBars } from '@/ui/Charts';
 import MiniCalendar from '@/ui/MiniCalendar';
 
 async function safeFetch(url) {
@@ -88,13 +88,12 @@ export default function DashboardPage() {
   const budgetByProject = [...active]
     .sort((a, b) => (Number(b.budget) || 0) - (Number(a.budget) || 0))
     .slice(0, 7)
-    .map((p) => Number(p.budget) || 0)
+    .map((p) => ({ name: tidy(p.name), budget: Number(p.budget) || 0 }))
     .reverse();
   const avgProgress = active.length
     ? Math.round(active.reduce((s, p) => s + (Number(p.progress) || 0), 0) / active.length)
     : 0;
   const stageCounts = STAGES.map((s) => ({ s, n: (projects || []).filter((p) => p.stage === s).length }));
-  const maxStage = Math.max(1, ...stageCounts.map((x) => x.n));
   const recent = [...logs]
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
     .slice(0, 5);
@@ -109,8 +108,8 @@ export default function DashboardPage() {
     const reviewDesigns = designs.filter((d) => d.status === 'review');
     return (
       <div className="space-y-5">
-        <div className="card pattern-soft p-5 sm:p-6 flex flex-wrap items-center gap-4 overflow-hidden">
-          <div className="w-12 h-12 rounded-full pattern-dark text-accent flex items-center justify-center shrink-0">
+        <div className="card p-5 sm:p-6 flex flex-wrap items-center gap-4 overflow-hidden">
+          <div className="w-11 h-11 rounded-md bg-primary-800 text-accent flex items-center justify-center shrink-0">
             <Icon name={ROLE_ICONS[user.role]} size={26} />
           </div>
           <div className="min-w-[200px] flex-1">
@@ -138,7 +137,7 @@ export default function DashboardPage() {
                 <Link key={p._id} href={`/projects/${p._id}`} className="card hover-lift h-full flex flex-col overflow-hidden group">
                   <div className="h-36 w-full overflow-hidden bg-bg-inner">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.coverImage || '/images/cover-living.webp'} alt="" className="h-full w-full object-cover group-hover:scale-[1.04] transition-transform duration-500" />
+                    <img src={p.coverImage || '/images/cover-living.webp'} alt="" className="h-full w-full object-cover transition-transform duration-500" />
                   </div>
                   <div className="p-4 flex-1 flex flex-col">
                     <div className="text-base font-semibold text-ink leading-snug">{tidy(p.name)}</div>
@@ -165,7 +164,7 @@ export default function DashboardPage() {
             ) : (
               <div className="grid grid-cols-2 gap-3">
                 {reviewDesigns.map((d) => (
-                  <Link key={d._id} href={d.project ? `/projects/${d.project}` : '/designs'} className="rounded-md border border-line overflow-hidden hover:border-line-strong transition-colors">
+                  <Link key={d._id} href={d.project ? `/projects/${d.project}` : '/designs'} className="rounded-md border border-line overflow-hidden hover:border-line-strong transition-colors duration-500">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={d.image || '/images/design-moodboard.webp'} alt="" className="h-28 w-full object-cover" />
                     <div className="p-3">
@@ -210,8 +209,8 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       {/* Welcome strip */}
-      <div className="card pattern-soft p-5 sm:p-6 flex flex-wrap items-center gap-4 overflow-hidden">
-        <div className="w-12 h-12 rounded-full pattern-dark text-accent flex items-center justify-center shrink-0">
+      <div className="card p-5 sm:p-6 flex flex-wrap items-center gap-4 overflow-hidden">
+        <div className="w-11 h-11 rounded-md bg-primary-800 text-accent flex items-center justify-center shrink-0">
           <Icon name={ROLE_ICONS[user.role]} size={26} />
         </div>
         <div className="min-w-[200px] flex-1">
@@ -250,14 +249,14 @@ export default function DashboardPage() {
               value={active.length}
               sub={`of ${projects.length} total · avg ${avgProgress}% complete`}
               icon={<Icon name="projects" size={20} />}
-              viz={<Sparkline values={stageCounts.map((x) => x.n)} />}
+              viz={<Sparkline values={stageCounts.map((x) => x.n)} labels={stageCounts.map((x) => STAGE_LABELS[x.s])} />}
             />
             <StatCard
               label="Pipeline value"
               value={fmtShort(pipeline)}
               sub="Active project budgets, largest projects"
               icon={<Icon name="trending-up" size={20} />}
-              viz={<MiniBars values={budgetByProject.length ? budgetByProject : [0]} tone="forest" />}
+              viz={<MiniBars values={budgetByProject.length ? budgetByProject.map((x) => x.budget) : [0]} labels={budgetByProject.map((x) => x.name)} formatValue={fmtShort} tone="forest" />}
             />
             <StatCard
               variant={outstanding > 0 ? 'attention' : 'calm'}
@@ -291,6 +290,7 @@ export default function DashboardPage() {
                     highTickets,
                     tickets.filter((t) => t.status === 'resolved').length,
                   ]}
+                  labels={['Low priority', 'Medium priority', 'High priority', 'Resolved']}
                   tone="rose"
                   highlightLast={false}
                 />
@@ -302,8 +302,8 @@ export default function DashboardPage() {
 
       {/* Attention strip — what needs focus today, at a glance */}
       {projects !== null && (
-        <div className={`card p-4 sm:px-5 flex flex-wrap items-center gap-3 ${attentionCount > 0 ? 'border-warning/50 bg-warning-soft/40' : 'pattern-soft'}`}>
-          <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${attentionCount > 0 ? 'bg-warning-soft text-warning' : 'bg-accent text-primary-900'}`}>
+        <div className={`card p-4 sm:px-5 flex flex-wrap items-center gap-3 ${attentionCount > 0 ? 'border-warning/50 bg-warning-soft/40' : ''}`}>
+          <span className={`w-10 h-10 rounded-md flex items-center justify-center shrink-0 ${attentionCount > 0 ? 'bg-warning-soft text-warning' : 'bg-accent text-primary-900'}`}>
             <Icon name={attentionCount > 0 ? 'bell' : 'check'} size={20} />
           </span>
           <p className="text-sm text-secondary flex-1 min-w-[220px]">
@@ -333,50 +333,39 @@ export default function DashboardPage() {
         <div className="card p-5 xl:col-span-2">
           <div className="flex items-baseline justify-between mb-4">
             <h3 className="text-md font-bold text-ink flex items-center gap-2">
-              <span className="w-8 h-8 rounded-full bg-primary-100 text-primary-800 inline-flex items-center justify-center">
+              <span className="w-8 h-8 rounded-md bg-primary-100 text-primary-800 inline-flex items-center justify-center">
                 <Icon name="trending-up" size={16} />
               </span>
               Analytic view — project pipeline
             </h3>
             <span className="badge bg-neutral-soft text-neutral-strong">{(projects || []).length} projects</span>
           </div>
-          <div className="flex flex-wrap items-center gap-6">
-            <Donut
-              segments={stageCounts.filter((x) => x.n > 0).map(({ s, n }) => ({ label: STAGE_LABELS[s], value: n }))}
-              centerValue={active.length}
-              centerLabel="active"
-            />
-            <div className="flex-1 min-w-[220px]">
-              <Legend segments={stageCounts.filter((x) => x.n > 0).map(({ s, n }) => ({ label: STAGE_LABELS[s], value: n }))} />
-              {(projects || []).length === 0 && (
-                <p className="text-sm text-muted">Projects will chart here by stage once created.</p>
-              )}
-            </div>
-            <div className="hidden md:grid grid-cols-2 gap-3 w-44 shrink-0" aria-hidden="true">
-              <div className="pattern-lime rounded-[20px] h-24 p-3 flex flex-col justify-end">
-                <span className="text-lg font-bold text-primary-900 tabular-nums leading-5">{avgProgress}%</span>
-                <span className="text-[11px] font-semibold text-primary-900/70">avg progress</span>
-              </div>
-              <div className="pattern-dark rounded-[20px] h-24 p-3 flex flex-col justify-end text-white">
-                <span className="text-lg font-bold tabular-nums leading-5">{fmtShort(pipeline)}</span>
-                <span className="text-[11px] font-semibold text-white/65">pipeline</span>
-              </div>
-            </div>
-          </div>
-          <div className="space-y-2.5 mt-5 border-t border-line-soft pt-4">
-            {stageCounts.map(({ s, n }) => (
-              <div key={s} className="flex items-center gap-3">
-                <span className="text-sm font-medium text-secondary w-32 shrink-0 flex items-center gap-2"><Icon name={STAGE_ICONS[s]} size={18} className="text-primary-700" />{STAGE_LABELS[s]}</span>
-                <div className="flex-1 h-2.5 rounded-full bg-neutral-soft overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-primary-700 to-accent transition-[width] duration-500"
-                    style={{ width: n === 0 ? 0 : Math.max(4, (n / maxStage) * 100) + '%' }}
-                  />
-                </div>
-                <span className="text-sm font-bold text-ink w-6 text-right tabular-nums">{n}</span>
+          {/* Summary stats — properly spaced, readable hierarchy */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            {[
+              { label: 'Avg progress', value: `${avgProgress}%` },
+              { label: 'Pipeline value', value: fmtShort(pipeline) },
+              { label: 'Active projects', value: active.length },
+              { label: 'Total projects', value: (projects || []).length },
+            ].map((stat) => (
+              <div key={stat.label} className="rounded-md bg-bg-inner border border-line-soft px-4 py-3.5">
+                <div className="text-xl font-bold text-ink tabular-nums leading-7">{stat.value}</div>
+                <div className="text-xs font-medium text-muted mt-0.5">{stat.label}</div>
               </div>
             ))}
           </div>
+          {(projects || []).length === 0 ? (
+            <p className="text-sm text-muted">Projects will chart here by stage once created.</p>
+          ) : (
+            <StageBars
+              items={stageCounts.map(({ s: stage, n }) => ({
+                label: STAGE_LABELS[stage],
+                value: n,
+                tone: stage === 'completed' ? 'lime' : 'forest',
+                icon: <Icon name={STAGE_ICONS[stage]} size={18} className="text-primary-700 shrink-0" />,
+              }))}
+            />
+          )}
         </div>
 
         {/* Calendar + agenda */}
@@ -449,7 +438,7 @@ export default function DashboardPage() {
                   <Link
                     key={t._id}
                     href={t.projectId ? `/projects/${t.projectId}` : '/dashboard'}
-                    className="flex items-center gap-3 py-3 border-b border-line-soft last:border-0 hover:bg-bg-hover transition-colors rounded-md px-2 -mx-2"
+                    className="flex items-center gap-3 py-3 border-b border-line-soft last:border-0 hover:bg-bg-hover transition-colors duration-500 rounded-md px-2 -mx-2"
                   >
                     <span className="w-9 h-9 rounded-md icon-tile flex items-center justify-center shrink-0">
                       <Icon name="clipboard-check" size={20} />
@@ -506,7 +495,7 @@ export default function DashboardPage() {
                     <img
                       src={p.coverImage || '/images/cover-living.webp'}
                       alt=""
-                      className="h-full w-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+                      className="h-full w-full object-cover transition-transform duration-500"
                     />
                   </div>
                   <div className="p-4 flex-1 flex flex-col">

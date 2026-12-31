@@ -28,7 +28,7 @@ export default function ConstructionPage() {
       fields={fields}
       addLabel="site log"
       cardRender={(l, { Badge, Icon }) => (
-        <div className="card h-full overflow-hidden group-hover/card:border-line-strong group-hover/card:shadow-dropdown transition-all">
+        <div className="card h-full overflow-hidden group-hover/card:border-line-strong group-hover/card:shadow-dropdown transition-all duration-500">
           <div className="p-4 sm:p-5">
             {l.image && (
               // eslint-disable-next-line @next/next/no-img-element

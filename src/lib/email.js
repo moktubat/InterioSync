@@ -56,10 +56,9 @@ async function deliver({ to, subject, html }) {
 function layout(heading, bodyHtml) {
   return `<!doctype html><html><body style="margin:0;padding:24px;background:#F2F2F2;font-family:Inter,Arial,Helvetica,sans-serif;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-<table role="presentation" width="100%" style="max-width:560px;background:#FFFFFF;border:1px solid #E8EAE8;border-radius:16px;overflow:hidden;">
-<tr><td style="background:#20372D;padding:20px 32px;">
-  <span style="color:#FFFFFF;font-size:18px;font-weight:700;">InterioSync</span>
-  <span style="color:#C3EB6A;font-size:12px;font-weight:600;">&nbsp;&nbsp;·&nbsp;InterioSync</span>
+<table role="presentation" width="100%" style="max-width:560px;background:#FFFFFF;border:1px solid #E8EAE8;border-radius:12px;overflow:hidden;">
+<tr><td style="background:#0A3D2C;padding:20px 32px;">
+  <span style="color:#FFFFFF;font-size:18px;font-weight:700;">Interio<span style="color:#B9F26D;">Sync</span><span style="color:#B9F26D;">.</span></span>
 </td></tr>
 <tr><td style="padding:32px;">
   <h2 style="margin:0 0 12px;font-size:20px;line-height:28px;color:#1C211F;">${heading}</h2>

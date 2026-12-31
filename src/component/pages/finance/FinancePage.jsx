@@ -15,7 +15,7 @@ const columns = [
   { key: 'type', label: 'Type', render: (i) => titleCase(i.type) },
   { key: 'amount', label: 'Amount', type: 'money' },
   { key: 'paid', label: 'Paid', type: 'money' },
-  { key: 'balance', label: 'Balance', align: 'right', render: (i) => <span className="font-semibold text-ink">{fmtMoney((Number(i.amount) || 0) - (Number(i.paid) || 0))}</span> },
+  { key: 'balance', label: 'Balance', align: 'right', render: (i) => <span className="tabular-nums text-ink">{fmtMoney((Number(i.amount) || 0) - (Number(i.paid) || 0))}</span> },
   { key: 'status', label: 'Status', type: 'badge' },
   { key: 'dueDate', label: 'Due', type: 'date' },
 ];
@@ -54,8 +54,7 @@ export default function FinancePage() {
         })).filter((x) => x.value > 0);
         const recent = [...items]
           .sort((a, b) => String(a.date || a.dueDate || '').localeCompare(String(b.date || b.dueDate || '')))
-          .slice(-7)
-          .map((i) => Number(i.amount) || 0);
+          .slice(-7);
         return (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="card pattern-dark text-white p-5 min-h-[172px] flex flex-col">
@@ -81,7 +80,7 @@ export default function FinancePage() {
               </div>
               <div className="text-3xl font-bold text-ink tabular-nums leading-10 mt-1">{fmtShort(outstanding)}</div>
               <div className="text-xs text-muted">Unpaid balance across {items.length} invoices</div>
-              <div className="mt-auto pt-3"><MiniBars values={recent.length ? recent : [0]} tone="amber" /></div>
+              <div className="mt-auto pt-3"><MiniBars values={recent.length ? recent.map((i) => Number(i.amount) || 0) : [0]} labels={recent.map((i) => i.number || "Invoice")} formatValue={fmtShort} tone="amber" /></div>
             </div>
             <div className="card hover-lift p-5 min-h-[172px] flex items-center gap-5">
               <Donut segments={byStatus} size={112} centerValue={items.length} centerLabel="invoices" />

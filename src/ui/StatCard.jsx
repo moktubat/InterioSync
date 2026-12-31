@@ -3,7 +3,9 @@
 /*
  * KPI stat card (Round 4): taller, differentiated cards so importance
  * reads at a glance.
- *  - variant="hero"      dark patterned forest card (most important)
+ *  - variant="hero"      dark patterned forest card — pattern is used
+ *                        ONLY here (dashboard Active projects) and on the
+ *                        Finance Collected card, per Round 5 feedback
  *  - variant="attention" amber/red cue + "Needs attention" pill
  *  - variant="calm"      soft green "All clear" cue
  *  - default             white card
@@ -62,9 +64,6 @@ export function StatCard({
         attention ? 'border-warning/50' : ''
       }`}
     >
-      {attention && (
-        <span className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-warning via-accent to-warning" aria-hidden="true" />
-      )}
       <div className="flex items-start justify-between gap-3">
         <div className="text-sm font-medium text-secondary">{label}</div>
         {icon && (

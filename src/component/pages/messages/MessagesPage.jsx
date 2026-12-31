@@ -264,7 +264,7 @@ export default function MessagesPage() {
       <button
         onClick={() => openThread(t)}
         aria-current={isActive ? 'true' : undefined}
-        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-left cursor-pointer transition-all hover:-translate-y-px ${isActive ? 'pattern-dark text-white shadow-dropdown' : 'hover:bg-bg-hover'
+        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left cursor-pointer transition-colors duration-500 ${isActive ? 'bg-primary-800 text-white' : 'hover:bg-bg-hover'
           }`}
       >
         {t.kind === 'room' ? (
@@ -306,8 +306,8 @@ export default function MessagesPage() {
     const seen = !m.pending && seenByOthers.length > 0;
 
     const bubbleBase = own
-      ? 'pattern-dark text-on-primary rounded-[20px] rounded-br-md shadow-dropdown'
-      : 'bg-surface border border-line rounded-[20px] rounded-bl-md shadow-card';
+      ? 'bg-primary-800 text-on-primary rounded-lg rounded-br-md'
+      : 'bg-surface border border-line rounded-lg rounded-bl-md shadow-card';
     const bubble = `${bubbleBase} px-3 py-2 max-w-full sm:max-w-[78%]`;
 
     return (

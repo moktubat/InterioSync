@@ -47,9 +47,8 @@ function SidebarContent({ user, pathname, onNavigate, openTaskCount = 0 }) {
   return (
     <div className="flex flex-col h-full w-full">
       {/* Brand */}
-      <div className="flex items-center px-5 h-[72px] shrink-0">
-        <Logo size={40} sub="Studio workspace" />
-        <span className="ml-auto badge bg-accent text-on-accent shrink-0">Pro</span>
+      <div className="flex items-center px-5 h-16 shrink-0">
+        <Logo size={28} />
       </div>
 
       {/* Grouped navigation */}
@@ -61,7 +60,7 @@ function SidebarContent({ user, pathname, onNavigate, openTaskCount = 0 }) {
           if (items.length === 0) return null;
           return (
             <div key={group.label} className="mb-3 space-y-0.5">
-              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted px-3.5 pt-2 pb-1.5">
+              <div className="text-[13px] font-semibold text-muted px-3.5 pt-2 pb-1.5">
                 {group.label}
               </div>
               {items.map((m) => {
@@ -94,7 +93,7 @@ function SidebarContent({ user, pathname, onNavigate, openTaskCount = 0 }) {
 
       {/* User card */}
       <div className="p-3.5 shrink-0">
-        <div className="pattern-dark flex items-center gap-2.5 rounded-[20px] p-3 text-white shadow-dropdown">
+        <div className="bg-primary-800 flex items-center gap-2.5 rounded-lg p-3 text-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={user.avatar || '/images/av-1.png'} alt="" className="w-10 h-10 rounded-full ring-2 ring-accent/70" />
           <div className="min-w-0 flex-1">
@@ -203,7 +202,7 @@ function NotificationBell() {
                 <button
                   key={n._id}
                   onClick={() => openItem(n)}
-                  className="w-full flex items-start gap-2.5 px-3.5 py-2.5 text-left hover:bg-bg-hover transition-colors cursor-pointer"
+                  className="w-full flex items-start gap-2.5 px-3.5 py-2.5 text-left hover:bg-bg-hover transition-colors duration-500 cursor-pointer"
                 >
                   <span
                     className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${n.readAt ? 'bg-transparent' : 'bg-accent'}`}
@@ -336,7 +335,7 @@ export default function AppShell({ user, mode, children }) {
 
   return (
     <UserContext.Provider value={currentUser}>
-      <div className="flex h-dvh overflow-hidden bg-bg-main pattern-soft">
+      <div className="flex h-dvh overflow-hidden bg-bg-main">
         {/* Desktop sidebar */}
         <aside className="hidden md:flex w-sidebar shrink-0 bg-surface/90 backdrop-blur border-r border-line">
           <SidebarContent user={currentUser} pathname={pathname} openTaskCount={openTaskCount} />
@@ -355,7 +354,7 @@ export default function AppShell({ user, mode, children }) {
         {/* Right column */}
         <div className="flex-1 flex flex-col overflow-hidden min-w-0">
           {/* Topbar */}
-          <header className="h-[72px] shrink-0 bg-surface/85 backdrop-blur border-b border-line flex items-center gap-3 px-4 md:px-6">
+          <header className="h-16 shrink-0 bg-surface/85 backdrop-blur border-b border-line flex items-center gap-3 px-4 md:px-6">
             <button
               className="icon-btn md:hidden -ml-2"
               onClick={() => setNavOpen(true)}
@@ -366,14 +365,11 @@ export default function AppShell({ user, mode, children }) {
             </button>
 
             {activeModule && (
-              <span className="hidden sm:flex w-10 h-10 rounded-full bg-primary-100 text-primary-800 items-center justify-center shrink-0">
+              <span className="hidden sm:flex w-10 h-10 rounded-md bg-primary-100 text-primary-800 items-center justify-center shrink-0">
                 <Icon name={activeModule.icon} size={18} />
               </span>
             )}
-            <div className="min-w-0">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted leading-4">InterioSync</div>
-              <h1 className="text-md font-bold text-ink truncate leading-5">{title}</h1>
-            </div>
+            <h1 className="text-md font-bold text-ink truncate min-w-0">{title}</h1>
 
             <div className="ml-auto flex items-center gap-2">
               {/* Only warn when data is NOT being saved. A healthy backend
@@ -393,7 +389,7 @@ export default function AppShell({ user, mode, children }) {
                   onClick={() => setMenuOpen((v) => !v)}
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
-                  className="flex items-center gap-2 rounded-full border border-line bg-surface p-1 pr-3 hover:bg-bg-hover hover:-translate-y-px active:scale-[0.98] transition-all"
+                  className="flex items-center gap-2 rounded-md border border-line bg-surface p-1 pr-3 hover:bg-bg-hover transition-colors duration-500"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={currentUser.avatar || '/images/av-1.png'} alt="" className="w-8 h-8 rounded-full" />
@@ -420,7 +416,7 @@ export default function AppShell({ user, mode, children }) {
                       <button
                         onClick={() => { setMenuOpen(false); setProfileOpen(true); }}
                         role="menuitem"
-                        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-ink hover:bg-bg-hover transition-colors"
+                        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm font-medium text-ink hover:bg-bg-hover transition-colors duration-500"
                       >
                         <Icon name="id-card" size={18} className="text-muted" />
                         Profile settings
@@ -428,7 +424,7 @@ export default function AppShell({ user, mode, children }) {
                       <button
                         onClick={() => { setMenuOpen(false); setPasswordOpen(true); }}
                         role="menuitem"
-                        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-ink hover:bg-bg-hover transition-colors"
+                        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm font-medium text-ink hover:bg-bg-hover transition-colors duration-500"
                       >
                         <Icon name="lock" size={18} className="text-muted" />
                         Change password
@@ -440,7 +436,7 @@ export default function AppShell({ user, mode, children }) {
                       <button
                         onClick={logout}
                         role="menuitem"
-                        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-danger hover:bg-danger-soft transition-colors"
+                        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm font-medium text-danger hover:bg-danger-soft transition-colors duration-500"
                       >
                         <Icon name="log-out" size={18} />
                         Sign out

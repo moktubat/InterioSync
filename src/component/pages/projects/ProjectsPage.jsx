@@ -40,7 +40,7 @@ export default function ProjectsPage() {
       rowActions={user?.role === 'client' ? undefined : (p) => (
         <Link
           href={`/projects/${p._id}#cost-tracking`}
-          className="h-10 w-10 md:h-8 md:w-8 inline-flex items-center justify-center rounded-md bg-surface/95 backdrop-blur border border-line text-secondary hover:text-primary-800 hover:border-primary-400 transition-colors shadow-dropdown"
+          className="h-10 w-10 md:h-8 md:w-8 inline-flex items-center justify-center rounded-md bg-surface/95 backdrop-blur border border-line text-secondary hover:text-primary-800 hover:border-primary-400 transition-colors duration-500 shadow-dropdown"
           title="Cost tracking"
           aria-label="Cost tracking"
         >
@@ -48,7 +48,7 @@ export default function ProjectsPage() {
         </Link>
       )}
       cardRender={(p, { StageBadge, Progress }) => (
-        <div className="card h-full flex flex-col overflow-hidden group-hover/card:border-line-strong group-hover/card:shadow-dropdown transition-all">
+        <div className="card h-full flex flex-col overflow-hidden group-hover/card:border-line-strong group-hover/card:shadow-dropdown transition-all duration-500">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={p.coverImage || '/images/cover-living.webp'} alt="" className="h-44 sm:h-40 w-full object-cover" />
           <div className="p-4 sm:p-5 flex-1 flex flex-col">

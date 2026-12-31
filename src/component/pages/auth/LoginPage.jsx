@@ -83,14 +83,14 @@ export default function LoginPage({ demo = false }) {
   return (
     <div className="min-h-dvh flex bg-bg-main">
       {/* Brand panel */}
-      <div className="hidden lg:flex flex-col justify-between w-[44%] pattern-dark relative overflow-hidden p-10">
+      <div className="hidden lg:flex flex-col justify-between w-[44%] bg-primary-800 relative overflow-hidden p-10">
         {/* Ambient glows */}
         <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-primary-600/40 blur-3xl" aria-hidden="true" />
         <div className="absolute bottom-24 -right-32 w-[28rem] h-[28rem] rounded-full bg-accent/15 blur-3xl" aria-hidden="true" />
         <div className="absolute top-1/3 left-1/4 w-64 h-64 rounded-full bg-primary-500/20 blur-2xl" aria-hidden="true" />
 
         <div className="relative flex items-center gap-3">
-          <Logo size={44} tone="light" sub="Studio workspace" />
+          <Logo size={30} tone="light" />
         </div>
 
         <div className="relative">
@@ -119,7 +119,7 @@ export default function LoginPage({ demo = false }) {
       <div className="flex-1 flex items-center justify-center p-6 overflow-y-auto">
         <div className="w-full max-w-[480px] py-8">
           <div className="flex items-center gap-3 mb-6 lg:hidden">
-            <Logo size={42} sub="Studio workspace" />
+            <Logo size={30} />
           </div>
 
           <h2 className="text-2xl font-bold text-ink">Sign in</h2>
@@ -202,7 +202,7 @@ export default function LoginPage({ demo = false }) {
                       key={r.id}
                       onClick={() => demoLogin(r.id)}
                       disabled={isSubmitting || !!busyRole}
-                      className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 py-2.5 text-left hover:border-primary-400 hover:bg-primary-100/60 hover:-translate-y-0.5 hover:shadow-dropdown active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
+                      className="flex items-center gap-2.5 rounded-lg border border-line bg-surface px-3 py-2.5 text-left hover:border-primary-400 hover:bg-primary-100/60 hover:shadow-dropdown transition-all duration-500 disabled:opacity-50 cursor-pointer"
                     >
                       <span className="w-9 h-9 rounded-md icon-tile flex items-center justify-center shrink-0">
                         <Icon name={ROLE_ICONS[r.id]} size={20} />

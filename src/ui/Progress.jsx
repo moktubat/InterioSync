@@ -15,7 +15,7 @@ export function Progress({ value = 0 }) {
       aria-valuemax={100}
     >
       <div
-        className="h-full rounded-full bg-gradient-to-r from-primary-700 via-primary-600 to-accent transition-[width] duration-500"
+        className="h-full rounded-full bg-primary-700 transition-[width] duration-500"
         style={{ width: v + '%' }}
       />
     </div>

@@ -1,13 +1,14 @@
 'use client';
 
 /*
- * InterioSync logo — "IS" monogram.
- * A deep forest-green rounded tile with a subtle diagonal pattern, a
- * lime "I" pillar and a white "S" curve: the pillar + curve echo a
- * room corner / floor-plan line, fitting an interior-studio product.
+ * InterioSync logo — full wordmark lockup (Round 5).
+ * A compact solid forest tile (lime pillar + white curve, no pattern)
+ * beside the full "InterioSync" wordmark with a lime full-stop.
  * `tone="light"` renders the wordmark for dark backgrounds.
+ * The compact tile alone is only used where a full logo cannot fit
+ * (favicon / app icon assets live in public/ and src/app/icon.svg).
  */
-export function LogoMark({ size = 36, className = '' }) {
+export function LogoMark({ size = 28, className = '' }) {
   return (
     <svg
       width={size}
@@ -17,17 +18,7 @@ export function LogoMark({ size = 36, className = '' }) {
       aria-label="InterioSync"
       className={className}
     >
-      <defs>
-        <linearGradient id="is-tile" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#124734" />
-          <stop offset="100%" stopColor="#062a1f" />
-        </linearGradient>
-        <pattern id="is-stripes" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-          <rect width="2" height="9" fill="rgba(255,255,255,0.07)" />
-        </pattern>
-      </defs>
-      <rect width="64" height="64" rx="18" fill="url(#is-tile)" />
-      <rect width="64" height="64" rx="18" fill="url(#is-stripes)" />
+      <rect width="64" height="64" rx="14" fill="#0a3d2c" />
       {/* I — lime pillar */}
       <rect x="15" y="17" width="7.5" height="30" rx="3.75" fill="#b9f26d" />
       {/* S — white curve */}
@@ -43,26 +34,20 @@ export function LogoMark({ size = 36, className = '' }) {
   );
 }
 
-export default function Logo({ size = 36, tone = 'dark', showWordmark = true, sub }) {
+export default function Logo({ size = 28, tone = 'dark', showWordmark = true }) {
   const light = tone === 'light';
   return (
-    <span className="inline-flex items-center gap-2.5 min-w-0">
-      <LogoMark size={size} className="shrink-0 drop-shadow-sm" />
+    <span className="inline-flex items-center gap-2 min-w-0">
+      <LogoMark size={size} className="shrink-0" />
       {showWordmark && (
-        <span className="min-w-0">
-          <span
-            className={`block font-bold tracking-tight leading-5 truncate ${
-              light ? 'text-white' : 'text-ink'
-            }`}
-            style={{ fontSize: Math.max(15, size * 0.46) }}
-          >
-            Interio<span className={light ? 'text-accent' : 'text-primary-600'}>Sync</span>
-          </span>
-          {sub && (
-            <span className={`block text-xs leading-tight truncate ${light ? 'text-white/60' : 'text-muted'}`}>
-              {sub}
-            </span>
-          )}
+        <span
+          className={`font-bold tracking-tight leading-none truncate ${
+            light ? 'text-white' : 'text-ink'
+          }`}
+          style={{ fontSize: Math.max(16, size * 0.66) }}
+        >
+          Interio<span className={light ? 'text-accent' : 'text-primary-600'}>Sync</span>
+          <span className="text-accent" aria-hidden="true">.</span>
         </span>
       )}
     </span>

@@ -28,7 +28,7 @@ export function Modal({ open, title, subtitle, onClose, children, wide, footer }
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`card w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} max-h-[88vh] flex flex-col shadow-overlay outline-none rounded-[24px] overflow-hidden`}
+        className={`card w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} max-h-[88vh] flex flex-col shadow-overlay outline-none overflow-hidden`}
       >
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3 border-b border-line-soft">
           <div className="min-w-0">
@@ -40,7 +40,7 @@ export function Modal({ open, title, subtitle, onClose, children, wide, footer }
           </button>
         </div>
         <div className="px-5 py-4 overflow-y-auto">{children}</div>
-        {footer && <div className="px-5 py-3.5 border-t border-line-soft bg-bg-inner rounded-b-[24px]">{footer}</div>}
+        {footer && <div className="px-5 py-3.5 border-t border-line-soft bg-bg-inner rounded-b-lg">{footer}</div>}
       </div>
     </div>
   );

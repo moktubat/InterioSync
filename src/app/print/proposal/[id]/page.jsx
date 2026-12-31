@@ -44,7 +44,7 @@ export default async function PrintProposalPage({ params }) {
 
       {proposal.notes && (
         <div className="mt-8">
-          <div className="text-xs font-semibold text-muted uppercase tracking-wide">Notes</div>
+          <div className="text-xs font-semibold text-muted">Notes</div>
           <p className="text-sm text-secondary mt-1.5 whitespace-pre-wrap">{proposal.notes}</p>
         </div>
       )}

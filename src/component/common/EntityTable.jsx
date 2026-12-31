@@ -16,7 +16,10 @@ import { fmtDate, fmtMoney, tidy } from '@/utils/format';
 /*
  * Reusable list page: table or cards, search, add/edit/delete with
  * permission checks. `fields` drive the create/edit form.
+ * Long lists paginate client-side at 25 records per page (Round 5);
+ * search always runs across the full dataset and resets to page 1.
  */
+const PAGE_SIZE = 25;
 export default function EntityTable({
   entity,
   module,
@@ -37,6 +40,7 @@ export default function EntityTable({
   const user = useContext(UserContext);
   const [items, setItems] = useState(null);
   const [q, setQ] = useState('');
+  const [page, setPage] = useState(1);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [options, setOptions] = useState({});
@@ -79,6 +83,84 @@ export default function EntityTable({
     return items.filter((i) => JSON.stringify(i).toLowerCase().includes(s));
   }, [items, q]);
 
+  const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paged = shown.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const rangeStart = shown.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(shown.length, safePage * PAGE_SIZE);
+
+  // Clamp the page when the dataset shrinks (delete / filter).
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
+  function pageNumbers() {
+    if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1);
+    const windowPages = [1, safePage - 1, safePage, safePage + 1, totalPages]
+      .filter((n, i, arr) => n >= 1 && n <= totalPages && arr.indexOf(n) === i)
+      .sort((a, b) => a - b);
+    const out = [];
+    windowPages.forEach((n, i) => {
+      if (i > 0 && n - windowPages[i - 1] > 1) out.push('…');
+      out.push(n);
+    });
+    return out;
+  }
+
+  const pagination = (
+    <div className="px-4 py-3 border-t border-line-soft bg-bg-inner text-xs text-muted flex flex-wrap items-center gap-3">
+      <span>
+        Showing <span className="font-semibold text-secondary tabular-nums">{rangeStart}–{rangeEnd}</span> of{' '}
+        <span className="font-semibold text-secondary tabular-nums">{shown.length}</span> records
+        {q && shown.length !== (items || []).length && (
+          <span className="text-secondary"> · filtered by “{q}”</span>
+        )}
+      </span>
+      {totalPages > 1 && (
+        <nav className="ml-auto flex items-center gap-1" aria-label="Pagination">
+          <button
+            type="button"
+            onClick={() => setPage((v) => Math.max(1, v - 1))}
+            disabled={safePage === 1}
+            aria-label="Previous page"
+            className="btn btn-secondary btn-sm px-2.5 disabled:opacity-40"
+          >
+            <Icon name="arrow-left" size={14} /> Prev
+          </button>
+          {pageNumbers().map((n, i) =>
+            n === '…' ? (
+              <span key={`gap-${i}`} className="px-1 text-muted" aria-hidden="true">…</span>
+            ) : (
+              <button
+                key={n}
+                type="button"
+                onClick={() => setPage(n)}
+                aria-label={`Page ${n}`}
+                aria-current={n === safePage ? 'page' : undefined}
+                className={`h-8 min-w-8 px-2 rounded-md text-xs font-semibold tabular-nums cursor-pointer transition-colors duration-500 ${
+                  n === safePage
+                    ? 'bg-primary-800 text-white'
+                    : 'text-secondary hover:bg-bg-hover hover:text-ink'
+                }`}
+              >
+                {n}
+              </button>
+            ),
+          )}
+          <button
+            type="button"
+            onClick={() => setPage((v) => Math.min(totalPages, v + 1))}
+            disabled={safePage === totalPages}
+            aria-label="Next page"
+            className="btn btn-secondary btn-sm px-2.5 disabled:opacity-40"
+          >
+            Next <Icon name="arrow-right" size={14} />
+          </button>
+        </nav>
+      )}
+    </div>
+  );
+
   if (!user) return null;
   if (!canV) {
     return (
@@ -111,13 +193,20 @@ export default function EntityTable({
     const v = item[col.key];
     if (col.type === 'badge') return <Badge value={v} />;
     if (col.type === 'stage') return <StageBadge stage={v} />;
-    if (col.type === 'money') return <span className="tabular-nums font-medium text-ink">{fmtMoney(v)}</span>;
+    if (col.type === 'money') return <span className="tabular-nums text-ink">{fmtMoney(v)}</span>;
     if (col.type === 'date') return <span className="whitespace-nowrap">{fmtDate(v)}</span>;
     if (col.type === 'option') {
       const found = (options[col.optionEntity] || []).find((o) => o.value === v);
-      return <span className={`block ${col.optionEntity === 'projects' ? 'min-w-[136px]' : 'min-w-[84px]'}`}>{found ? tidy(found.label) : v || '—'}</span>;
+      const label = found ? tidy(found.label) : v || '—';
+      return <span className="block truncate max-w-[200px]" title={String(label).length > 28 ? String(label) : undefined}>{label}</span>;
     }
-    return v == null || v === '' ? <span className="text-disabled">—</span> : tidy(String(v));
+    if (v == null || v === '') return <span className="text-disabled">—</span>;
+    const text = tidy(String(v));
+    return (
+      <span className="block truncate max-w-[280px]" title={text.length > 42 ? text : undefined}>
+        {text}
+      </span>
+    );
   }
 
   return (
@@ -138,10 +227,10 @@ export default function EntityTable({
             <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
             <input
               value={q}
-              onChange={(e) => setQ(e.target.value)}
+              onChange={(e) => { setQ(e.target.value); setPage(1); }}
               placeholder="Search…"
               aria-label={`Search ${title || 'records'}`}
-              className="input sm:w-64 pl-9 rounded-full bg-surface shadow-card"
+              className="input sm:w-64 pl-9 bg-surface"
             />
           </div>
           {canE && (
@@ -204,22 +293,23 @@ export default function EntityTable({
           )}
         </div>
       ) : view === 'cards' ? (
-        <div className={`grid ${cardGrid} gap-4`}>
-          {shown.map((item) => {
+        <div>
+        <div key={`${safePage}-${q}`} className={`grid ${cardGrid} gap-4 fade-swap`}>
+          {paged.map((item) => {
             const inner = cardRender ? cardRender(item, { Badge, StageBadge, Progress, Icon }) : null;
             const body = linkTo ? <Link href={linkTo(item)} className="block h-full rounded-lg">{inner}</Link> : inner;
             return (
               <div key={item._id} className="group/card relative h-full">
                 {body}
                 {(canE || rowActions) && (
-                  <div className="absolute top-2.5 right-2.5 flex gap-1 md:opacity-0 pointer-coarse:opacity-100 group-hover/card:opacity-100 focus-within:opacity-100 transition-opacity">
+                  <div className="absolute top-2.5 right-2.5 flex gap-1 md:opacity-0 pointer-coarse:opacity-100 group-hover/card:opacity-100 focus-within:opacity-100 transition-opacity duration-500">
                     {rowActions && rowActions(item)}
                     {canE && (<>
                     <button
                       onClick={() => openEdit(item)}
                       aria-label="Edit"
                       title="Edit"
-                      className="h-10 w-10 md:h-9 md:w-9 inline-flex items-center justify-center rounded-full bg-surface/95 cursor-pointer backdrop-blur border border-line text-secondary hover:text-primary-800 hover:border-primary-400 transition-colors shadow-dropdown"
+                      className="h-10 w-10 md:h-9 md:w-9 inline-flex items-center justify-center rounded-md bg-surface/95 cursor-pointer backdrop-blur border border-line text-secondary hover:text-primary-800 hover:border-primary-400 transition-colors duration-500 shadow-dropdown"
                     >
                       <Icon name="pencil" size={16} />
                     </button>
@@ -227,7 +317,7 @@ export default function EntityTable({
                       onClick={() => remove(item)}
                       aria-label="Delete"
                       title="Delete"
-                      className="h-10 w-10 md:h-9 md:w-9 inline-flex items-center justify-center rounded-full bg-surface/95 cursor-pointer backdrop-blur border border-line text-secondary hover:text-danger hover:border-danger/40 transition-colors shadow-dropdown"
+                      className="h-10 w-10 md:h-9 md:w-9 inline-flex items-center justify-center rounded-md bg-surface/95 cursor-pointer backdrop-blur border border-line text-secondary hover:text-danger hover:border-danger/40 transition-colors duration-500 shadow-dropdown"
                     >
                       <Icon name="trash" size={16} />
                     </button>
@@ -238,24 +328,26 @@ export default function EntityTable({
             );
           })}
         </div>
+        <div className="card mt-4 overflow-hidden">{pagination}</div>
+        </div>
       ) : (
         <div className="card overflow-hidden">
           <div className="overflow-x-auto">
             <table className={`w-full table-pin ${canE || rowActions ? 'table-actions' : ''}`} style={{ minWidth: Math.max(680, (columns.length + 1) * 100) }}>
-              <thead className="bg-bg-inner/95 backdrop-blur border-b border-line sticky top-0 z-10">
+              <thead className="bg-bg-inner border-b border-line sticky top-0 z-10">
                 <tr>
                   {columns.map((c) => <th key={c.key} scope="col" className={`th ${isRight(c) ? 'text-right' : ''}`}>{c.label}</th>)}
                   {(canE || rowActions) && <th scope="col" className="th text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line-soft">
-                {shown.map((item) => {
+              <tbody key={`${safePage}-${q}`} className="divide-y divide-line-soft fade-swap">
+                {paged.map((item) => {
                   const nameCell = renderCell(item, columns[0]);
                   const firstCell = linkTo
-                    ? <Link href={linkTo(item)} className="font-semibold text-primary-800 hover:text-primary-700 hover:underline underline-offset-2">{nameCell}</Link>
-                    : <span className="font-semibold text-ink">{nameCell}</span>;
+                    ? <Link href={linkTo(item)} className="font-medium text-primary-800 hover:text-primary-700 hover:underline underline-offset-2">{nameCell}</Link>
+                    : <span className="font-medium text-ink">{nameCell}</span>;
                   return (
-                    <tr key={item._id} className="hover:bg-primary-100/50 transition-colors">
+                    <tr key={item._id} className="hover:bg-bg-hover transition-colors duration-500">
                       <td className="td">
                         {rowIcon || rowImage ? (
                           <div className="flex items-center gap-3">
@@ -303,12 +395,7 @@ export default function EntityTable({
               </tbody>
             </table>
           </div>
-          <div className="px-4 py-3 border-t border-line-soft bg-bg-inner rounded-b-[20px] text-xs text-muted flex items-center justify-between">
-            <span>Showing {shown.length} of {items.length} records</span>
-            {q && shown.length !== items.length && (
-              <span className="text-secondary">filtered by “{q}”</span>
-            )}
-          </div>
+          {pagination}
         </div>
       )}
 

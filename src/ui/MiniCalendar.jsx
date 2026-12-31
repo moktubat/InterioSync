@@ -96,10 +96,10 @@ export default function MiniCalendar() {
 
       <div className="grid grid-cols-7 gap-1 text-center">
         {WEEKDAYS.map((d) => (
-          <div key={d} className="text-[11px] font-bold uppercase tracking-wide text-muted py-1">{d}</div>
+          <div key={d} className="text-xs font-semibold text-muted py-1">{d}</div>
         ))}
         {days === null
-          ? [...Array(35)].map((_, i) => <Skeleton key={i} className="aspect-square rounded-full" />)
+          ? [...Array(35)].map((_, i) => <Skeleton key={i} className="aspect-square w-full max-w-11 mx-auto rounded-full" />)
           : cells.map((cell, i) => {
               if (!cell) return <span key={i} aria-hidden="true" />;
               const isToday = cell.key === todayKey;
@@ -110,7 +110,7 @@ export default function MiniCalendar() {
                   onClick={() => setSelected(cell.key)}
                   aria-pressed={isSelected}
                   aria-label={`${cell.day}${cell.chips.length ? `, ${cell.chips.length} item${cell.chips.length > 1 ? 's' : ''}` : ''}`}
-                  className={`relative aspect-square rounded-full text-sm font-semibold inline-flex flex-col items-center justify-center transition-all duration-200 cursor-pointer hover:-translate-y-0.5 active:scale-95 ${
+                  className={`relative aspect-square w-full max-w-11 mx-auto rounded-full text-sm font-semibold inline-flex flex-col items-center justify-center transition-colors duration-500 cursor-pointer ${
                     isSelected && !isToday
                       ? 'bg-primary-800 text-white shadow-dropdown'
                       : isToday
@@ -144,7 +144,7 @@ export default function MiniCalendar() {
               <li key={`a-${j}`}>
                 <Link
                   href={chip.link}
-                  className="flex items-center gap-2.5 rounded-2xl bg-bg-inner border border-line-soft px-3 py-2.5 hover:border-primary-400 hover:-translate-y-px hover:shadow-dropdown transition-all"
+                  className="flex items-center gap-2.5 rounded-md bg-bg-inner border border-line-soft px-3 py-2.5 hover:border-primary-400 transition-colors duration-500"
                 >
                   <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${TONE_DOT[chip.tone] || TONE_DOT.neutral}`} aria-hidden="true" />
                   <span className="text-sm font-medium text-ink truncate">{chip.label}</span>
@@ -157,7 +157,7 @@ export default function MiniCalendar() {
                 <li key={`u-${j}`}>
                   <Link
                     href={chip.link}
-                    className="flex items-center gap-2.5 rounded-2xl bg-bg-inner border border-line-soft px-3 py-2.5 hover:border-primary-400 hover:-translate-y-px hover:shadow-dropdown transition-all"
+                    className="flex items-center gap-2.5 rounded-md bg-bg-inner border border-line-soft px-3 py-2.5 hover:border-primary-400 transition-colors duration-500"
                   >
                     <span className="badge bg-primary-100 text-primary-800 shrink-0">
                       {new Date(`${chip.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}

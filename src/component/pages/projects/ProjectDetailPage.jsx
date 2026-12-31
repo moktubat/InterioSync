@@ -33,7 +33,7 @@ function Section({ icon, title, count, children, action }) {
     <div className="card">
       <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-line-soft">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-9 h-9 rounded-full bg-primary-100 text-primary-800 inline-flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 rounded-md bg-primary-100 text-primary-800 inline-flex items-center justify-center shrink-0">
             <Icon name={icon} size={18} />
           </span>
           <h3 className="text-md font-bold text-ink truncate">{title}</h3>
@@ -50,7 +50,7 @@ function Section({ icon, title, count, children, action }) {
 
 function Row({ icon, main, meta, right, badge }) {
   return (
-    <div className="flex items-center gap-3 py-3 px-2 -mx-2 rounded-2xl border-b border-line-soft last:border-0 hover:bg-primary-100/40 transition-colors">
+    <div className="flex items-center gap-3 py-3 px-2 -mx-2 rounded-lg border-b border-line-soft last:border-0 hover:bg-primary-100/40 transition-colors duration-500">
       {icon && (
         <span className="w-9 h-9 rounded-md icon-tile flex items-center justify-center shrink-0">
           <Icon name={icon} size={20} />
@@ -182,7 +182,7 @@ export default function ProjectDetailPage() {
 
   return (
     <div className="space-y-5">
-      <button onClick={() => router.push('/projects')} className="inline-flex items-center gap-1.5 text-sm font-medium text-secondary hover:text-ink transition-colors">
+      <button onClick={() => router.push('/projects')} className="inline-flex items-center gap-1.5 text-sm font-medium text-secondary hover:text-ink transition-colors duration-500">
         <Icon name="arrow-left" size={18} />
         Back to projects
       </button>
@@ -230,21 +230,21 @@ export default function ProjectDetailPage() {
           <div className={`grid grid-cols-2 ${isClient ? 'lg:grid-cols-2' : 'lg:grid-cols-4'} gap-3 sm:gap-4 mt-5`}>
             {!isClient && (
               <>
-                <div className="pattern-dark rounded-[20px] px-4 py-3.5 text-white">
+                <div className="bg-primary-800 rounded-lg px-4 py-3.5 text-white">
                   <div className="text-sm font-medium text-white/70">Budget</div>
                   <div className="text-xl font-bold tabular-nums mt-0.5">{fmtShort(p.budget)}</div>
                 </div>
-                <div className="rounded-[20px] bg-bg-inner border border-line-soft px-4 py-3.5 hover:border-primary-300 transition-colors">
+                <div className="rounded-lg bg-bg-inner border border-line-soft px-4 py-3.5 hover:border-primary-300 transition-colors duration-500">
                   <div className="text-sm font-medium text-secondary">Spent</div>
                   <div className="text-lg font-bold text-ink tabular-nums mt-0.5">{fmtShort(p.spent)}</div>
                 </div>
               </>
             )}
-            <div className="rounded-[20px] bg-bg-inner border border-line-soft px-4 py-3.5 hover:border-primary-300 transition-colors">
+            <div className="rounded-lg bg-bg-inner border border-line-soft px-4 py-3.5 hover:border-primary-300 transition-colors duration-500">
               <div className="text-sm font-medium text-secondary">Timeline</div>
               <div className="text-sm font-semibold text-ink mt-1.5 flex flex-wrap gap-x-1.5"><span className="whitespace-nowrap">{fmtDate(p.startDate)} →</span><span className="whitespace-nowrap">{fmtDate(p.dueDate)}</span></div>
             </div>
-            <div className="rounded-[20px] bg-bg-inner border border-line-soft px-4 py-3.5 hover:border-primary-300 transition-colors">
+            <div className="rounded-lg bg-bg-inner border border-line-soft px-4 py-3.5 hover:border-primary-300 transition-colors duration-500">
               <div className="text-sm font-medium text-secondary">Progress</div>
               <div className="flex items-center gap-3 mt-1.5">
                 <div className="flex-1"><Progress value={p.progress} /></div>
@@ -273,7 +273,7 @@ export default function ProjectDetailPage() {
             {data.designs.length === 0 ? <Empty /> : (
               <div className="grid grid-cols-2 gap-3 py-3">
                 {data.designs.map((d) => (
-                  <div key={d._id} className="rounded-md border border-line overflow-hidden hover:border-line-strong transition-colors">
+                  <div key={d._id} className="rounded-md border border-line overflow-hidden hover:border-line-strong transition-colors duration-500">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={d.image || '/images/design-moodboard.webp'} alt="" className="h-28 w-full object-cover" />
                     <div className="p-3">
@@ -530,7 +530,7 @@ export default function ProjectDetailPage() {
                   {' · '}paid <strong className="text-ink tabular-nums">{fmtMoney(data.budgetReport.totals.paid)}</strong>
                 </p>
                 {/* Budget vs actual — estimated (track) vs committed (fill) */}
-                <div className="space-y-3 mb-5 rounded-[20px] bg-bg-inner border border-line-soft p-4">
+                <div className="space-y-3 mb-5 rounded-lg bg-bg-inner border border-line-soft p-4">
                   {data.budgetReport.categories.map((c) => {
                     const pct = c.estimated > 0 ? Math.min(100, Math.round((c.committed / c.estimated) * 100)) : 0;
                     const over = c.committed > c.estimated;
@@ -544,7 +544,7 @@ export default function ProjectDetailPage() {
                         </div>
                         <div className="h-2.5 rounded-full bg-neutral-soft overflow-hidden" role="img" aria-label={`${c.category}: ${pct}% of estimate committed`}>
                           <div
-                            className={`h-full rounded-full transition-[width] duration-500 ${over ? 'bg-danger' : 'bg-gradient-to-r from-primary-700 to-accent'}`}
+                            className={`h-full rounded-full transition-[width] duration-500 ${over ? 'bg-danger' : 'bg-primary-700'}`}
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -571,7 +571,7 @@ export default function ProjectDetailPage() {
                         const near = !over && c.estimated > 0 && c.committed >= c.estimated * 0.95;
                         const tone = over ? 'text-danger' : near ? 'text-warning' : 'text-secondary';
                         return (
-                          <tr key={c.category} className="hover:bg-bg-hover transition-colors">
+                          <tr key={c.category} className="hover:bg-bg-hover transition-colors duration-500">
                             <td className="td font-medium text-ink">{c.category}</td>
                             <td className="td text-right tabular-nums">{fmtMoney(c.estimated)}</td>
                             <td className="td text-right tabular-nums">{fmtMoney(c.committed)}</td>
@@ -583,7 +583,7 @@ export default function ProjectDetailPage() {
                         );
                       })}
                       {data.budgetReport.unmatched.committed > 0 && (
-                        <tr className="hover:bg-bg-hover transition-colors">
+                        <tr className="hover:bg-bg-hover transition-colors duration-500">
                           <td className="td font-medium text-ink">
                             Unmatched purchase orders
                             <span className="text-xs text-muted"> ({data.budgetReport.unmatched.count})</span>

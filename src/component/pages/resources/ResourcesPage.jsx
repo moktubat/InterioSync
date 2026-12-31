@@ -26,7 +26,7 @@ export default function ResourcesPage() {
       addLabel="resource"
       fields={fields}
       cardRender={(r) => (
-        <div className="card h-full p-4 sm:p-5 group-hover/card:border-line-strong group-hover/card:shadow-dropdown transition-all">
+        <div className="card h-full p-4 sm:p-5 group-hover/card:border-line-strong group-hover/card:shadow-dropdown transition-all duration-500">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-md flex items-center justify-center shrink-0 icon-tile">
               <Icon name={RESOURCE_ICONS[r.type] || 'folder'} size={20} />

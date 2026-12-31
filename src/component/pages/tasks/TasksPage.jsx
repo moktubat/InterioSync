@@ -330,9 +330,9 @@ export default function TasksPage() {
                 key={f.key}
                 onClick={() => { setStatusFilter(f.key); setDueFilter(null); }}
                 aria-pressed={statusFilter === f.key && !dueFilter}
-                className={`badge h-8 px-3 text-xs font-semibold transition-all cursor-pointer hover:-translate-y-px active:scale-95 ${
+                className={`badge h-8 px-3 text-xs font-semibold transition-colors duration-500 cursor-pointer ${
                   statusFilter === f.key && !dueFilter
-                    ? 'bg-primary-800 text-white shadow-dropdown'
+                    ? 'bg-primary-800 text-white'
                     : 'bg-neutral-soft text-neutral-strong hover:bg-bg-hover'
                 }`}
               >
@@ -391,7 +391,7 @@ export default function TasksPage() {
         </div>
 
         {statusError && (
-          <div role="alert" className="mx-5 mt-3 flex items-center gap-2 rounded-2xl bg-danger-soft text-danger px-3.5 py-2.5 text-sm font-medium">
+          <div role="alert" className="mx-5 mt-3 flex items-center gap-2 rounded-md bg-danger-soft text-danger px-3.5 py-2.5 text-sm font-medium">
             <Icon name="x" size={16} className="shrink-0" />
             {statusError}
             <button className="ml-auto font-semibold underline underline-offset-2 cursor-pointer" onClick={() => setStatusError('')}>
@@ -401,7 +401,7 @@ export default function TasksPage() {
         )}
 
         {view === 'kanban' && data && (
-          <div className="px-5 py-4">
+          <div key={`kanban-${scope}-${dueFilter || ''}`} className="px-5 py-4 fade-swap">
             {boardVisible.length === 0 ? (
               <Empty
                 icon="tasks"
@@ -424,7 +424,7 @@ export default function TasksPage() {
                       onDragOver={(e) => { e.preventDefault(); setDropCol(col.key); }}
                       onDragLeave={() => setDropCol((c) => (c === col.key ? null : c))}
                       onDrop={(e) => { e.preventDefault(); onDropColumn(col.key); }}
-                      className={`kanban-col rounded-[20px] border border-line bg-bg-inner/70 p-3 min-h-40 ${dropCol === col.key ? 'kanban-col-drop' : ''}`}
+                      className={`kanban-col rounded-lg border border-line bg-bg-inner/70 p-3 min-h-40 ${dropCol === col.key ? 'kanban-col-drop' : ''}`}
                     >
                       <header className="flex items-center gap-2 px-1.5 pb-3">
                         <span className={`h-2.5 w-2.5 rounded-full ${col.dot}`} aria-hidden="true" />
@@ -522,7 +522,7 @@ export default function TasksPage() {
           </div>
         )}
 
-        <div className={`px-5 py-2 ${view === 'kanban' && data ? 'hidden' : ''}`}>
+        <div key={`list-${scope}-${statusFilter}-${dueFilter || ''}`} className={`px-5 py-2 fade-swap ${view === 'kanban' && data ? 'hidden' : ''}`}>
           {!data ? (
             <div className="py-2 space-y-3" aria-label="Loading tasks">
               {[0, 1, 2, 3].map((i) => (
@@ -563,7 +563,7 @@ export default function TasksPage() {
               return (
                 <div
                   key={t._id}
-                  className="flex flex-wrap items-center gap-3 py-3 px-2 -mx-2 rounded-2xl border-b border-line-soft last:border-0 hover:bg-primary-100/40 transition-colors"
+                  className="flex flex-wrap items-center gap-3 py-3 px-2 -mx-2 rounded-md border-b border-line-soft last:border-0 hover:bg-bg-hover transition-colors duration-500"
                 >
                   {assignee ? (
                     // eslint-disable-next-line @next/next/no-img-element

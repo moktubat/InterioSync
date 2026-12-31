@@ -84,9 +84,9 @@
 
   /* RADIUS */
   --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 24px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
   --radius-full: 999px;
 
   /* LAYOUT */
@@ -103,8 +103,8 @@
   --shadow-overlay: 0 24px 48px -12px rgba(28, 33, 31, 0.18);
 
   /* MOTION */
-  --transition-fast: 150ms ease;
-  --transition-normal: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-normal: 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme {
@@ -269,33 +269,21 @@
       repeating-linear-gradient(135deg, rgba(255,255,255,0.055) 0 2px, transparent 2px 14px),
       linear-gradient(145deg, var(--primary-700), var(--primary-900));
   }
-  .pattern-lime {
-    background-color: var(--accent);
-    background-image:
-      repeating-linear-gradient(135deg, rgba(10,61,44,0.10) 0 2px, transparent 2px 14px),
-      linear-gradient(145deg, #cdf79a, var(--accent));
-  }
-  .pattern-soft {
-    background-image:
-      radial-gradient(90% 120% at 100% 0%, rgba(185,242,109,0.20), transparent 55%),
-      repeating-linear-gradient(135deg, rgba(10,61,44,0.035) 0 2px, transparent 2px 16px);
-  }
   .hover-lift:hover {
-    transform: translateY(-3px);
+    transform: translateY(-1px);
     box-shadow: var(--shadow-raised);
     border-color: var(--primary-300);
   }
-  .hover-lift:active { transform: translateY(-1px) scale(0.995); }
 
   /* Quiet frame behind an icon */
   .icon-tile {
     @apply bg-bg-inner text-primary-800 border border-line;
-    border-radius: 14px;
+    border-radius: 10px;
   }
 
   /* Buttons */
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 h-10 text-sm font-semibold select-none;
+    @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-4 h-10 text-sm font-semibold select-none;
     transition:
       background-color var(--transition-fast),
       color var(--transition-fast),
@@ -304,14 +292,11 @@
       transform var(--transition-fast),
       opacity var(--transition-fast);
   }
-  .btn:hover { transform: translateY(-1px); }
-  .btn:active { transform: translateY(0) scale(0.98); }
   .btn:disabled {
     @apply opacity-55 pointer-events-none;
   }
   .btn-primary {
     @apply bg-primary text-on-primary hover:bg-primary-hover;
-    background-image: linear-gradient(145deg, var(--primary-700), var(--primary-900));
     box-shadow:
       0 1px 2px rgba(20, 36, 28, 0.24),
       inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -329,12 +314,12 @@
     @apply bg-danger-soft text-danger hover:bg-danger-soft-hover;
   }
   .btn-sm {
-    @apply h-8 px-3.5 text-xs rounded-full;
+    @apply h-8 px-3.5 text-xs rounded-md;
   }
 
   /* Square icon-only button */
   .icon-btn {
-    @apply inline-flex items-center justify-center h-9 w-9 rounded-full text-secondary;
+    @apply inline-flex items-center justify-center h-9 w-9 rounded-md text-secondary;
     transition:
       background-color var(--transition-fast),
       color var(--transition-fast),
@@ -342,13 +327,11 @@
   }
   .icon-btn:hover {
     @apply bg-bg-hover text-ink;
-    transform: translateY(-1px);
   }
-  .icon-btn:active { transform: scale(0.94); }
 
   /* Form controls */
   .input {
-    @apply h-10 w-full rounded-xl border border-line-strong bg-surface px-3.5 text-sm text-ink placeholder:text-muted;
+    @apply h-10 w-full rounded-md border border-line-strong bg-surface px-3.5 text-sm text-ink placeholder:text-muted;
     transition:
       border-color var(--transition-fast),
       box-shadow var(--transition-fast);
@@ -380,15 +363,15 @@
 
   /* Badges — strong text on a soft tint */
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 h-[24px] text-xs font-semibold whitespace-nowrap;
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 h-[24px] text-xs font-medium whitespace-nowrap;
   }
 
   /* Table primitives */
   .th {
-    @apply px-3 first:pl-5 last:pr-5 h-11 text-left text-xs font-semibold uppercase tracking-wide text-secondary whitespace-nowrap;
+    @apply px-3 first:pl-4 last:pr-4 h-10 text-left text-xs font-semibold text-muted whitespace-nowrap;
   }
   .td {
-    @apply px-3 first:pl-5 last:pr-5 py-3.5 text-sm text-secondary align-middle;
+    @apply px-3 first:pl-4 last:pr-4 py-3 text-sm text-secondary align-middle;
   }
 
   /* Nav item */
@@ -402,20 +385,14 @@
   }
   .nav-item:hover {
     @apply bg-bg-hover text-ink;
-    transform: translateX(2px);
   }
-  .nav-item:active { transform: scale(0.98); }
   .nav-item-active {
     @apply text-white font-semibold;
     background-color: var(--primary-800);
-    background-image:
-      repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 14px),
-      linear-gradient(145deg, var(--primary-700), var(--primary-900));
-    box-shadow: 0 10px 22px -12px rgba(10, 61, 44, 0.65);
+    box-shadow: 0 8px 18px -12px rgba(10, 61, 44, 0.55);
   }
   .nav-item-active:hover {
     @apply text-white;
-    transform: translateX(2px);
   }
   /* Segmented pill control (tabs / view toggles) */
   .seg {
@@ -426,12 +403,10 @@
     transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-normal);
   }
   .seg-btn:hover { @apply text-ink; }
-  .seg-btn:active { transform: scale(0.97); }
   .seg-btn-active {
     @apply text-white;
     background-color: var(--primary-800);
-    background-image: linear-gradient(145deg, var(--primary-700), var(--primary-900));
-    box-shadow: 0 8px 18px -10px rgba(10, 61, 44, 0.7);
+    box-shadow: 0 6px 14px -10px rgba(10, 61, 44, 0.6);
   }
   .seg-btn-active:hover { @apply text-white; }
   /* Kanban */
@@ -446,8 +421,45 @@
   .kanban-card {
     transition: transform var(--transition-fast), box-shadow var(--transition-normal), border-color var(--transition-fast), opacity var(--transition-fast);
   }
-  .kanban-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-raised); }
-  .kanban-card-dragging { opacity: 0.45; transform: rotate(1.5deg) scale(0.98); }
+  .kanban-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-raised); }
+  .kanban-card-dragging { opacity: 0.45; transform: rotate(1deg); }
+
+  /* Fast, smooth chart tooltip (replaces slow native title tooltips).
+     ~90ms intent delay, then a gentle fade/slide. */
+  .has-tip { position: relative; }
+  .chart-tooltip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translate(-50%, 4px);
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 30;
+    background: var(--primary-900);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 6px 8px;
+    border-radius: 8px;
+    box-shadow: var(--shadow-raised);
+    transition: opacity 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .has-tip:hover .chart-tooltip,
+  .has-tip:focus-visible .chart-tooltip,
+  .has-tip:focus-within .chart-tooltip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 90ms;
+  }
+
+  /* Gentle content swap for tabs/filters/pagination */
+  .fade-swap { animation: fade-swap 440ms cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes fade-swap {
+    from { opacity: 0.35; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 
 /* Edit and delete stay reachable when a wide table scrolls */

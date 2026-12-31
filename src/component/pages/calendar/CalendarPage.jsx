@@ -140,13 +140,13 @@ export default function CalendarPage() {
         <div className="card p-4 sm:p-5 xl:col-span-2">
           <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
             {WEEKDAYS.map((d) => (
-              <div key={d} className="py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted text-center">
+              <div key={d} className="py-1.5 text-xs font-semibold text-muted text-center">
                 {d}
               </div>
             ))}
             {days === null
               ? [...Array(35)].map((_, i) => (
-                  <Skeleton key={i} className="aspect-square max-h-16 w-full rounded-full" />
+                  <Skeleton key={i} className="aspect-square w-full max-w-16 mx-auto rounded-full" />
                 ))
               : cells.map((cell, i) => {
                   if (!cell) return <span key={i} aria-hidden="true" />;
@@ -159,9 +159,9 @@ export default function CalendarPage() {
                       aria-label={`${cell.day} ${title}${cell.today ? ', today' : ''}${
                         cell.chips.length ? `, ${cell.chips.length} item${cell.chips.length > 1 ? 's' : ''}` : ''
                       }`}
-                      className={`relative aspect-square max-h-[76px] w-full rounded-full inline-flex flex-col items-center justify-center gap-0.5 transition-all duration-200 cursor-pointer hover:-translate-y-0.5 active:scale-95 ${
+                      className={`relative aspect-square w-full max-w-[76px] mx-auto rounded-full inline-flex flex-col items-center justify-center gap-0.5 transition-colors duration-500 cursor-pointer ${
                         isSelected && !cell.today
-                          ? 'bg-primary-800 text-white shadow-dropdown pattern-dark border border-primary-900'
+                          ? 'bg-primary-800 text-white border border-primary-900'
                           : cell.today
                             ? 'bg-accent text-primary-900 shadow-dropdown ring-2 ring-primary-800/25'
                             : cell.chips.length
@@ -171,7 +171,7 @@ export default function CalendarPage() {
                     >
                       <span className="text-base sm:text-lg font-bold tabular-nums leading-5">{cell.day}</span>
                       {cell.today && (
-                        <span className="text-[9px] font-bold uppercase tracking-wider leading-3">Today</span>
+                        <span className="text-[9px] font-bold leading-3">Today</span>
                       )}
                       {cell.chips.length > 0 && (
                         <span className="flex gap-1" aria-hidden="true">
@@ -212,7 +212,7 @@ export default function CalendarPage() {
           </p>
           {days === null ? (
             <div className="space-y-3">
-              {[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-full rounded-2xl" />)}
+              {[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-full rounded-lg" />)}
             </div>
           ) : agenda.length === 0 && upcoming.length === 0 ? (
             <Empty
@@ -227,7 +227,7 @@ export default function CalendarPage() {
                   <Link
                     href={chip.link}
                     title={chip.label}
-                    className="flex items-center gap-3 rounded-2xl bg-bg-inner border border-line-soft px-3.5 py-3 hover:border-primary-400 hover:-translate-y-px hover:shadow-dropdown transition-all"
+                    className="flex items-center gap-3 rounded-md bg-bg-inner border border-line-soft px-3.5 py-3 hover:border-primary-400 transition-colors duration-500"
                   >
                     <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${TONE_DOT[chip.tone] || TONE_DOT.neutral}`} aria-hidden="true" />
                     <span className="min-w-0 flex-1">
@@ -242,13 +242,13 @@ export default function CalendarPage() {
               ))}
               {agenda.length === 0 && upcoming.length > 0 && (
                 <>
-                  <li className="text-xs font-bold uppercase tracking-[0.12em] text-muted pt-1">Coming up</li>
+                  <li className="text-[13px] font-semibold text-muted pt-1">Coming up</li>
                   {upcoming.map((chip, j) => (
                     <li key={`u-${j}`}>
                       <Link
                         href={chip.link}
                         title={chip.label}
-                        className="flex items-center gap-3 rounded-2xl bg-bg-inner border border-line-soft px-3.5 py-3 hover:border-primary-400 hover:-translate-y-px hover:shadow-dropdown transition-all"
+                        className="flex items-center gap-3 rounded-md bg-bg-inner border border-line-soft px-3.5 py-3 hover:border-primary-400 transition-colors duration-500"
                       >
                         <span className="badge bg-primary-100 text-primary-800 shrink-0">
                           {new Date(`${chip.date}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}

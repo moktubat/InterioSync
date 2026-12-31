@@ -17,9 +17,9 @@ export function PrintShell({ title, subtitle, children }) {
         <header className="flex items-start justify-between gap-6 pb-6 border-b border-line">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/logo.svg" alt="" className="w-11 h-11" />
+            <img src="/images/logo.svg" alt="" className="w-9 h-9" />
             <div>
-              <div className="text-lg font-bold text-ink leading-5">InterioSync</div>
+              <div className="text-lg font-bold text-ink leading-5">Interio<span className="text-primary-600">Sync</span><span className="text-accent">.</span></div>
               <div className="text-xs text-muted">Interior Studio · Dhaka, Bangladesh</div>
               <div className="text-xs text-muted">hello@interiosync.app</div>
             </div>
@@ -46,7 +46,7 @@ export function PartyBlock({ label, lines }) {
   if (!shown.length) return null;
   return (
     <div>
-      <div className="text-xs font-semibold text-muted uppercase tracking-wide">{label}</div>
+      <div className="text-xs font-semibold text-muted">{label}</div>
       <div className="mt-1.5 space-y-0.5">
         {shown.map((line, i) => (
           <div key={i} className={i === 0 ? 'text-base font-semibold text-ink' : 'text-sm text-secondary'}>
