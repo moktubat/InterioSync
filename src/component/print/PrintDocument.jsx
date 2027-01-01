@@ -15,14 +15,12 @@ export function PrintShell({ title, subtitle, children }) {
       </div>
       <article className="print-sheet mx-auto max-w-[210mm] bg-surface border border-line rounded-lg print:border-0 print:rounded-none p-8 sm:p-12">
         <header className="flex items-start justify-between gap-6 pb-6 border-b border-line">
-          <div className="flex items-center gap-3">
+          <div>
+            {/* Full InterioSync SVG wordmark logo (Round 9), no separate brand text */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/logo.svg" alt="" className="w-9 h-9" />
-            <div>
-              <div className="text-lg font-bold text-ink leading-5">Interio<span className="text-primary-600">Sync</span><span className="text-accent">.</span></div>
-              <div className="text-xs text-muted">Interior Studio · Dhaka, Bangladesh</div>
-              <div className="text-xs text-muted">hello@interiosync.app</div>
-            </div>
+            <img src="/images/logo.svg" alt="InterioSync" className="h-8 w-auto" />
+            <div className="text-xs text-muted mt-1.5">Interior Studio · Dhaka, Bangladesh</div>
+            <div className="text-xs text-muted">hello@interiosync.app</div>
           </div>
           <div className="text-right">
             <h1 className="text-2xl font-bold text-ink tracking-tight">{title}</h1>

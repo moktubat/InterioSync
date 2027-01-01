@@ -1,55 +1,46 @@
 'use client';
 
 /*
- * InterioSync logo · full wordmark lockup (Round 5).
- * A compact solid forest tile (lime pillar + white curve, no pattern)
- * beside the full "InterioSync" wordmark with a lime full-stop.
- * `tone="light"` renders the wordmark for dark backgrounds.
- * The compact tile alone is only used where a full logo cannot fit
- * (favicon / app icon assets live in public/ and src/app/icon.svg).
+ * InterioSync logo · ONE full SVG wordmark (Round 9).
+ * The old IS tile plus separate HTML "InterioSync" text is gone:
+ * the complete name is drawn as vector paths in this single SVG
+ * (no font dependency, crisp at any size). "Interio" in ink,
+ * "Sync" in forest green, lime full-stop. tone="light" renders
+ * for dark backgrounds (login hero). The compact IS tile remains
+ * only as the favicon / app icon, where a wordmark cannot fit.
+ * `size` is the rendered height in px; width follows the viewBox
+ * aspect (about 5.7 to 1), so size 28 renders about 159px wide
+ * and fits the 248px sidebar with room to spare.
  */
-export function LogoMark({ size = 28, className = '' }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      role="img"
-      aria-label="InterioSync"
-      className={className}
-    >
-      <rect width="64" height="64" rx="14" fill="#0a3d2c" />
-      {/* I · lime pillar */}
-      <rect x="15" y="17" width="7.5" height="30" rx="3.75" fill="#b9f26d" />
-      {/* S · white curve */}
-      <path
-        d="M46.5 24.5c-1.6-4.2-6-6.5-10.4-5.6-4.9 1-7.4 5.4-5.2 9.2 1.9 3.3 6.4 3.9 10 4.8 3.9 1 6.4 2.6 6.1 6-.3 4.4-4.9 7-9.7 6.4-3.9-.5-7-2.7-8.2-6"
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="6.5"
-        strokeLinecap="round"
-      />
-      <circle cx="50" cy="14" r="3.5" fill="#b9f26d" />
-    </svg>
-  );
-}
-
-export default function Logo({ size = 28, tone = 'dark', showWordmark = true }) {
+export default function Logo({ size = 28, tone = 'dark', className = '' }) {
   const light = tone === 'light';
   return (
-    <span className="inline-flex items-center gap-2 min-w-0">
-      <LogoMark size={size} className="shrink-0" />
-      {showWordmark && (
-        <span
-          className={`font-bold tracking-tight leading-none truncate ${
-            light ? 'text-white' : 'text-ink'
-          }`}
-          style={{ fontSize: Math.max(16, size * 0.66) }}
-        >
-          Interio<span className={light ? 'text-accent' : 'text-primary-600'}>Sync</span>
-          <span className="text-accent" aria-hidden="true">.</span>
-        </span>
-      )}
-    </span>
+    <svg
+      width={Math.round(size * 574.6 / 102)}
+      height={size}
+      viewBox="0 0 574.6 102"
+      role="img"
+      aria-label="InterioSync"
+      className={`shrink-0 max-w-full ${className}`}
+    >
+      <g transform="translate(-3.2 76) scale(0.1 -0.1)">
+        <g fill={light ? '#ffffff' : '#1c211f'}>
+          <path transform="translate(0 0)" d="M357 0H32V86L119 126V588L32 628V714H357V628L270 588V126L357 86Z"/>
+          <path transform="translate(371 0)" d="M388 556Q476 556 529.0 508.5Q582 461 582 356V0H433V319Q433 378 412.0 407.5Q391 437 345 437Q277 437 252.0 390.5Q227 344 227 257V0H78V546H192L212 476H220Q246 518 291.5 537.0Q337 556 388 556Z"/>
+          <path transform="translate(1010 0)" d="M308 109Q333 109 356.0 114.0Q379 119 402 126V15Q378 5 342.5 -2.5Q307 -10 265 -10Q216 -10 177.5 6.0Q139 22 116.5 61.5Q94 101 94 171V434H23V497L105 547L148 662H243V546H396V434H243V171Q243 140 261.0 124.5Q279 109 308 109Z"/>
+          <path transform="translate(1426 0)" d="M303 556Q416 556 482.0 491.5Q548 427 548 308V236H196Q198 173 233.5 137.0Q269 101 332 101Q385 101 428.0 111.5Q471 122 517 144V29Q477 9 432.5 -0.5Q388 -10 325 -10Q243 -10 180.0 20.5Q117 51 81.0 113.0Q45 175 45 269Q45 365 77.5 428.5Q110 492 168.0 524.0Q226 556 303 556ZM304 450Q261 450 232.5 422.0Q204 394 199 335H408Q407 385 382.0 417.5Q357 450 304 450Z"/>
+          <path transform="translate(1999 0)" d="M383 556Q394 556 409.0 555.0Q424 554 433 552L422 412Q415 414 401.5 415.5Q388 417 378 417Q340 417 305.0 403.5Q270 390 248.5 360.0Q227 330 227 278V0H78V546H191L213 454H220Q244 496 286.0 526.0Q328 556 383 556Z"/>
+          <path transform="translate(2435 0)" d="M153 760Q186 760 210.0 744.5Q234 729 234 687Q234 646 210.0 630.0Q186 614 153 614Q119 614 95.5 630.0Q72 646 72 687Q72 729 95.5 744.5Q119 760 153 760ZM227 546V0H78V546Z"/>
+          <path transform="translate(2722 0)" d="M574 274Q574 138 502.5 64.0Q431 -10 308 -10Q232 -10 172.5 23.0Q113 56 79.0 119.5Q45 183 45 274Q45 410 116.0 483.0Q187 556 311 556Q388 556 447.0 523.0Q506 490 540.0 427.5Q574 365 574 274ZM197 274Q197 193 223.5 151.5Q250 110 310 110Q369 110 395.5 151.5Q422 193 422 274Q422 355 395.5 395.5Q369 436 309 436Q250 436 223.5 395.5Q197 355 197 274Z"/>
+        </g>
+        <g fill={light ? '#b9f26d' : '#1d5c43'}>
+          <path transform="translate(3341 0)" d="M511 198Q511 103 442.5 46.5Q374 -10 248 -10Q135 -10 46 33V174Q97 152 151.5 133.5Q206 115 260 115Q316 115 339.5 136.5Q363 158 363 191Q363 218 344.5 237.0Q326 256 295.0 272.5Q264 289 224 308Q199 320 170.0 336.5Q141 353 114.5 377.5Q88 402 71.0 437.0Q54 472 54 521Q54 617 119.0 670.5Q184 724 296 724Q352 724 402.5 711.0Q453 698 508 674L459 556Q410 576 371.0 587.0Q332 598 291 598Q248 598 225.0 578.0Q202 558 202 526Q202 488 236.0 466.0Q270 444 337 412Q392 386 430.5 358.0Q469 330 490.0 292.0Q511 254 511 198Z"/>
+          <path transform="translate(3874 0)" d="M0 546H163L266 239Q274 217 278.0 193.5Q282 170 284 144H287Q290 170 295.5 193.5Q301 217 308 239L409 546H569L338 -70Q307 -155 247.5 -197.5Q188 -240 110 -240Q85 -240 66.5 -237.5Q48 -235 34 -232V-114Q45 -116 60.5 -118.0Q76 -120 93 -120Q140 -120 167.5 -91.5Q195 -63 208 -23L217 4Z"/>
+          <path transform="translate(4425 0)" d="M388 556Q476 556 529.0 508.5Q582 461 582 356V0H433V319Q433 378 412.0 407.5Q391 437 345 437Q277 437 252.0 390.5Q227 344 227 257V0H78V546H192L212 476H220Q246 518 291.5 537.0Q337 556 388 556Z"/>
+          <path transform="translate(5064 0)" d="M300 -10Q178 -10 111.5 57.5Q45 125 45 270Q45 370 79.0 433.0Q113 496 173.5 526.0Q234 556 313 556Q369 556 410.5 545.0Q452 534 483 519L439 404Q404 418 373.5 427.0Q343 436 313 436Q197 436 197 271Q197 189 227.5 150.0Q258 111 313 111Q360 111 396.0 123.5Q432 136 466 158V31Q432 9 394.5 -0.5Q357 -10 300 -10Z"/>
+        </g>
+      </g>
+      <circle cx="565.6" cy="69" r="7.5" fill="#b9f26d" />
+    </svg>
   );
 }

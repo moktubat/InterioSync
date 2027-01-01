@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 /*
  * Tiny dependency-free charts (pure SVG/CSS).
@@ -14,20 +15,102 @@ import { useLayoutEffect, useRef, useState } from 'react';
  * never overflows the card or the screen. Keyboard focus shows the
  * same tooltip anchored above the focused element. No intent delay:
  * it appears and moves immediately, with a short fade.
+ *
+ * Round 9 bug fix: the tooltip is rendered through a portal into
+ * document.body. It used to live inside the KPI card, and the card
+ * hover lift applies a CSS transform. A transformed ancestor becomes
+ * the containing block for position:fixed descendants, so the
+ * viewport cursor coordinates were offset by the card position and
+ * the tooltip landed far below the card, towards the bottom of the
+ * screen, on the top row of KPI cards. In the body portal no
+ * ancestor transform, filter or backdrop can move it, so fixed
+ * really means fixed to the viewport beside the cursor.
+ *
+ * Round 10: the tooltip must also stay INSIDE its own card. Clamping
+ * to the viewport alone let a tooltip for the rightmost Pipeline
+ * value bars spill rightwards over the neighbouring Outstanding
+ * card. Every show/move now carries the owning card rect (closest
+ * .card, recomputed on each mousemove so scroll, resize and the
+ * hover lift stay correct), and placement flips/clamps inside that
+ * rect with an 8px inner margin, with the viewport as outer safety.
+ * The card a tooltip belongs to is the card it is seen in.
+ *
+ * Round 11: normal reveal only. The tooltip fades in once with
+ * opacity, in place, with no slide or scale. Moving between bars,
+ * segments or legend rows keeps the same tooltip mounted and only
+ * updates its text and position, like the Analytic donut already
+ * behaved. Text is two centred lines: name on line one, detail and
+ * value together on line two.
  */
+const TIP_MARGIN = 8;
+const TIP_GAP = 14;
+const TIP_MAX_WIDTH = 220;
+
+// Rect of the card (or chart container) that owns this tooltip.
+function tipBoundsFromEvent(e) {
+  const el = e && e.currentTarget;
+  if (!el || typeof el.getBoundingClientRect !== 'function') return null;
+  const host =
+    (typeof el.closest === 'function' &&
+      (el.closest('.card') || el.closest('[data-tip-bounds]'))) ||
+    el;
+  const r = host.getBoundingClientRect();
+  return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+}
+
+/*
+ * Place a width x height tooltip beside cursor (x, y), preferring
+ * above-right, flipping below near the top and left near the right
+ * edge, then clamping inside bounds (the owning card) intersected
+ * with the viewport, TIP_MARGIN inside on every side.
+ */
+function placeTip({ x, y, width, height, bounds, viewportWidth, viewportHeight }) {
+  const innerLeft = Math.max(bounds ? bounds.left + TIP_MARGIN : TIP_MARGIN, TIP_MARGIN);
+  const innerTop = Math.max(bounds ? bounds.top + TIP_MARGIN : TIP_MARGIN, TIP_MARGIN);
+  const innerRight = Math.min(
+    bounds ? bounds.right - TIP_MARGIN : viewportWidth - TIP_MARGIN,
+    viewportWidth - TIP_MARGIN
+  );
+  const innerBottom = Math.min(
+    bounds ? bounds.bottom - TIP_MARGIN : viewportHeight - TIP_MARGIN,
+    viewportHeight - TIP_MARGIN
+  );
+  let left = x + TIP_GAP;
+  if (left + width > innerRight) left = x - TIP_GAP - width;
+  let top = y - TIP_GAP - height;
+  if (top < innerTop) top = y + TIP_GAP;
+  left = Math.max(innerLeft, Math.min(left, innerRight - width));
+  top = Math.max(innerTop, Math.min(top, innerBottom - height));
+  return { left, top, innerLeft, innerTop, innerRight, innerBottom };
+}
+// "Nexus Workspaces · Office Fit-out · ৳1.20 Cr" becomes two lines:
+// "Nexus Workspaces" / "Office Fit-out ৳1.20 Cr". Two-part labels put
+// the value on line two; a single part stays on one line.
+function tipLines(text) {
+  const parts = String(text == null ? '' : text)
+    .split('·')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length <= 1) return parts;
+  return [parts[0], parts.slice(1).join(' ')];
+}
+
 function useCursorTip() {
-  const [tip, setTip] = useState(null); // { text, x, y }
-  const show = (text, x, y) => setTip({ text, x, y });
-  const move = (x, y) => setTip((t) => (t ? { ...t, x, y } : t));
+  const [tip, setTip] = useState(null); // { text, x, y, bounds }
+  const show = (text, x, y, bounds) => setTip({ text, x, y, bounds: bounds || null });
+  const move = (x, y, bounds) =>
+    setTip((t) => (t ? { ...t, x, y, bounds: bounds || t.bounds } : t));
   const hide = () => setTip(null);
-  // Handlers for one hoverable element with a fixed label.
+  // Handlers for one hoverable element with a fixed label. No
+  // onMouseLeave here: leaving one bar for the next must not unmount
+  // and re-animate the tooltip. The chart container hides it when
+  // the pointer leaves the whole chart.
   const bind = (text) => ({
-    onMouseEnter: (e) => show(text, e.clientX, e.clientY),
-    onMouseMove: (e) => move(e.clientX, e.clientY),
-    onMouseLeave: hide,
+    onMouseEnter: (e) => show(text, e.clientX, e.clientY, tipBoundsFromEvent(e)),
+    onMouseMove: (e) => move(e.clientX, e.clientY, tipBoundsFromEvent(e)),
     onFocus: (e) => {
       const r = e.currentTarget.getBoundingClientRect();
-      show(text, r.left + r.width / 2, r.top);
+      show(text, r.left + r.width / 2, r.top, tipBoundsFromEvent(e));
     },
     onBlur: hide,
   });
@@ -36,39 +119,60 @@ function useCursorTip() {
 
 function CursorTip({ tip }) {
   const ref = useRef(null);
+  // Keep the last tooltip mounted so leaving fades it out and moving
+  // between data points only swaps text and position. It never
+  // remounts per datum, so the fade runs once on entry, not per bar.
+  const [shown, setShown] = useState(null);
   const [pos, setPos] = useState(null);
+  const [visible, setVisible] = useState(false);
   useLayoutEffect(() => {
-    if (!tip || !ref.current) {
-      setPos(null);
-      return;
-    }
-    const { width, height } = ref.current.getBoundingClientRect();
-    const gap = 14;
-    const margin = 8;
-    // Prefer above-right of the cursor; flip sides when space runs out.
-    let left = tip.x + gap;
-    if (left + width > window.innerWidth - margin) left = tip.x - gap - width;
-    let top = tip.y - gap - height;
-    if (top < margin) top = tip.y + gap + 6;
-    // Final clamp: never outside the viewport on any side.
-    left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
-    top = Math.max(margin, Math.min(top, window.innerHeight - height - margin));
-    setPos({ left, top });
+    if (tip) setShown(tip);
+    else setVisible(false);
   }, [tip]);
-  if (!tip) return null;
-  return (
+  useLayoutEffect(() => {
+    if (!shown || !ref.current) return undefined;
+    const { width, height } = ref.current.getBoundingClientRect();
+    setPos(
+      placeTip({
+        x: shown.x,
+        y: shown.y,
+        width,
+        height,
+        bounds: shown.bounds,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+      })
+    );
+    const id = requestAnimationFrame(() => setVisible(true));
+    return () => cancelAnimationFrame(id);
+  }, [shown]);
+  if (!shown || typeof document === 'undefined') return null;
+  const lines = tipLines(shown.text);
+  return createPortal(
     <span
       ref={ref}
       className="chart-tooltip"
       role="tooltip"
+      aria-hidden={!visible}
       style={{
-        left: pos ? pos.left : tip.x + 14,
-        top: pos ? pos.top : tip.y - 40,
-        opacity: pos ? 1 : 0,
+        left: pos ? pos.left : shown.x,
+        top: pos ? pos.top : shown.y,
+        opacity: visible && pos ? 1 : 0,
+        // Never wider or taller than the owning card inner area, so
+        // long labels wrap inside their own card instead of spilling.
+        maxWidth: shown.bounds
+          ? Math.min(TIP_MAX_WIDTH, Math.max(80, shown.bounds.width - TIP_MARGIN * 2))
+          : undefined,
+        maxHeight: shown.bounds ? Math.max(40, shown.bounds.height - TIP_MARGIN * 2) : undefined,
       }}
     >
-      {tip.text}
-    </span>
+      {lines.map((line, i) => (
+        <span key={i} className={i === 0 ? 'chart-tooltip-title' : 'chart-tooltip-detail'}>
+          {line}
+        </span>
+      ))}
+    </span>,
+    document.body
   );
 }
 
@@ -80,7 +184,7 @@ export function MiniBars({
   height = 44,
   highlightLast = true,
 }) {
-  const { tip, bind } = useCursorTip();
+  const { tip, bind, hide } = useCursorTip();
   const max = Math.max(1, ...values.map((v) => Number(v) || 0));
   const tones = {
     forest: 'bg-primary-800',
@@ -91,7 +195,7 @@ export function MiniBars({
   };
   if (!values.length) return <div style={{ height }} aria-hidden="true" />;
   return (
-    <div className="flex items-end gap-1.5" style={{ height }} role="img" aria-label="Mini bar chart">
+    <div className="flex items-end gap-1.5" style={{ height }} role="img" aria-label="Mini bar chart" data-tip-bounds onMouseLeave={hide}>
       {values.map((v, i) => {
         const n = Number(v) || 0;
         const last = i === values.length - 1;
@@ -120,7 +224,7 @@ export function MiniBars({
 }
 
 export function Sparkline({ values = [], labels = [], formatValue, stroke = '#b9f26d', height = 48 }) {
-  const { tip, bind } = useCursorTip();
+  const { tip, bind, hide } = useCursorTip();
   const nums = values.map((v) => Number(v) || 0);
   if (nums.length < 2) return <div style={{ height }} aria-hidden="true" />;
   const max = Math.max(1, ...nums);
@@ -136,7 +240,7 @@ export function Sparkline({ values = [], labels = [], formatValue, stroke = '#b9
   const area = `4,${h} ${line} ${w - 4},${h}`;
   const [lx, ly] = pts[pts.length - 1];
   return (
-    <div className="relative" style={{ height }} role="img" aria-label="Trend sparkline">
+    <div className="relative" style={{ height }} role="img" aria-label="Trend sparkline" data-tip-bounds onMouseLeave={hide}>
       <svg viewBox={`0 0 ${w} ${h}`} style={{ height }} className="w-full" preserveAspectRatio="none" aria-hidden="true">
         <polygon points={area} fill={stroke} opacity="0.16" />
         <polyline points={line} fill="none" stroke={stroke} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -226,8 +330,9 @@ export function Donut({ segments = [], size = 132, centerLabel, centerValue }) {
       style={{ width: size, height: size }}
       role="img"
       aria-label="Distribution chart"
-      onMouseMove={(e) => move(e.clientX, e.clientY)}
+      onMouseMove={(e) => move(e.clientX, e.clientY, tipBoundsFromEvent(e))}
       onMouseLeave={clear}
+      data-tip-bounds
     >
       <svg viewBox="0 0 132 132" width={size} height={size} className="-rotate-90">
         <circle cx="66" cy="66" r={r} fill="none" stroke="#eef3ec" strokeWidth="18" />
@@ -241,12 +346,12 @@ export function Donut({ segments = [], size = 132, centerLabel, centerValue }) {
           hovered={hovered}
           onEnter={(i, text, e) => {
             setHovered(i);
-            show(text, e.clientX, e.clientY);
+            show(text, e.clientX, e.clientY, tipBoundsFromEvent(e));
           }}
           onFocusSeg={(i, text, e) => {
             setHovered(i);
             const rect = e.currentTarget.getBoundingClientRect();
-            show(text, rect.left + rect.width / 2, rect.top);
+            show(text, rect.left + rect.width / 2, rect.top, tipBoundsFromEvent(e));
           }}
           onLeave={clear}
         />
@@ -274,7 +379,6 @@ export function Legend({ segments = [], hovered = null, onHover, onMove, onLeave
           tabIndex={onHover ? 0 : undefined}
           onMouseEnter={onHover ? (e) => onHover(i, e) : undefined}
           onMouseMove={onMove}
-          onMouseLeave={onHover ? () => (onLeave ? onLeave() : onHover(null)) : undefined}
           onFocus={onHover ? (e) => onHover(i, e) : undefined}
           onBlur={onHover ? () => (onLeave ? onLeave() : onHover(null)) : undefined}
           className={`flex items-center gap-2 text-sm rounded-md px-1.5 py-0.5 -mx-1.5 outline-none transition-colors duration-200 ${onHover ? 'cursor-pointer' : ''} ${hovered === i ? 'bg-bg-hover' : ''} ${(Number(seg.value) || 0) === 0 ? 'opacity-55' : ''}`}
@@ -300,11 +404,11 @@ export function Legend({ segments = [], hovered = null, onHover, onMove, onLeave
  * at the end. Hovering a bar shows a cursor-following tooltip.
  */
 export function StageBars({ items = [] }) {
-  const { tip, bind } = useCursorTip();
+  const { tip, bind, hide } = useCursorTip();
   const max = Math.max(1, ...items.map((x) => Number(x.value) || 0));
   const total = items.reduce((s, x) => s + (Number(x.value) || 0), 0);
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" data-tip-bounds onMouseLeave={hide}>
       {items.map((item) => {
         const n = Number(item.value) || 0;
         const pct = total ? Math.round((n / total) * 100) : 0;
@@ -364,16 +468,17 @@ export function PipelineDonut({ segments = [] }) {
   };
   const enter = (i, text, e) => {
     setHovered(i);
-    if (e && e.clientX) show(text, e.clientX, e.clientY);
+    if (e && e.clientX) show(text, e.clientX, e.clientY, tipBoundsFromEvent(e));
     else if (e && e.currentTarget) {
       const rect = e.currentTarget.getBoundingClientRect();
-      show(text, rect.left + rect.width / 2, rect.top);
+      show(text, rect.left + rect.width / 2, rect.top, tipBoundsFromEvent(e));
     }
   };
   return (
     <div
       className="flex flex-col sm:flex-row items-center gap-6 sm:gap-8"
-      onMouseMove={(e) => move(e.clientX, e.clientY)}
+      data-tip-bounds
+      onMouseMove={(e) => move(e.clientX, e.clientY, tipBoundsFromEvent(e))}
       onMouseLeave={clear}
     >
       <div
@@ -411,7 +516,7 @@ export function PipelineDonut({ segments = [] }) {
           segments={withTips}
           hovered={hovered}
           onHover={(i, e) => (i === null ? clear() : enter(i, withTips[i].tipText, e))}
-          onMove={(e) => move(e.clientX, e.clientY)}
+          onMove={(e) => move(e.clientX, e.clientY, tipBoundsFromEvent(e))}
           onLeave={clear}
         />
       </div>

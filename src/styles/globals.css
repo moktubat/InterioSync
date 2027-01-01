@@ -425,16 +425,18 @@
   .kanban-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-raised); }
   .kanban-card-dragging { opacity: 0.45; transform: rotate(1deg); }
 
-  /* Cursor-following chart tooltip (Round 8): fixed position set from
-     the mouse coordinates in Charts.jsx, flipped and clamped inside
-     the viewport there. Small text, wraps, never blocks the pointer,
-     short fade and a fast follow so it feels attached to the cursor. */
+  /* Cursor-following chart tooltip: fixed position set from the mouse
+     coordinates in Charts.jsx, flipped and clamped inside its own
+     card there. Normal reveal only (Round 11): a gentle opacity fade
+     in place, no slide, no scale, and no left/top transition, so
+     moving between data points just updates text and position.
+     Two centred lines: name, then detail and value. */
   .chart-tooltip {
     position: fixed;
     pointer-events: none;
     white-space: normal;
     overflow-wrap: break-word;
-    text-align: left;
+    text-align: center;
     width: max-content;
     max-width: min(220px, 70vw);
     z-index: 60;
@@ -442,11 +444,20 @@
     color: #fff;
     font-size: 11px;
     font-weight: 600;
-    line-height: 1.35;
-    padding: 6px 8px;
+    line-height: 1.4;
+    padding: 7px 10px;
     border-radius: 8px;
     box-shadow: var(--shadow-raised);
-    transition: opacity 120ms ease, left 70ms linear, top 70ms linear;
+    transition: opacity 140ms ease;
+  }
+  .chart-tooltip-title,
+  .chart-tooltip-detail {
+    display: block;
+    text-align: center;
+  }
+  .chart-tooltip-detail {
+    font-weight: 500;
+    opacity: 0.85;
   }
 
   /* Stat / KPI card hover rules live in the unlayered block right
