@@ -13,7 +13,7 @@ const columns = [
   { key: 'qty', label: 'Qty', align: 'right', render: (i) => Number(i.qty || 0).toLocaleString('en-IN') },
   { key: 'unit', label: 'Unit' },
   { key: 'rate', label: 'Rate', type: 'money' },
-  { key: 'amount', label: 'Amount', align: 'right', render: (i) => <span className="tabular-nums text-ink">{fmtMoney((Number(i.qty) || 0) * (Number(i.rate) || 0))}</span> },
+  { key: 'amount', label: 'Amount', align: 'right', exportValue: (i) => (Number(i.qty) || 0) * (Number(i.rate) || 0), render: (i) => <span className="tabular-nums text-ink">{fmtMoney((Number(i.qty) || 0) * (Number(i.rate) || 0))}</span> },
   { key: 'status', label: 'Status', type: 'badge' },
 ];
 

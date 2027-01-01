@@ -109,7 +109,7 @@ export default function EntityTable({
 
   const pagination = (
     <div className="px-4 py-3 border-t border-line-soft bg-bg-inner text-xs text-muted flex flex-wrap items-center gap-3">
-      <span>
+      <span aria-live="polite">
         Showing <span className="font-semibold text-secondary tabular-nums">{rangeStart}–{rangeEnd}</span> of{' '}
         <span className="font-semibold text-secondary tabular-nums">{shown.length}</span> records
         {q && shown.length !== (items || []).length && (
@@ -174,6 +174,46 @@ export default function EntityTable({
     );
   }
 
+  /*
+   * CSV export (Round 8): downloads the currently filtered rows (all
+   * pages, not just the visible 25) using the visible columns.
+   * Option columns export their label, computed columns may provide
+   * exportValue, and a UTF-8 BOM keeps Bengali text and the taka
+   * sign correct in Excel. Only rows the API already returned for
+   * this role are exported, so permissions and client scoping hold.
+   */
+  function exportCsv() {
+    const cell = (item, col) => {
+      let v;
+      if (col.exportValue) v = col.exportValue(item);
+      else if (col.optionEntity) {
+        const found = (options[col.optionEntity] || []).find((o) => o.value === item[col.key]);
+        v = found ? tidy(found.label) : item[col.key];
+      } else v = item[col.key];
+      if (v == null) return '';
+      let text = String(v);
+      // Neutralise spreadsheet formula injection from record text.
+      if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+    // Card-view pages pass no table columns; their form fields are
+    // the record shape, so export those instead.
+    const exportCols = columns.length ? columns : fields.filter((f) => f.key);
+    const lines = [
+      exportCols.map((c) => `"${String(c.label || c.key).replace(/"/g, '""')}"`).join(','),
+      ...shown.map((item) => exportCols.map((c) => cell(item, c)).join(',')),
+    ];
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `interiosync-${entity}-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
   function openAdd() {
     setEditing(null);
     setFormOpen(true);
@@ -230,9 +270,30 @@ export default function EntityTable({
               onChange={(e) => { setQ(e.target.value); setPage(1); }}
               placeholder="Search…"
               aria-label={`Search ${title || 'records'}`}
-              className="input sm:w-64 pl-9 bg-surface"
+              className="input sm:w-64 pl-9 pr-9 bg-surface"
             />
+            {q && (
+              <button
+                type="button"
+                onClick={() => { setQ(''); setPage(1); }}
+                aria-label="Clear search"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 icon-btn h-7 w-7"
+              >
+                <Icon name="x" size={14} />
+              </button>
+            )}
           </div>
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={!items || shown.length === 0}
+            className="btn btn-secondary disabled:opacity-50"
+            title="Download the filtered records as a CSV file"
+          >
+            <Icon name="download" size={16} />
+            <span className="hidden sm:inline">Export CSV</span>
+            <span className="sm:hidden">CSV</span>
+          </button>
           {canE && (
             <button onClick={openAdd} className="btn btn-primary">
               <Icon name="plus" size={18} />

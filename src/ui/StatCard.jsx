@@ -68,7 +68,7 @@ export function StatCard({
         <div className="text-sm font-medium text-secondary">{label}</div>
         {icon && (
           <span
-            className={`stat-icon w-10 h-10 rounded-full flex items-center justify-center shrink-0 border transition-colors duration-500 ${
+            className={`stat-icon w-10 h-10 rounded-full flex items-center justify-center shrink-0 border transition-colors duration-200 ${
               attention
                 ? 'bg-warning-soft text-warning border-warning/30'
                 : `bg-bg-inner border-line ${accents[accent] || accents.forest}`
@@ -81,7 +81,7 @@ export function StatCard({
       <div className="flex items-baseline gap-2 flex-wrap mt-1">
         <span className="text-3xl font-bold text-ink tabular-nums leading-10">{value}</span>
         {cue && (
-          <span className={`badge stat-cue transition-colors duration-500 ${cue}`}>{attentionLabel || (attention ? 'Needs attention' : 'All clear')}</span>
+          <span className={`badge stat-cue transition-colors duration-200 ${cue}`}>{attentionLabel || (attention ? 'Needs attention' : 'All clear')}</span>
         )}
       </div>
       {sub && <div className="text-xs text-muted">{sub}</div>}

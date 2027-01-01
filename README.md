@@ -26,7 +26,7 @@ npm run seed                # loads the dummy data into MongoDB
 npm run dev
 ```
 
-All changes now persist in MongoDB. Re-run `npm run seed` any time to reset to demo data.
+All changes now persist in MongoDB. Re-running `npm run seed` is safe: it upserts demo records and keeps existing data. Never use `npm run seed -- --fresh` on a database with real data; that flag wipes collections first.
 
 ---
 
@@ -71,7 +71,7 @@ Password for all: `interio123`
 | Team | Studio roster (HR) |
 | Resources | Shared files, links and notes |
 
-Permissions are defined in `src/constants/permissions.js` — Owner sees everything; every other role gets edit rights on its own modules and view-only (or nothing) elsewhere. The sidebar, pages and API all respect the same matrix.
+Every list page has an Export CSV button that downloads the filtered records. Permissions are defined in `src/constants/permissions.js`: Owner sees everything; every other role gets edit rights on its own modules and view-only (or nothing) elsewhere. The sidebar, pages and API all respect the same matrix.
 
 ## Replacing the dummy images
 
@@ -134,3 +134,7 @@ Permissions are defined in `src/constants/permissions.js` — Owner sees
 everything; every other role gets edit rights on its own modules and
 view-only (or nothing) elsewhere. The sidebar, pages and API all respect
 the same matrix.
+
+## Handover
+
+See `docs/HANDOVER.md` for run/build steps, seed safety, environment variable names, the Round 8 change summary, untested areas, and the suggested roadmap.

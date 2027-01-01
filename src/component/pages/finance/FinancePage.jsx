@@ -15,7 +15,7 @@ const columns = [
   { key: 'type', label: 'Type', render: (i) => titleCase(i.type) },
   { key: 'amount', label: 'Amount', type: 'money' },
   { key: 'paid', label: 'Paid', type: 'money' },
-  { key: 'balance', label: 'Balance', align: 'right', render: (i) => <span className="tabular-nums text-ink">{fmtMoney((Number(i.amount) || 0) - (Number(i.paid) || 0))}</span> },
+  { key: 'balance', label: 'Balance', align: 'right', exportValue: (i) => (Number(i.amount) || 0) - (Number(i.paid) || 0), render: (i) => <span className="tabular-nums text-ink">{fmtMoney((Number(i.amount) || 0) - (Number(i.paid) || 0))}</span> },
   { key: 'status', label: 'Status', type: 'badge' },
   { key: 'dueDate', label: 'Due', type: 'date' },
 ];
@@ -67,7 +67,7 @@ export default function FinancePage() {
                   <span className="font-bold text-white tabular-nums">{pct}%</span>
                 </div>
                 <div className="h-2 rounded-full bg-white/20 overflow-hidden">
-                  <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${pct}%` }} />
+                  <div className="h-full rounded-full bg-accent transition-[width] duration-200" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             </div>
@@ -75,8 +75,8 @@ export default function FinancePage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="text-sm font-medium text-secondary">Outstanding</div>
                 {outstanding > 0
-                  ? <span className="badge stat-cue bg-warning-soft text-warning transition-colors duration-500">Needs attention</span>
-                  : <span className="badge stat-cue bg-success-soft text-success transition-colors duration-500">All clear</span>}
+                  ? <span className="badge stat-cue bg-warning-soft text-warning transition-colors duration-200">Needs attention</span>
+                  : <span className="badge stat-cue bg-success-soft text-success transition-colors duration-200">All clear</span>}
               </div>
               <div className="text-3xl font-bold text-ink tabular-nums leading-10 mt-1">{fmtShort(outstanding)}</div>
               <div className="text-xs text-muted">Unpaid balance across {items.length} invoices</div>

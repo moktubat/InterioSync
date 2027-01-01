@@ -155,6 +155,7 @@ const ICONS = {
   'tasks': CheckListIcon,
   'bell': Notification03Icon,
   'printer': PrinterIcon,
+  'download': ArrowDown01Icon,
   'comment': Comment01Icon,
 };
 
